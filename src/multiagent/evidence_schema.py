@@ -43,6 +43,10 @@ class EvaluatorEvidence:
             "tokens_used": int(self.tokens_used),
         }
 
+    def to_dict(self) -> Dict[str, Any]:
+        """Alias for canonical_dict."""
+        return self.canonical_dict()
+
     def canonical_hash(self) -> str:
         """Computes deterministic MD5 hash of canonical representation."""
         serialized = json.dumps(self.canonical_dict(), sort_keys=True)
@@ -50,18 +54,25 @@ class EvaluatorEvidence:
 
 
 def parse_evaluator_to_evidence(
-    evaluator_name: str,
-    raw_score: Optional[float],
-    status: str,
+    evaluator_name: Optional[str] = None,
+    raw_score: Optional[float] = None,
+    status: Optional[str] = None,
     reason: str = "",
     suggested_choice: Optional[int] = None,
-    tokens: int = 0
+    tokens: int = 0,
+    evaluator_id: Optional[str] = None,
+    verdict: Optional[str] = None,
+    criterion: Optional[str] = None,
+    **kwargs,
 ) -> EvaluatorEvidence:
     """
     Converts raw evaluator dispatch output into a validated EvaluatorEvidence record.
     """
+    effective_name = evaluator_name or evaluator_id or "Evaluator"
+    effective_status = status or verdict or "VALID"
+    effective_reason = reason or kwargs.get("claim", "")
     norm_score = float(raw_score) if raw_score is not None else 5.0
-    status_upper = (status or "VALID").upper()
+    status_upper = (effective_status or "VALID").upper()
 
     if status_upper == "NOT_APPLICABLE":
         verdict = "NOT_APPLICABLE"
@@ -80,14 +91,15 @@ def parse_evaluator_to_evidence(
         "Formal Logic": "formal_deductive_rules",
     }
 
+    eval_id_clean = effective_name.strip()
     return EvaluatorEvidence(
-        evaluator_id=evaluator_name.strip(),
-        criterion=criterion_map.get(evaluator_name.strip(), "general_reasoning"),
+        evaluator_id=eval_id_clean,
+        criterion=criterion or criterion_map.get(eval_id_clean, "general_reasoning"),
         raw_score=norm_score,
         verdict=verdict,
         calibrated_reliability=0.5,  # Populated downstream by reliability.py
         discounted_weight=1.0,       # Populated downstream by correlation.py
-        claim=reason.strip(),
+        claim=effective_reason.strip(),
         suggested_choice=suggested_choice,
         tokens_used=tokens,
     )

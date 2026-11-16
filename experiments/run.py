@@ -33,7 +33,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 from src.datasets_loader import load_dataset_manifest, MMLU_CORE_DOMAINS
 from src.multiagent.agent_team import ReactAgent, parse_intermediate_output
 from src.multiagent.llm import LLM
-from src.multiagent.graph_dispatch_reliable import build_reliable_talkhier_graph
+from src.multiagent.graph_dispatch_reliable import build_reliable_talkhier_graph, ReliableAgentNode
 from src.multiagent.evaluator_dispatch import EVALUATOR_NAMES_FORMAL_LOGIC
 
 
@@ -154,10 +154,10 @@ def main():
             args.dry_run = True
 
     if not args.dry_run and llm_adapter is not None:
-        agents_map["Generator"] = ReactAgent(llm_adapter, name="Generator")
-        agents_map["Revisor"] = ReactAgent(llm_adapter, name="Revisor")
+        agents_map["Generator"] = ReliableAgentNode(llm_adapter, name="Generator")
+        agents_map["Revisor"] = ReliableAgentNode(llm_adapter, name="Revisor")
         for name in EVALUATOR_NAMES_FORMAL_LOGIC:
-            agents_map[name] = ReactAgent(llm_adapter, name=name)
+            agents_map[name] = ReliableAgentNode(llm_adapter, name=name)
 
     # 3. Build Graph
     max_rounds = cfg.get("experiment", {}).get("max_rounds", 3)
@@ -176,7 +176,18 @@ def main():
 
     for idx, item in enumerate(items):
         item_id = item.get("question_id", f"{args.dataset}_{idx}")
-        prompt_text = item.get("question", item.get("prompt", ""))
+        raw_prompt = item.get("question", item.get("prompt", ""))
+        choices = item.get("choices", [])
+        if choices:
+            choices_formatted = "\n".join([f"{i}) {c}" for i, c in enumerate(choices)])
+            prompt_text = (
+                f"Question:\n{raw_prompt}\n\n"
+                f"Choices:\n{choices_formatted}\n\n"
+                "Please analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X' or 'Final Answer: X'."
+            )
+        else:
+            prompt_text = raw_prompt
+
         gt_answer = item.get("ground_truth", item.get("answer", None))
         t0 = time.time()
 

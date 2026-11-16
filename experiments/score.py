@@ -53,9 +53,21 @@ def is_answer_correct(prediction: Any, ground_truth: Any, task_type: str = "mcq"
         return True
 
     # Option letter match (A, B, C, D)
-    if len(gt_str) == 1 and gt_str in "ABCD":
-        if pred_str.startswith(gt_str) or f"({gt_str})" in pred_str or f"OPTION {gt_str}" in pred_str:
+    letters = "ABCD"
+    if len(gt_str) == 1 and gt_str in letters:
+        if pred_str.startswith(gt_str) or f"({gt_str})" in pred_str or f"OPTION {gt_str}" in pred_str or f"CHOICE {gt_str}" in pred_str:
             return True
+
+    # Map numeric index (0..3) to option letter and vice-versa
+    if gt_str.isdigit() and 0 <= int(gt_str) < 4:
+        gt_letter = letters[int(gt_str)]
+        if pred_str == gt_letter or pred_str.startswith(gt_letter) or f"({gt_letter})" in pred_str or f"OPTION {gt_letter}" in pred_str:
+            return True
+        if f"OPTION {gt_str}" in pred_str or f"CHOICE {gt_str}" in pred_str or f"({gt_str})" in pred_str or pred_str.startswith(gt_str):
+            return True
+
+    if pred_str in letters and gt_str.isdigit() and letters.find(pred_str) == int(gt_str):
+        return True
 
     # Numeric match for GSM8K / MATH
     try:

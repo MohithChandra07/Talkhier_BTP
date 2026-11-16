@@ -28,7 +28,7 @@ import multiagent.tools as tools
 import multiagent.colors as colors
 import json
 
-def parse_intermediate_output(val, fallback):
+def parse_intermediate_output(val, fallback=None):
     if isinstance(val, dict):
         return val if val != {} else fallback
     if not isinstance(val, str):
@@ -388,11 +388,11 @@ class AgentTeam():
 
 class ReactAgent():
 
-    def __init__(self, config, intermediate_output_desc="", llm=None, key_type="GPT4", fullshared_memory=False):
+    def __init__(self, config=None, intermediate_output_desc="", llm=None, key_type="GPT4", fullshared_memory=False, **kwargs):
         self.intermediate_output_desc = intermediate_output_desc
         self.config = config
-        self.llm = llm
-
+        self.llm = llm if llm is not None else (config if hasattr(config, "invoke") else None)
+        self.name = kwargs.get("name", "Agent")
         self.key_type = key_type
         self.fullshared_memory = fullshared_memory
 

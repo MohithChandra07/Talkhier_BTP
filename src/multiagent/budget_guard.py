@@ -25,9 +25,11 @@ class BudgetGuard:
         max_tokens_per_instance: int = 15000,
         max_latency_seconds: float = 600.0,
         max_extra_verifications: int = 1,
+        max_total_tokens: Optional[int] = None,
+        **kwargs,
     ):
         self.max_rounds = max_rounds
-        self.max_tokens = max_tokens_per_instance
+        self.max_tokens = max_total_tokens if max_total_tokens is not None else max_tokens_per_instance
         self.max_latency = max_latency_seconds
         self.max_extra = max_extra_verifications
 

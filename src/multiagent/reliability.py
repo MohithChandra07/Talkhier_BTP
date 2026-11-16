@@ -189,3 +189,8 @@ class EvaluatorReliabilityManager:
         r = cal.predict_proba(raw_score)
         return float(np.clip(r, 0.05, 0.95))
 
+    def predict_proba(self, evaluator_id: str, raw_score: float) -> float:
+        """Alias for get_calibrated_reliability."""
+        return self.get_calibrated_reliability(evaluator_id, raw_score)
+
+

@@ -21,6 +21,8 @@ import sys
 import time
 import copy
 import json
+import dataclasses
+import re
 
 _parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _parent_dir not in sys.path:
@@ -33,7 +35,7 @@ import numpy as np
 from langchain_core.messages import HumanMessage, AIMessage, BaseMessage
 from langgraph.graph import StateGraph, START, END
 
-from multiagent.agent_team import ReactAgent, parse_intermediate_output
+from multiagent.agent_team import ReactAgent, parse_intermediate_output, extract_evaluator_score
 from multiagent.evaluator_dispatch import extract_evaluator_score_robust, EVALUATOR_NAMES_FORMAL_LOGIC
 from multiagent.evidence_schema import EvaluatorEvidence, parse_evaluator_to_evidence
 from multiagent.reliability import EvaluatorReliabilityManager, PlattScaler, compute_ece, compute_brier_score
@@ -43,6 +45,114 @@ from multiagent.rl_env import RefinementState, MultiAgentRefinementEnv, ACTION_N
 from multiagent.policy import LinUCBPolicy, FixedThresholdPolicy
 from multiagent.budget_guard import BudgetGuard
 from multiagent.logic_verifier import verify_argument_validity
+
+
+class ReliableAgentNode:
+    """
+    Adapter wrapping LLM callable to provide .run() and .invoke() interface
+    with role-specific system prompts.
+    """
+    def __init__(self, llm: Any, name: str = "Agent"):
+        self.llm = llm
+        self.name = name
+
+    def _get_system_prompt(self) -> str:
+        if self.name == "Generator":
+            return (
+                "You are an expert formal reasoner and multi-agent generator node. "
+                "Analyze the question carefully and select the single best option. "
+                "State your step-by-step reasoning concisely, and conclude with your final choice formatted as: "
+                "'Final Answer: Option X' or 'Final Answer: X'."
+            )
+        elif self.name == "Revisor":
+            return (
+                "You are an expert formal reasoning revisor. "
+                "Review the initial candidate answer along with the calibrated and discounted evaluator critiques. "
+                "Correct any verified errors and output the revised final choice formatted as: "
+                "'Final Answer: Option X' or 'Final Answer: X'."
+            )
+        else:
+            return (
+                f"You are a specialized {self.name} Evaluator. "
+                f"Evaluate the candidate answer according to {self.name} domain rules. "
+                "Provide concise critique, an explicit correctness score from 0 to 10 formatted as: "
+                "'Correctness Score: X/10', and if incorrect, suggest the correct option as 'Suggested Choice: Y'."
+            )
+
+    def run(self, message: Any) -> AIMessage:
+        content = message.content if hasattr(message, "content") else str(message)
+        system_prompt = self._get_system_prompt()
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": content},
+        ]
+        if hasattr(self.llm, "invoke"):
+            resp = self.llm.invoke(messages)
+            if hasattr(resp, "content"):
+                return resp
+            return AIMessage(content=str(resp))
+        elif callable(self.llm):
+            resp = self.llm(messages)
+            return AIMessage(content=str(resp))
+        return AIMessage(content=str(self.llm))
+
+    def invoke(self, message: Any) -> AIMessage:
+        return self.run(message)
+
+
+def extract_score_and_choice(resp_text: str, evaluator_name: str = "") -> Tuple[float, Optional[int]]:
+    parsed = parse_intermediate_output(resp_text, {}) or {}
+    score = None
+    choice = None
+    if isinstance(parsed, dict):
+        s, _, _ = extract_evaluator_score(parsed, evaluator_name)
+        if s is not None:
+            score = float(s)
+        ans = parsed.get("answer", parsed.get("suggested_choice", {}))
+        if isinstance(ans, dict) and "choice" in ans:
+            try:
+                choice = int(ans["choice"])
+            except Exception:
+                pass
+        elif ans is not None and str(ans).isdigit():
+            choice = int(ans)
+
+    if score is None:
+        m = re.search(r"(?:correctness\s*score|score|rating)\s*(?:is|:)?\s*([0-9]+(?:\.[0-9]+)?)(?:\s*/\s*10)?", resp_text, re.IGNORECASE)
+        if m:
+            val = float(m.group(1))
+            if 0.0 <= val <= 10.0:
+                score = val
+        else:
+            lower = resp_text.lower()
+            if any(w in lower for w in ["correct", "valid", "sound", "accurate", "good"]):
+                score = 8.0
+            elif any(w in lower for w in ["incorrect", "invalid", "unsound", "wrong", "flaw"]):
+                score = 3.0
+            else:
+                score = 5.0
+
+    if choice is None:
+        m_c = re.search(r"(?:suggested\s*choice|choice|option|correct\s*option)\s*(?:is|:)?\s*\(?([0-9]|[A-D])\)?", resp_text, re.IGNORECASE)
+        if m_c:
+            c = m_c.group(1).upper()
+            choice = "ABCD".index(c) if c in "ABCD" else int(c)
+
+    return float(score) if score is not None else 5.0, choice
+
+
+def extract_final_choice(text: str) -> str:
+    m_fa = re.findall(r"final\s+answer\s*(?:is|:)?\s*\(?(?:option\s*)?([0-9]|[A-D])\)?", text, re.IGNORECASE)
+    if m_fa:
+        return m_fa[-1].upper()
+    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
+    for line in reversed(lines):
+        m = re.search(r"(?:final answer|choice|option|answer)\s*(?:is|:)?\s*\(?([0-9]|[A-D])\)?", line, re.IGNORECASE)
+        if m:
+            return m.group(1).upper()
+    return ""
+
+
 
 
 class ReliableGraphState(TypedDict):
@@ -100,13 +210,24 @@ def build_reliable_talkhier_graph(
         agent = agents_map["Generator"]
         prompt = state.get("initial_prompt", "")
         response = agent.run(HumanMessage(content=str(prompt)))
-        parsed = parse_intermediate_output(response.content if hasattr(response, "content") else str(response))
+        resp_text = response.content if hasattr(response, "content") else str(response)
+        parsed = parse_intermediate_output(resp_text, {}) or {}
 
-        raw_ans = parsed.get("Final Answer", parsed.get("answer", parsed.get("Choice", "")))
+        raw_ans = ""
+        if isinstance(parsed, dict):
+            raw_ans = parsed.get("Final Answer", parsed.get("answer", parsed.get("Choice", parsed.get("choice", ""))))
+            if isinstance(raw_ans, dict):
+                raw_ans = raw_ans.get("choice", raw_ans.get("answer", ""))
+        if not raw_ans or not str(raw_ans).strip():
+            raw_ans = extract_final_choice(resp_text)
+        if not raw_ans:
+            raw_ans = resp_text.strip()[:200]
+
         candidate_record = {
             "round": 0,
             "answer": str(raw_ans),
             "parsed": parsed,
+            "raw_text": resp_text,
             "timestamp": time.time(),
         }
         return {
@@ -124,6 +245,8 @@ def build_reliable_talkhier_graph(
     def evaluators_node(state: ReliableGraphState) -> Dict[str, Any]:
         candidate_rounds = state.get("_candidate_rounds", [])
         current_candidate = candidate_rounds[-1]["answer"] if candidate_rounds else ""
+        current_reasoning = candidate_rounds[-1].get("raw_text", "") if candidate_rounds else ""
+        problem_prompt = state.get("initial_prompt", "")
         round_idx = state.get("_current_round", 0)
         tokens_spent = 0
 
@@ -132,10 +255,16 @@ def build_reliable_talkhier_graph(
             if name not in agents_map:
                 continue
             agent = agents_map[name]
-            prompt = f"Candidate Answer at Round {round_idx}:\n{current_candidate}\n\nPlease evaluate correctness, consistency, and provide score (0-10) and suggested choice index if incorrect."
+            prompt = (
+                f"{problem_prompt}\n\n"
+                f"Proposed Candidate Choice: Option {current_candidate}\n"
+                f"Candidate Reasoning:\n{current_reasoning}\n\n"
+                f"Please evaluate whether Option {current_candidate} and this reasoning are correct according to {name} rules. "
+                "Provide an integer score (0-10) in the format 'Correctness Score: X/10' and if incorrect suggest 'Suggested Choice: Y'."
+            )
             resp = agent.run(HumanMessage(content=prompt))
             resp_text = resp.content if hasattr(resp, "content") else str(resp)
-            score, choice = extract_evaluator_score_robust(resp_text)
+            score, choice = extract_score_and_choice(resp_text, name)
             tokens_spent += 350
 
             eval_reports.append({
@@ -169,25 +298,28 @@ def build_reliable_talkhier_graph(
                 suggested_choice=r.get("suggested_choice"),
             )
             # Calibrate reliability
-            if ablation != "A1":  # A1: no calibration
-                ev.calibrated_reliability = reliability_manager.predict_proba(ev.evaluator_id, ev.raw_score)
+            if method == "proposed" and ablation != "A1":  # A1: no calibration
+                cal_r = reliability_manager.predict_proba(ev.evaluator_id, ev.raw_score)
             else:
-                ev.calibrated_reliability = ev.raw_score / 10.0
+                cal_r = ev.raw_score / 10.0
 
+            ev = dataclasses.replace(ev, calibrated_reliability=cal_r)
             evidence_list.append(ev)
 
         # 2. Apply Error Correlation Discounting
         reliabilities = [e.calibrated_reliability for e in evidence_list]
-        if ablation != "A3":  # A3: no correlation
+        if method == "proposed" and ablation != "A3":  # A3: no correlation
             discounted_weights = apply_redundancy_discount(reliabilities, correlation_matrix, gamma=0.5)
         else:
             discounted_weights = np.array(reliabilities)
 
-        for i, ev in enumerate(evidence_list):
-            ev.discounted_weight = float(discounted_weights[i])
+        evidence_list = [
+            dataclasses.replace(ev, discounted_weight=float(discounted_weights[i]))
+            for i, ev in enumerate(evidence_list)
+        ]
 
         # 3. Order-Robust Canonical Set Aggregation
-        if ablation != "A5":  # A5: unconstrained serialized ordering
+        if method == "proposed" and ablation != "A5":  # A5: unconstrained serialized ordering
             agg_result = aggregator.aggregate(evidence_list)
         else:
             # Naive unordered mean
@@ -266,6 +398,7 @@ def build_reliable_talkhier_graph(
         agent = agents_map["Revisor"]
         candidate_rounds = state.get("_candidate_rounds", [])
         current_cand = candidate_rounds[-1]["answer"] if candidate_rounds else ""
+        current_reasoning = candidate_rounds[-1].get("raw_text", "") if candidate_rounds else ""
         canonical_ev = state.get("_canonical_evidence", [])
         round_idx = state.get("_current_round", 0)
 
@@ -275,20 +408,32 @@ def build_reliable_talkhier_graph(
         ])
 
         prompt = (
-            f"Original Candidate Answer:\n{current_cand}\n\n"
+            f"Problem:\n{state.get('initial_prompt', '')}\n\n"
+            f"Original Candidate Choice: Option {current_cand}\n"
+            f"Original Reasoning:\n{current_reasoning}\n\n"
             f"Calibrated and Order-Discounted Evaluator Critiques:\n{critiques_summary}\n\n"
-            "Please refine the candidate answer to address valid critiques while rejecting ungrounded claims."
+            "Please refine the candidate answer to address valid critiques while rejecting ungrounded claims. "
+            "State your refined choice as 'Final Answer: Option X'."
         )
 
         resp = agent.run(HumanMessage(content=prompt))
         resp_text = resp.content if hasattr(resp, "content") else str(resp)
-        parsed = parse_intermediate_output(resp_text)
-        new_ans = parsed.get("Final Answer", parsed.get("answer", parsed.get("Choice", resp_text[:200])))
+        parsed = parse_intermediate_output(resp_text, {}) or {}
+        new_ans = ""
+        if isinstance(parsed, dict):
+            new_ans = parsed.get("Final Answer", parsed.get("answer", parsed.get("Choice", parsed.get("choice", ""))))
+            if isinstance(new_ans, dict):
+                new_ans = new_ans.get("choice", new_ans.get("answer", ""))
+        if not new_ans or not str(new_ans).strip():
+            new_ans = extract_final_choice(resp_text)
+        if not new_ans:
+            new_ans = resp_text.strip()[:200]
 
         new_record = {
             "round": round_idx + 1,
             "answer": str(new_ans),
             "parsed": parsed,
+            "raw_text": resp_text,
             "timestamp": time.time(),
         }
 
