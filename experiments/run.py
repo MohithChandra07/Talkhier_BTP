@@ -177,6 +177,11 @@ def main():
 
     for idx, item in enumerate(items):
         item_id = item.get("question_id", f"{args.dataset}_{idx}")
+        fname = f"item_{idx:05d}_{item_id.replace('/', '_')}.json"
+        out_path = os.path.join(out_dir, fname)
+        if os.path.exists(out_path):
+            continue
+
         prompt_text = item.get("question", item.get("prompt", ""))
         gt_answer = item.get("ground_truth", item.get("answer", None))
         t0 = time.time()
@@ -201,12 +206,20 @@ def main():
                 "history": {},
                 "_cumulative_tokens": 0,
             }
-            res = graph.invoke(initial_state)
-            candidate_rounds = res.get("_candidate_rounds", [])
-            evaluators = res.get("_evaluator_reports", [])
-            decision_log = res.get("_decision_log", [])
-            final_ans = candidate_rounds[-1]["answer"] if candidate_rounds else ""
-            tokens_comp = res.get("_cumulative_tokens", 1000)
+            try:
+                res = graph.invoke(initial_state)
+                candidate_rounds = res.get("_candidate_rounds", [])
+                evaluators = res.get("_evaluator_reports", [])
+                decision_log = res.get("_decision_log", [])
+                final_ans = candidate_rounds[-1]["answer"] if candidate_rounds else ""
+                tokens_comp = res.get("_cumulative_tokens", 1000)
+            except Exception as e:
+                print(f"[WARNING] Error/Timeout on {item_id}: {e}", flush=True)
+                candidate_rounds = [{"round": 0, "answer": "ERROR_TIMEOUT", "timestamp": t0}]
+                evaluators = []
+                decision_log = [{"round": 0, "action_id": 0, "action_name": "ERROR"}]
+                final_ans = "ERROR_TIMEOUT"
+                tokens_comp = 0
             tokens_prompt = len(prompt_text.split()) * 2
 
         latency = time.time() - t0
@@ -231,8 +244,7 @@ def main():
             "latency_s": round(latency, 3),
         }
 
-        fname = f"item_{idx:05d}_{item_id.replace('/', '_')}.json"
-        with open(os.path.join(out_dir, fname), "w") as f:
+        with open(out_path, "w") as f:
             json.dump(trace_record, f, indent=2)
 
         results_summary.append({
@@ -243,7 +255,7 @@ def main():
         })
 
         if (idx + 1) % 10 == 0 or (idx + 1) == len(items):
-            print(f"[{idx+1}/{len(items)}] Processed {item_id} in {latency:.2f}s | Tokens: {tokens_prompt + tokens_comp}")
+            print(f"[{idx+1}/{len(items)}] Processed {item_id} in {latency:.2f}s | Tokens: {tokens_prompt + tokens_comp}", flush=True)
 
     elapsed = time.time() - start_all
     print("\n" + "=" * 80)
