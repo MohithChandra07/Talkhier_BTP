@@ -109,7 +109,8 @@ def main():
     provider = cfg.get("llm", {}).get("provider", "vllm")
     backbone_name = model_name
 
-    run_id = f"{args.dataset}_{args.method}_{args.ablation}_seed{args.seed}"
+    domain_suffix = f"_{args.domain}" if args.domain and args.domain != "all" else ""
+    run_id = f"{args.dataset}{domain_suffix}_{args.method}_{args.ablation}_seed{args.seed}"
     out_dir = os.path.join(args.output_dir, run_id)
     os.makedirs(out_dir, exist_ok=True)
 
