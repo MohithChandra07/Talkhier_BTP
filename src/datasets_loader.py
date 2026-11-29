@@ -211,7 +211,32 @@ def load_dataset_manifest(
             return GSM8K_SAMPLE_TASKS[:max_samples] if max_samples else GSM8K_SAMPLE_TASKS
 
     elif dataset_key in ("math", "math500"):
-        return MATH_SAMPLE_TASKS[:max_samples] if max_samples else MATH_SAMPLE_TASKS
+        try:
+            from datasets import load_dataset
+            try:
+                ds = load_dataset("HuggingFaceH4/MATH-500", split="test")
+            except Exception:
+                ds = load_dataset("EleutherAI/hendrycks_math", "algebra", split=split)
+            items = []
+            for i, row in enumerate(ds):
+                ans = str(row.get("answer", ""))
+                if not ans and "solution" in row:
+                    import re as _re
+                    m = _re.findall(r"\\boxed\{([^{}]+)\}", str(row["solution"]))
+                    ans = m[-1] if m else ""
+                items.append({
+                    "question_id": f"math/{split}/{i:04d}",
+                    "domain": "math",
+                    "dataset": "math",
+                    "topic": row.get("subject", row.get("type", "math")),
+                    "question": row["problem"],
+                    "ground_truth": ans.strip(),
+                })
+                if max_samples and len(items) >= max_samples:
+                    break
+            return items
+        except Exception:
+            return MATH_SAMPLE_TASKS[:max_samples] if max_samples else MATH_SAMPLE_TASKS
 
     elif dataset_key == "wikiqa":
         try:

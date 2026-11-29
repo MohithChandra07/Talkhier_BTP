@@ -142,14 +142,19 @@ def extract_score_and_choice(resp_text: str, evaluator_name: str = "") -> Tuple[
 
 
 def extract_final_choice(text: str) -> str:
-    m_fa = re.findall(r"final\s+answer\s*(?:is|:)?\s*\(?(?:option\s*)?([0-9]|[A-D])\)?", text, re.IGNORECASE)
+    # 1. Check LaTeX \boxed{...} for MATH
+    m_box = re.findall(r"\\boxed\{([^{}]+)\}", text)
+    if m_box:
+        return m_box[-1].strip()
+    # 2. Check explicit Final Answer: Option X / Final Answer: 18 / Final Answer: B
+    m_fa = re.findall(r"final\s+answer\s*(?:is|:)?\s*\(?(?:option\s*)?([-+]?\$?\d[\d,]*(?:\.\d+)?|[A-D])\)?", text, re.IGNORECASE)
     if m_fa:
-        return m_fa[-1].upper()
+        return m_fa[-1].replace(",", "").replace("$", "").strip().upper()
     lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
     for line in reversed(lines):
-        m = re.search(r"(?:final answer|choice|option|answer)\s*(?:is|:)?\s*\(?([0-9]|[A-D])\)?", line, re.IGNORECASE)
+        m = re.search(r"(?:final answer|choice|option|answer)\s*(?:is|:)?\s*\(?([-+]?\$?\d[\d,]*(?:\.\d+)?|[A-D])\)?", line, re.IGNORECASE)
         if m:
-            return m.group(1).upper()
+            return m.group(1).replace(",", "").replace("$", "").strip().upper()
     return ""
 
 
