@@ -188,15 +188,21 @@ def load_dataset_manifest(
     elif dataset_key == "gsm8k":
         try:
             from datasets import load_dataset
-            ds = load_dataset("gsm8k", "main", split=split)
+            try:
+                ds = load_dataset("openai/gsm8k", "main", split=split)
+            except Exception:
+                ds = load_dataset("gsm8k", "main", split=split)
             items = []
             for i, row in enumerate(ds):
+                ans = str(row["answer"])
+                gt = ans.split("####")[-1].strip() if "####" in ans else ans.strip()
                 items.append({
                     "question_id": f"gsm8k/{split}/{i:04d}",
                     "domain": "gsm8k",
                     "dataset": "gsm8k",
                     "question": row["question"],
-                    "ground_truth": row["answer"],
+                    "ground_truth": gt,
+                    "solution": ans,
                 })
                 if max_samples and len(items) >= max_samples:
                     break
@@ -208,7 +214,46 @@ def load_dataset_manifest(
         return MATH_SAMPLE_TASKS[:max_samples] if max_samples else MATH_SAMPLE_TASKS
 
     elif dataset_key == "wikiqa":
-        return WIKIQA_SAMPLE_TASKS[:max_samples] if max_samples else WIKIQA_SAMPLE_TASKS
+        try:
+            from datasets import load_dataset
+            from collections import defaultdict
+            try:
+                ds = load_dataset("microsoft/wiki_qa", split=split)
+            except Exception:
+                ds = load_dataset("wiki_qa", split=split)
+            q_map = defaultdict(lambda: {"question": "", "doc": "", "candidates": [], "labels": []})
+            for row in ds:
+                qid = row["question_id"]
+                q_map[qid]["question"] = row["question"]
+                q_map[qid]["doc"] = row["document_title"]
+                q_map[qid]["candidates"].append(row["answer"])
+                q_map[qid]["labels"].append(row["label"])
+
+            items = []
+            for qid, qdata in q_map.items():
+                if 1 in qdata["labels"]:
+                    gt_idx = qdata["labels"].index(1)
+                    cands = qdata["candidates"]
+                    # If positive candidate is beyond index 3, ensure it is within choices
+                    if gt_idx >= 4:
+                        cands = [cands[gt_idx]] + cands[:3]
+                        gt_idx = 0
+                    else:
+                        cands = cands[:4]
+                    items.append({
+                        "question_id": f"wikiqa/{split}/{qid}",
+                        "domain": "wikiqa",
+                        "dataset": "wikiqa",
+                        "question": qdata["question"],
+                        "choices": cands,
+                        "ground_truth": gt_idx,
+                        "reference_answer": qdata["candidates"][gt_idx],
+                    })
+                    if max_samples and len(items) >= max_samples:
+                        break
+            return items
+        except Exception:
+            return WIKIQA_SAMPLE_TASKS[:max_samples] if max_samples else WIKIQA_SAMPLE_TASKS
 
     else:
         raise ValueError(f"Unknown dataset '{dataset_name}'. Supported: MMLU, WikiQA, CAMERA, GSM8K, MATH.")

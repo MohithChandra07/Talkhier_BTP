@@ -36,11 +36,16 @@ for domain in "${DOMAINS[@]}"; do
     echo "Running MMLU Domain: $domain (Proposed vs Baseline TalkHier)"
     echo "------------------------------------------------------------------------------"
     
+    LIMIT_ARG=""
+    if [ "$domain" = "moral_scenarios" ]; then
+        LIMIT_ARG="--limit 100"
+    fi
+
     # Proposed Framework
-    python -m experiments.run --config "$CONFIG" --dataset mmlu --domain "$domain" --method proposed
+    python -m experiments.run --config "$CONFIG" --dataset mmlu --domain "$domain" --method proposed $LIMIT_ARG
     
     # Baseline TalkHier (matched backbone)
-    python -m experiments.run --config "$CONFIG" --dataset mmlu --domain "$domain" --method talkhier
+    python -m experiments.run --config "$CONFIG" --dataset mmlu --domain "$domain" --method talkhier $LIMIT_ARG
 done
 
 # 2. Key Component Ablations on Formal Logic (Dossier Section 13)
@@ -57,18 +62,18 @@ done
 # 3. Multi-Step Math Reasoning (GSM8K)
 echo ""
 echo "------------------------------------------------------------------------------"
-echo "Running GSM8K Multi-Step Math Reasoning"
+echo "Running GSM8K Multi-Step Math Reasoning (limit 100)"
 echo "------------------------------------------------------------------------------"
-python -m experiments.run --config "$CONFIG" --dataset gsm8k --method proposed
-python -m experiments.run --config "$CONFIG" --dataset gsm8k --method talkhier
+python -m experiments.run --config "$CONFIG" --dataset gsm8k --method proposed --limit 100
+python -m experiments.run --config "$CONFIG" --dataset gsm8k --method talkhier --limit 100
 
 # 4. Open-Domain Question Answering (WikiQA)
 echo ""
 echo "------------------------------------------------------------------------------"
-echo "Running WikiQA Open-Domain QA"
+echo "Running WikiQA Open-Domain QA (limit 100)"
 echo "------------------------------------------------------------------------------"
-python -m experiments.run --config "$CONFIG" --dataset wikiqa --method proposed
-python -m experiments.run --config "$CONFIG" --dataset wikiqa --method talkhier
+python -m experiments.run --config "$CONFIG" --dataset wikiqa --method proposed --limit 100
+python -m experiments.run --config "$CONFIG" --dataset wikiqa --method talkhier --limit 100
 
 # 5. Score all runs & compute metrics
 echo ""

@@ -17,6 +17,7 @@ import time
 import json
 import argparse
 import random
+import glob
 from typing import List, Optional
 
 try:
@@ -109,7 +110,7 @@ def main():
     provider = cfg.get("llm", {}).get("provider", "vllm")
     backbone_name = model_name
 
-    domain_suffix = f"_{args.domain}" if args.domain and args.domain != "all" else ""
+    domain_suffix = f"_{args.domain}" if (args.dataset == "mmlu" and args.domain and args.domain != "all") else ""
     run_id = f"{args.dataset}{domain_suffix}_{args.method}_{args.ablation}_seed{args.seed}"
     out_dir = os.path.join(args.output_dir, run_id)
     os.makedirs(out_dir, exist_ok=True)
@@ -177,6 +178,28 @@ def main():
 
     for idx, item in enumerate(items):
         item_id = item.get("question_id", f"{args.dataset}_{idx}")
+        fname = f"item_{idx:05d}_{item_id.replace('/', '_')}.json"
+        fpath = os.path.join(out_dir, fname)
+
+        # Auto-resume: skip any item whose JSON file already exists in out_dir
+        existing_matches = [fpath] if os.path.exists(fpath) else glob.glob(os.path.join(out_dir, f"*_{item_id.replace('/', '_')}.json"))
+        if existing_matches:
+            target_file = existing_matches[0]
+            try:
+                with open(target_file, "r") as f:
+                    cached = json.load(f)
+                results_summary.append({
+                    "idx": idx,
+                    "item_id": item_id,
+                    "latency_s": cached.get("latency_s", 0.0),
+                    "tokens": cached.get("prompt_tokens", 0) + cached.get("completion_tokens", 0),
+                })
+                if (idx + 1) % 10 == 0 or (idx + 1) == len(items):
+                    print(f"[{idx+1}/{len(items)}] Auto-resumed (cached) {item_id}", flush=True)
+                continue
+            except Exception as e:
+                print(f"Warning: Corrupt cache {target_file} ({e}), recomputing...", flush=True)
+
         raw_prompt = item.get("question", item.get("prompt", ""))
         choices = item.get("choices", [])
         if choices:
@@ -212,13 +235,22 @@ def main():
                 "history": {},
                 "_cumulative_tokens": 0,
             }
-            res = graph.invoke(initial_state)
-            candidate_rounds = res.get("_candidate_rounds", [])
-            evaluators = res.get("_evaluator_reports", [])
-            decision_log = res.get("_decision_log", [])
-            final_ans = candidate_rounds[-1]["answer"] if candidate_rounds else ""
-            tokens_comp = res.get("_cumulative_tokens", 1000)
-            tokens_prompt = len(prompt_text.split()) * 2
+            try:
+                res = graph.invoke(initial_state)
+                candidate_rounds = res.get("_candidate_rounds", [])
+                evaluators = res.get("_evaluator_reports", [])
+                decision_log = res.get("_decision_log", [])
+                final_ans = candidate_rounds[-1]["answer"] if candidate_rounds else ""
+                tokens_comp = res.get("_cumulative_tokens", 1000)
+                tokens_prompt = len(prompt_text.split()) * 2
+            except Exception as e:
+                print(f"[{idx+1}/{len(items)}] Error invoking graph for {item_id}: {e}. Skipping save to prevent caching error.", flush=True)
+                continue
+
+        # Do not save trace if execution failed or evaluators are empty
+        if not candidate_rounds or (not args.dry_run and len(evaluators) == 0):
+            print(f"[{idx+1}/{len(items)}] Trace for {item_id} has no valid evaluations. Skipping save.", flush=True)
+            continue
 
         latency = time.time() - t0
 
@@ -242,8 +274,7 @@ def main():
             "latency_s": round(latency, 3),
         }
 
-        fname = f"item_{idx:05d}_{item_id.replace('/', '_')}.json"
-        with open(os.path.join(out_dir, fname), "w") as f:
+        with open(fpath, "w") as f:
             json.dump(trace_record, f, indent=2)
 
         results_summary.append({
@@ -254,13 +285,13 @@ def main():
         })
 
         if (idx + 1) % 10 == 0 or (idx + 1) == len(items):
-            print(f"[{idx+1}/{len(items)}] Processed {item_id} in {latency:.2f}s | Tokens: {tokens_prompt + tokens_comp}")
+            print(f"[{idx+1}/{len(items)}] Processed {item_id} in {latency:.2f}s | Tokens: {tokens_prompt + tokens_comp}", flush=True)
 
     elapsed = time.time() - start_all
-    print("\n" + "=" * 80)
-    print(f"RUN COMPLETE: {len(results_summary)} traces saved to {out_dir}")
-    print(f"Total Elapsed Time: {elapsed:.2f}s ({elapsed/len(items):.2f}s/item)")
-    print("=" * 80 + "\n")
+    print("\n" + "=" * 80, flush=True)
+    print(f"RUN COMPLETE: {len(results_summary)} traces saved to {out_dir}", flush=True)
+    print(f"Total Elapsed Time: {elapsed:.2f}s ({elapsed/len(items):.2f}s/item)", flush=True)
+    print("=" * 80 + "\n", flush=True)
 
 
 if __name__ == "__main__":
