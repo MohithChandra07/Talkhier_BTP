@@ -1,0 +1,1557 @@
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+IMPLEMENTATION / REPRODUCIBILITY DOSSIER
+
+Reliable and RL-Adaptive
+Hierarchical Multi-Agent Reasoning
+Source-code corrections, five-benchmark GPU protocol, matched TalkHier/SOTA
+comparisons, component-wise ablations, and 18 empirical figures
+Execution status | 13 November 2026
+This dossier is an implementation and experimental execution plan, not a report of newly run GPU results.
+The current session has no CUDA GPU (PyTorch CPU build, zero CUDA devices), so fresh GPU measurements
+cannot be truthfully supplied. The reported Sprint-4 31/35 result belongs to an older symbolic-verification setting
+and must not be reused as new RL-framework accuracy.
+
+Purpose and decisions
+• Primary goal: directly and fairly compare the proposed method with the original TalkHier architecture, then
+a carefully chosen set of modern SOTA baselines.
+• Five requested datasets: MMLU (five base-paper domains), WikiQA, CAMERA, GSM8K, MATH.
+• Scientific story: reliability-calibrated, correlation-aware and order-robust evaluation plus genuinely
+executed RL refinement actions.
+• Evidence rule: only a run with new per-instance predictions, versioned settings and a valid
+train/calibration/test boundary can produce manuscript claims.
+Prepared from the submitted TalkHier_BTP_Code_Submission (1).zip, 9-page BTP technical report, TalkHier original paper, and official
+benchmark/method sources.
+Version 1.0 | GPU-ready study protocol | No simulated headline outcomes
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+1
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+01 | Executive decisions and evidence audit
+What is already implemented?
+System element
+
+Observed code
+
+Ready for paper?
+
+Existing TalkHier graph
+
+src/multiagent/graph_dispatch_opt.py
+
+Baseline engine; ensure matched
+runs
+
+Structured evaluator traces
+
+src/multiagent/evaluator_dispatch.py
+
+Usable after evaluator-label
+validation
+
+Platt / isotonic
+
+src/multiagent/reliability.py
+
+Refit without test leakage
+
+Error correlation
+
+src/multiagent/correlation.py
+
+Requires evaluator-specific error
+labels
+
+Canonical aggregation
+
+src/multiagent/robust_aggregator.py
+
+Unit-test permutation property
+
+LinUCB / DQN prototypes
+
+src/multiagent/policy.py, rl_env.py
+
+Not a validated live RL gain
+
+Budget mask
+
+src/multiagent/budget_guard.py
+
+Must enforce in live graph
+
+Figure generator
+
+src/generate_18_figures.py
+
+Replace all hard-coded arrays
+
+Evaluation runner
+
+src/run_reliability_evaluation.py
+
+Audit only until relabeled/rebuilt
+
+Verified legacy results versus unverified proposed results
+Evidence class
+
+Known observation
+
+Permitted use
+
+Legacy Sprint-4 local pilot
+
+14/35 initial correct, 31/35 final correct; 17 helpful, 0
+harmful; SymPy assistance in 24 cases
+
+Proof-of-concept / diagnostic appendix
+only
+
+Published TalkHier (GPT-4o)
+
+MMLU mean 88.38%; formal logic 87.30%; WikiQA and
+CAMERA results as original tables
+
+Historical reference values, not
+matched GPU claims
+
+New RL + reliability claim
+
+No verified held-out end-to-end five-dataset run in
+submitted evidence
+
+Mark TBD - experiment required
+
+81 tests
+
+Test functions exist; 7 new reliability tests previously
+completed; full dependent suite not independently
+completed
+
+Record complete pytest report on GPU
+env
+
+Hard stop
+Do not claim +16.35 percentage points over published TalkHier from a 35-case Qwen experiment. Published
+Formal Logic TalkHier is 87.30%, not 68.25%, and GPT-4o/Qwen/backbone/dataset mismatches invalidate a
+paired comparison.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+2
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+02 | Research gaps, problem and measurable
+contributions
+Research Gap 1 - evaluator evidence reliability
+TalkHier coordinates generator, evaluators and a supervisor, but the quality decision depends on evaluator
+feedback without a calibrated model of each evaluator's judgment correctness and dependence with other
+evaluators. Correlated incorrect critiques may induce false consensus and harmful revision.
+
+Research Gap 2 - feedback presentation sensitivity
+A collection of parallel evaluator opinions is eventually serialized for downstream consumption. If the
+decision varies with irrelevant ordering, length or position of identical evidence, the system is not reliably
+aggregating evidence. Canonicalization can guarantee input-permutation stability for the deterministic
+aggregation function, but cannot automatically guarantee the entire LLM revision pipeline is invariant.
+
+Unified problem statement
+Given task x, candidate A_t, K evaluator reports F_t, a finite budget B and no ground truth at inference,
+estimate calibrated evidence reliability and dependence, form an order-robust aggregate, and choose
+ACCEPT / REVISE / VERIFY_MORE / SUPPRESS to maximize task correctness while controlling harmful
+revisions, calibration error, latency and tokens.
+
+Three contributions to implement and validate
+• C1. Held-out evaluator reliability estimation with pairwise error-dependence correction and transparent
+predictive calibration diagnostics.
+• C2. Canonical, order-robust aggregation with correct-minority recovery and systematic
+permutation/position/verbosity stress tests.
+• C3. A lightweight RL supervisory controller whose chosen actions really trigger different graph transitions
+and are assessed against cost-matched static policies.
+
+Do not overclaim
+A GPU does not guarantee a better result. GPUs enable reproducible larger experiments and different model
+capacities; novelty depends on controls, accuracy under matched budgets, robustness, and uncertainty evidence.
+
+03 | Correct end-to-end architecture
+Task + A0
+
+Evaluator feedback
+
+Reliability + dependency
+
+frozen generator
+
+correctness labels
+
+held-out calibration
+
+Canonical evidence
+
+RL decision
+
+New trace + metrics
+
+order-robust
+
+real action execution
+
+paired experiments
+
+From user input, a generator creates candidate A0. Metric-specific evaluators provide structured judgments. A
+supervised calibrator estimates evaluator correctness; a dependency estimator discounts correlated evidence. A
+canonical set aggregator creates stable evidence. The controller selects a real next action. The graph executes it, logs
+the resulting outcome and stops by a validated budget/termination rule.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+3
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+Exact insertion points
+File
+
+Change
+
+Non-negotiable test
+
+graph_dispatch_opt.py
+
+Keep original baseline frozen; log candidate, evaluator
+replies and all calls
+
+No proposed modules
+imported
+
+graph_dispatch_reliable.py (new)
+
+Wire reliability -> robust aggregate -> controller ->
+execution loop
+
+Every action changes
+transition when applicable
+
+reliability.py
+
+Train per-evaluator calibrators on evaluator correctness
+labels only
+
+Calibration split held out from
+evaluation
+
+correlation.py
+
+Compute dependence from aligned per-evaluator error
+vectors
+
+Missing/inapplicable are
+masked
+
+robust_aggregator.py
+
+Canonical structured records, set function, provenance
+
+Equal output across shuffled
+identical records
+
+policy.py + rl_env.py
+
+Real action selection; budget-constrained learning and
+reward
+
+VERIFY_MORE generates
+additional evaluator trace
+
+stress_tests.py
+
+Real method reruns and held-out fault injection
+
+Ablations never modify
+correctness labels
+
+generate_18_figures.py
+
+Load experiment CSV/Parquet; fail if required data
+absent
+
+No static results arrays /
+manual metrics
+
+04 | Data contracts and leakage-free labeling
+Per-instance record: canonical logged trace
+{
+"run_id": "mmlu_qwen3_8b_seed0_proposed_v1",
+"dataset": "mmlu", "domain": "formal_logic", "split": "test",
+"item_id": "mmlu/formal_logic/test/0001", "seed": 0,
+"backbone": "Qwen/Qwen3-8B", "thinking": false,
+"candidate_rounds": [{"t": 0, "answer": "B", "is_correct": false}],
+"evaluators": [{"id": "logic", "t": 0, "verdict": "revise",
+"raw_score": 6.0, "applicable": true,
+"judgment_correct": null, "prob_correct": null}],
+"decision_log": [{"t": 0, "action": "VERIFY_MORE", "executed": true}],
+"final_answer": "A", "final_correct": null,
+"prompt_tokens": 0, "completion_tokens": 0,
+"latency_s": null, "gpu_memory_peak_gb": null
+}
+
+Fields such as correctness and evaluator judgment correctness remain null during inference; they are populated by
+a separate scoring process after the prediction is frozen. Reference answers and target final outputs must never enter
+prompts, calibration features, or RL states.
+
+Evaluator correctness is not final-answer correctness
+For MCQ items, an evaluator judgment is correct if its support/reject/verdict on candidate A_t matches
+whether A_t equals the ground-truth answer. If the evaluator outputs an option choice or critique, define
+the label by a rubric-specific validator. For generative QA and advertising, define task-specific independent
+human/verified labels; do not reuse an LLM's final answer grade as every evaluator's training label.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+4
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+Leakage-controlled partitioning
+• MMLU: freeze original test item IDs for final evaluation; obtain sufficient independent calibration data from
+non-test training/development sources, not a reused test sample. Original five-shot dev sets are insufficient
+alone for robust per-evaluator calibration.
+• WikiQA: split by question_id (not answer candidate row); calibration on train/validation, score test only.
+Specify whether evaluating answer sentence selection or generated answers.
+• CAMERA: use official benchmark assets and source splits; do not substitute a few invented Sony advertising
+prompts. Human judgments/LLM judges must be independently validated.
+• GSM8K & MATH: fit rules/calibrators using training split or separate development subset, freeze final
+benchmark tests. Prevent ground truth, solutions and solver traces from entering inference.
+• Multiple seeds: fix seed, model revision, prompt/version and decoding settings. Refit learned components
+within each training seed; do not tune on test outcomes.
+
+05 | Five benchmark datasets - exact experimental roles
+Benchmark & source
+
+Original evaluation scale / task
+
+Our required protocol
+
+MMLU
+cais/mmlu
+
+Five base domains: Moral 895, Physics 101,
+ML 111, Formal Logic 125, US Foreign Policy
+100 = 1,332 original TalkHier evaluated
+instances.
+
+Primary direct reproduction; MCQ accuracy;
+per-domain error/calibration; exact item IDs.
+
+WikiQA
+microsoft/wiki_qa
+
+Official question-sentence pair splits: train
+20,360; validation 2,733; test 6,165 pairs.
+Original TalkHier uses 1,473 evaluated
+instances.
+
+Group by question, align same source subset
+and answer-generation protocol for
+ROUGE-1/L + BERTScore; report if protocol
+differs.
+
+CAMERA
+CyberAgent / ACL 2024
+
+Japanese advertisement text-generation
+benchmark; original TalkHier 872 evaluated
+items; includes special quality and length
+metrics.
+
+Retrieve real CAMERA data and approved test
+split; do not call a 3-example synthetic file
+CAMERA reproduction.
+
+GSM8K
+openai/gsm8k main
+
+7,473 train, 1,319 test; numerical answers
+for grade-school arithmetic.
+
+Exact-match numeric accuracy after
+normalized parsing; deliberate multi-step
+reasoning; proof/answer leakage blocked.
+
+MATH
+EleutherAI/hendrycks_math
+
+Competition-level mathematics; conventional
+MATH has 5,000 test items over seven
+subjects.
+
+Boxed-answer / symbolic equivalence after
+robust parsing; stratify by topic and difficulty.
+
+Dataset preparation: acceptance checklist
+• Download authoritative source; retain source URL, commit/revision, dataset license and checksum.
+• Write train_manifest.jsonl, calib_manifest.jsonl, dev_manifest.jsonl and test_manifest.jsonl with
+item IDs and SHA-256.
+• For MMLU report macro five-domain mean (to match original Table I) and sample-weighted micro mean
+separately.
+• Freeze answer extractor and scoring code before accessing held-out predictions. Ambiguous outputs count
+as incorrect unless a predeclared adjudication protocol applies.
+• For WikiQA, document candidate selection, positive sentence handling, answer reference(s), and corpus
+subset used; for CAMERA document language and constraints.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+5
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+06 | GPU environment and actual execution plan
+GPU feasibility check
+This document was generated in a CPU-only session: nvidia-smi unavailable; torch CUDA=False; device
+count=0. Actual inference experiments must be run on an accessible NVIDIA server or cluster. No new GPU
+accuracy is asserted here.
+
+Preferred compute configurations
+Stage
+
+Suggested hardware
+
+Configuration caution
+
+Smoke and pipeline
+verification
+
+One compatible NVIDIA GPU, ideally 24
+GB+ for 8B inference
+
+Verify model fits with real context and KV cache;
+start max context 8K/16K
+
+Full matched Qwen track
+
+One A100 80 GB or comparable; two
+GPUs if serving workers in parallel
+
+Same weights, quantization, generation cap for
+every compared method
+
+Robustness / ablation scale
+
+Multiple same-type GPUs if available
+
+One inference server per allocated GPU or
+controlled parallelism; log throughput
+
+Published-fidelity track
+
+GPT-4o with correct original prompts/API
+if available
+
+GPU alone cannot reproduce proprietary GPT-4o
+weights
+
+Preflight on NVIDIA Linux host
+nvidia-smi
+python3 -m venv .venv && source .venv/bin/activate
+python -m pip install --upgrade pip
+# Install PyTorch CUDA wheel matched to driver/CUDA (see pytorch.org).
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+# In a separate clean environment with compatible torch/CUDA:
+pip install 'vllm>=0.9.0' openai datasets pandas pyarrow
+
+numpy scipy scikit-learn
+
+matplotlib seaborn pytest
+
+Use the source repository's dependency lock/environment separately if it conflicts with modern vLLM; the agent graph
+can call the inference service using an OpenAI-compatible endpoint. Inspect licenses and configure secrets using
+environment variables, never in the report or repository.
+
+Serve one frozen local backbone (Qwen3-8B example)
+CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-8B \
+--host 127.0.0.1 --port 8000 --max-model-len 16384 \
+--reasoning-parser qwen3
+# Smoke test with curl / Python OpenAI-compatible client.
+# Freeze chat_template_kwargs.enable_thinking=false (or true)
+# for all methods in this experiment; never mix thinking modes.
+
+These are concrete commands for the remote GPU host, not commands executed here. Confirm current vLLM/Qwen
+version compatibility. Start with small batch/concurrency; monitor OOM, input truncation, output token cap, and
+tensor-parallel configuration. Qwen3's default thinking mode must be controlled explicitly.
+
+Logging per inference request
+• GPU model, count, VRAM, driver, CUDA runtime, torch/vLLM version, exact model revision.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+6
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+• Prompt template hash, output parser version, temperature/top_p/seed, thinking mode, max new tokens,
+maximum context.
+• Every agent call and wall-clock latency, prompt tokens, completion tokens, errors, retries, OOMs and any
+timeouts.
+• GPU utilization/memory from sampled nvidia-smi metrics; energy reporting optional and only with reliable
+measurement.
+• No cherry-picking: all valid attempts and failures count in the denominator under predeclared retry policy.
+
+07 | Two separate comparison tracks - never mix scores
+Track A: published historical reference (not a paired test)
+Published TalkHier result
+
+Value
+
+Interpretation
+
+MMLU Moral / Physics / ML
+
+83.80 / 93.14 / 84.68
+
+GPT-4o-based published setup
+
+MMLU Formal Logic / US Foreign Policy
+
+87.30 / 93.00
+
+Formal Logic is 87.30%, NOT 68.25%
+
+MMLU five-domain macro mean
+
+88.38%
+
+Historical comparison target
+
+WikiQA GPT-4o TalkHier
+
+R1 0.3461 / RL 0.2807 / BERTScore
+0.6079
+
+Only compare same task/answer protocol
+
+WikiQA TalkHier with o1
+
+R1 0.3576 / RL 0.2924 / BERTScore
+0.6168
+
+Different backbone: separate row
+
+CAMERA TalkHier
+
+BLEU-4 0.04; R1 0.20; BERTScore 0.91;
+faithfulness 8.6; fluency 8.9;
+attractiveness 6.2; CCV 4%
+
+Use original scale and evaluation scripts
+
+Track B: new matched re-runs (required for primary claims)
+Every method must run on identical item IDs, decoding, model, prompts where appropriate, maximum
+refinement steps and a logged/controlled token budget. Run baseline TalkHier with Qwen3-8B
+alongside our method on the same server first. A claim of improvement should be expressed as paired
+delta plus 95% confidence interval, not just two unrelated leaderboard numbers.
+Comparison family
+
+Minimum methods
+
+Claim tested
+
+Backbone controls
+
+Single-shot Qwen3-8B; self-refine; TalkHier
+same-backbone
+
+Does multi-agent reasoning help?
+
+Aggregation controls
+
+Uniform vote; average score; Platt-only;
+correlation-only; canonical-only
+
+Does each reliability module add value?
+
+Control-policy controls
+
+Static threshold; conservative accept/revise;
+cost-matched shuffle-vote; LinUCB
+
+Does learned action policy improve
+outcome over cost?
+
+Direct MAS peers
+
+ReAct; AgentVerse; AgentPrune; GPTSwarm
+(where reproducible)
+
+How does it compare to original SOTA
+peers?
+
+Modern 2025-26 peers
+
+AgentDropout; MasRouter; Optima; UAI 2026
+uncertainty-control method
+
+Cost/routing/risk-related comparison;
+label adaptations transparently
+
+SOTA fairness rule
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+7
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+If a published SOTA implementation cannot run on the same dataset, model, and scoring protocol, place its
+published number in a separate literature context table. Do not manufacture a direct comparison or import an
+unrelated reported score.
+
+08 | Methodology I - calibrated reliability
+Model and objective
+q_i,t = raw evaluator score (0..10)
+z_i,t = normalize(q_i,t)
+
+# fixed preprocessing
+
+r_i,t = sigmoid(a_i * z_i,t + b_i)
+
+# learned on calibration only
+
+u_pred_i,t = 4 * r_i,t * (1 - r_i,t)
+
+# Bernoulli variance proxy
+
+ECE = sum_b (n_b/N) * |accuracy(b) - confidence(b)|
+Brier = mean((r_i,t - label_i,t)^2)
+
+The uncertainty proxy above describes uncertainty of a Bernoulli prediction given r, not a justified
+epistemic-uncertainty estimate. If epistemic uncertainty is claimed, estimate uncertainty over model
+parameters/predictions (e.g., bootstrap calibrators) and validate separately. Train one global calibrator with
+evaluator ID as feature if per-evaluator examples are sparse; compare with per-agent calibrators only when
+sample sizes justify them.
+
+Fix in submitted runner
+• Remove tr["final_correct"] as a surrogate label for every evaluator.
+• Save candidate A_t and each evaluator verdict; label the verdict using a task-specific, independent scorer.
+• Fit Platt/isotonic using train/calibration IDs, then report ECE/Brier/NLL on held-out IDs.
+• No training and reporting calibration on the same 35 traces. Measure calibration uncertainty with bootstrap
+CIs and record reliability-plot bin counts.
+• Use domain-aware or hierarchical smoothing if an evaluator only applies to a subset of cases.
+
+09 | Methodology II - dependence + order robustness
+Error-dependence estimation
+e_i,n = 1 if evaluator i is incorrect on item n, else 0
+S = empirical covariance over aligned evaluator error indicators
+S_shrunk = (1 - lambda) * S + lambda * diag(S)
+R_ij = S_shrunk[i,j] / sqrt(S_shrunk[i,i] * S_shrunk[j,j])
+w_i = nonnegative_calibrated_weight(r_i, R, validity_mask)
+
+Estimate correlation on independent calibration samples (not current test outcomes). Exclude
+NOT_APPLICABLE values, avoid dividing by zero and store confidence intervals for unstable correlations.
+Penalize strong positive correlations but preserve a high-quality minority evaluator when warranted.
+
+Correct effective independent vote count
+N_eff(w, R) = (sum_i w_i)^2 / (w.T @ R @ w)
+# Equal weights, equal pairwise correlation rho:
+N_eff = K / (1 + (K-1)*rho)
+
+# 5 voters, rho=0.8 => about 1.19
+
+# It reduces to (sum w)^2/sum(w^2) only when R is identity.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+8
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+Stable aggregation contract
+• Define EvidenceRecord: evaluator_id, criterion, raw_score, verdict, calibrated_reliability,
+discounted_weight, supporting_claims, applicability, round_id.
+• Canonicalize evidence IDs, normalize parse fields and sort by (criterion, evaluator_id); do not use original
+insertion index in scoring.
+• Use commutative numeric aggregation and deterministic ties; preserve minority evidence and attach
+structured support/conflict rationale for the Revisor.
+• Test all permutations for small K or 20+ fixed-seed samples for K=5 at each case; report aggregator-only
+flips separately from end-to-end final-answer flips.
+• Verbosity and conflicting-fact perturbations test robustness beyond mathematically trivial canonical sorting.
+
+10 | Methodology III - RL actions must have
+consequences
+State, action and policy
+s_t = [mean_r, var_r, evaluator_disagreement, max_positive_rho,
+aggregate_score, token_budget_remaining, t/T_max]
+A = {ACCEPT, REVISE, VERIFY_MORE, SUPPRESS}
+pi_theta(s_t) = LinUCB(s_t)
+
+# begin with lightweight bandit
+
+Real transition semantics
+Action
+
+Required executable behavior
+
+Reward/outcome
+
+ACCEPT
+
+Return A_t unchanged and stop
+
+Score accepted answer after hold-out
+evaluation
+
+REVISE
+
+Call Revisor with selected structured evidence; produce A_(t+1)
+
+Measure new correctness, token cost
+and harmful flip
+
+VERIFY_MORE
+
+Call a genuinely additional independent evaluator / permitted
+tool; store new report
+
+Pay verification cost, re-aggregate
+SAME candidate
+
+SUPPRESS
+
+Remove/downweight specified unreliable record(s), rerun
+aggregate once
+
+Log which reports removed and
+resulting decision
+
+Reward and online-validity safeguards
+terminal_reward = 1.0 * is_final_correct
+terminal_reward -= b * harmful_revision
+terminal_reward -= c * total_tokens / budget_tokens
+terminal_reward -= d * order_instability_indicator
+# Training uses train/validation rewards only; test rewards do not update policy.
+
+A contextual bandit is valid when each decision is judged by the immediate/terminal outcome after the
+chosen action. If VERIFY_MORE and REVISE create sequential downstream decisions, evaluate a sequential
+RL/MDP alternative only after the bandit works. Logged final answers cannot be re-used as counterfactual
+rewards for actions that were never executed.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+9
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+Leak-proof training protocol
+• Training episodes: execute chosen action on training items; update policy only with observed resulting
+reward.
+• Validation: evaluate a frozen controller, select alpha/reward weights/action masks using validation only.
+• Test: load frozen controller with exploration off; prohibit policy updates from test labels or rewards.
+• Compare against a static rule, randomized budget-matched policy, cost-matched verify-all, and an oracle
+upper bound clearly labeled not deployable.
+• Include invalid-action masking, timeouts, fallback, per-instance token cap and maximum revision depth.
+
+11 | Integration algorithm and staged runner
+FOR item in frozen_test_manifest:
+candidate = generator(item.input)
+FOR round in 0..T_max:
+reports = evaluators(candidate, required_metrics)
+features = calibrators.transform(reports)
+
+# train-fit only
+
+dep_weights = dependency_model.apply(features)
+
+# no test labels
+
+evidence = canonical_aggregate(reports, dep_weights)
+action = frozen_policy.choose(evidence.state, budget_mask)
+IF action == ACCEPT: break
+IF action == SUPPRESS: evidence = reaggregate_pruned(reports); continue
+IF action == VERIFY_MORE:
+reports += call_additional_evaluator(candidate)
+evidence = canonical_aggregate(reports, dep_weights); continue
+IF action == REVISE: candidate = revisor(candidate, evidence)
+write_raw_trace(item_id, candidate, reports, decisions, tokens)
+FREEZE logs -> SCORE ground truth separately -> BUILD tables -> PLOT figures
+
+Planned CLI interface - this does not exist in the uploaded ZIP yet
+# Implement once as a unified entry point; do not claim currently runnable.
+python -m experiments.run --config configs/qwen3_8b.yaml \
+--dataset mmlu --split test --method talkhier --seed 0
+python -m experiments.run --config configs/qwen3_8b.yaml \
+--dataset mmlu --split test --method proposed --seed 0
+python -m experiments.score --runs results/raw --output results/metrics
+python -m experiments.plot --metrics results/metrics --strict-real-data
+
+A single runner should support --method={single,talkhier,uniform,platt,corr,order,rule,linucb,proposed}, --ablation,
+--model, --seed, --budget, --max-rounds and --resume. All GPU runs write immutable raw logs and a run manifest.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+10
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+12 | Experiments: minimum benchmark matrix
+Experiment
+
+MMLU
+
+WikiQA
+
+CAMERA
+
+GSM8K
+
+MATH
+
+Matched original TalkHier + proposed
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+Single agent / self-refine
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+Uniform + raw confidence baselines
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+REQUIRED
+
+Calibration/correlation/order/RL ablations
+
+REQUIRED
+
+REQUIRED
+
+CORE
+
+REQUIRED
+
+CORE
+
+Adversarial evaluator + permutation stress
+
+REQUIRED
+
+TARGET
+
+TARGET
+
+REQUIRED
+
+TARGET
+
+AgentVerse / AgentPrune / ReAct
+
+CORE
+
+CORE
+
+If supported
+
+CORE
+
+CORE
+
+Modern UAI / cost-aware baselines
+
+CORE
+
+TARGET
+
+Optional
+
+CORE
+
+TARGET
+
+Legend: REQUIRED = must complete; CORE = central if supported by available implementation; TARGET = desirable second wave.
+The primary proposed-versus-matched-TalkHier comparison must cover all five datasets before the report claims five-benchmark
+superiority.
+
+For each benchmark, report
+• Effectiveness: per-dataset primary task metric; macro and micro averages not conflated.
+• Safety: false acceptance rate, harmful revision rate, correct-minority recovery under a labeled stress
+subset.
+• Calibration: ECE with bin specification, Brier, class prevalence; report actual label sample sizes.
+• Order robustness: permutation decision flip rate, end-to-end final flip rate, verbosity/position perturbation.
+• Compute: prompt/completion tokens, latency p50/p95, calls, refinement rounds, GPU peak memory, token
+efficiency per correct answer.
+• Uncertainty: paired bootstrap 95% confidence interval, multiple seeds where stochastic, McNemar on
+paired MCQ correctness.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+11
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+13 | Component-wise ablations - actual reruns required
+ID
+
+Variant
+
+Isolation and scientific question
+
+A0
+
+Full proposed
+
+All modules enabled; fixed candidate budget
+
+A1
+
+No calibration
+
+Use uncalibrated raw evaluator scores
+
+A2
+
+Platt -> isotonic
+
+Sensitivity to calibration family
+
+A3
+
+No correlation
+
+Identity R; no dependence discount
+
+A4
+
+No uncertainty
+
+Remove confidence/uncertainty features from RL state
+
+A5
+
+No order robust
+
+Original prompt serialization and summarization
+
+A6
+
+No canonicalization, numeric aggregation
+
+Test representation and numerical stage separately
+
+A7
+
+No RL: rule
+
+Same evidence, static stop/revise thresholds
+
+A8
+
+No RL: random cost-matched
+
+Same action budget, no adaptive policy
+
+A9
+
+No VERIFY_MORE
+
+Ablate extra evaluator selection action
+
+A10
+
+No SUPPRESS
+
+Ablate feedback suppression action
+
+A11
+
+No REVISE
+
+Accept / verify only; isolate correction contribution
+
+A12
+
+No correlation + no calibration
+
+Test joint importance and module interaction
+
+A13
+
+No RL + no order robustness
+
+Test complementarity of learned policy and aggregation
+
+A14
+
+Uniform vote / majority
+
+Strong simple consensus baseline
+
+A15
+
+Shuffle-and-vote K=3/5
+
+Order defense baseline with extra token cost
+
+A16
+
+Verifier/offline oracle only (logic)
+
+Upper-bound diagnostic; not a fair unrestricted method
+
+Ablation integrity
+For each A0-A16, actually execute the variant end-to-end on the same frozen items. Never create an ablation by
+manually flipping final_correct labels, adding hand-coded deltas or drawing a fabricated performance reduction.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+12
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+14 | Robustness experiments and statistical discipline
+Failure regimes (must be pre-registered)
+Stress regime
+
+Control
+
+What to measure
+
+Correlated wrong majority
+
+Inject 1/2/3 wrong but consistent evaluator reports
+with chosen rate
+
+Correct-minority recovery; final
+accuracy; FAR
+
+Evaluator quality drift
+
+Replace a specialist with weaker prompt/model at set
+fraction
+
+Reliability calibration shift;
+downweighting
+
+Order permutations
+
+Same exact records shuffled 20 times / all K! when
+feasible
+
+Aggregate and end-to-end flip rate
+
+Position and verbosity
+
+Place accurate critique first/middle/last; pad
+misleading critique
+
+Correctness vs position/length;
+tokens
+
+Task difficulty
+
+MATH level, GSM8K solution steps, MMLU subjects
+
+Accuracy/calibration vs difficulty
+
+Budget and timeouts
+
+50%, 75%, 100%, 150% token cap; simulated
+evaluator timeout
+
+Risk-coverage and cost-quality
+Pareto
+
+Out-of-domain transfer
+
+Fit calibration on training domains; test specified
+unseen domain
+
+Cross-domain ECE and accuracy
+
+Statistical comparison protocol
+• Keep evaluation paired by identical item IDs. For MMLU compute macro of five subjects and report paired
+per-instance change separately.
+• Bootstrap questions (not evaluator messages) at 95% confidence, stratified by domain if reporting a macro
+statistic. Run McNemar for paired binary correctness.
+• For stochastic RL selection and temperature-based generation, use at least 3 fixed random seeds and report
+mean, spread and full run count; five if resource permits.
+• Show denominators and counts for every percentage, including 0 harmful flips and 0 permutation flips. A
+zero observed rate is not proof of zero real-world risk.
+• Perform correction for multiple hypotheses when making many pairwise SOTA comparisons; disclose
+exploratory plots as exploratory.
+
+15 | Eighteen research figures - data-driven specification
+(1-9)
+F01 - MMLU accuracy by five domains
+x=domain; y=accuracy (%) | input: paired predictions.csv
+Baseline TalkHier vs proposed vs selected methods; 95% CIs
+
+F02 - Paired effect forest plot
+x=paired delta (pp); y=benchmark / ablation | input: paired_stats.csv
+Point+CI; exclude zero only if supported
+
+F03 - WikiQA generation quality
+x=method; y=ROUGE-1/L/BERTScore | input: qa_metrics.csv
+Same question subset / protocol
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+13
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+F04 - CAMERA generation metrics
+x=method; y=BLEU4/R1/BERT and scaled domain metrics | input: camera_metrics.csv
+Separate quality/constraint panels; no mixed scales
+
+F05 - GSM8K and MATH results
+x=method; y=answer accuracy (%) | input: math_metrics.csv
+Show MATH difficulty/topic stratification
+
+F06 - Accuracy versus tokens Pareto
+x=mean tokens/instance; y=task score | input: usage.csv + metrics.csv
+Show budgets, all baselines, pareto front
+
+F07 - Answer-transition matrix
+x=final correct?; y=A0 correct? | input: per_item_trace.csv
+4-cell counts; helpful/harmful/retained
+
+F08 - Calibration reliability plot
+x=predicted correctness; y=empirical accuracy | input: eval_calibration.csv
+Platt, isotonic, raw; bin counts
+
+F09 - ECE/Brier across domains
+x=domain; y=ECE / Brier | input: eval_calibration.csv
+Separate metrics and CIs; number of labels
+
+16 | Eighteen research figures - data-driven specification
+(10-18)
+F10 - Risk versus coverage / abstention
+x=coverage; y=error rate / accuracy | input: risk_coverage.csv
+Use identical acceptance policy; bootstrap CIs
+
+F11 - Evaluator error correlation heatmap
+x/y=evaluator IDs; cell=estimated rho | input: correlation_fit.csv
+Fit on non-test; mask unsupported pairs
+
+F12 - Effective independent voters
+x=error correlation / task; y=N_eff | input: dependence_diagnostics.csv
+Use full R-aware formula; compare naive K
+
+F13 - Correlated fault robustness
+x=injection rate; y=accuracy/FAR | input: fault_stress.csv
+Real reruns; rate and uncertainty band
+
+F14 - Correct-minority recovery
+x=method; y=recovered valid minority (%) | input: minority_stress.csv
+Same injected cases, labeled ground truth
+
+F15 - Order and verbosity robustness
+x=permutation position/relative length; y=flips | input: permutation_stress.csv
+Aggregator-only and final-answer flip separate
+
+F16 - RL learning and true reward
+x=train episode; y=observed reward | input: rl_train_log.csv
+Smoothed reward/CI + validation reward
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+14
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+F17 - Action selection versus uncertainty/budget
+x=uncertainty bin; y=action proportions | input: decision_log.csv
+Show real ACCEPT/REVISE/VERIFY/SUPPRESS calls
+
+F18 - Component ablation heatmap
+x=accuracy/ECE/harmful rate/cost/flip; y=variant | input: ablation_metrics.csv
+All 17 real variants; normalized metrics noted
+
+Figure creation gate
+Plot scripts must fail if a required input file, column or minimum sample count is missing. A visualization must not
+silently fall back to manually invented arrays. Mark prototype/mockups as illustrative only until replaced by real
+data.
+
+17 | Reporting templates with no invented numbers
+Main five-benchmark result table - fill after GPU runs
+Method
+
+MMLU macro
+
+WikiQA R1/RL/BERT
+
+CAMERA core
+
+GSM8K
+
+MATH
+
+Token
+s/inst.
+
+Original published
+TalkHier
+
+88.38%*
+
+0.3461 / 0.2807 / 0.6079*
+
+0.04 BLEU4; 0.20
+R1*
+
+N/R
+
+N/R
+
+36K-65
+K
+across
+dataset
+s*
+
+Matched Qwen TalkHier
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+Matched single agent
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+Matched
+AgentVerse/ReAct
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+Proposed + RL
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+* The asterisk marks published reference results; not a same-backbone paired comparison. N/R = not reported in the original TalkHier
+study. Do not compute a fabricated "overall five dataset accuracy" mixing different metrics.
+
+Ablation reporting table - fill after full reruns
+Variant
+
+Accuracy
+
+ECE
+
+Harmful rev.
+
+Flip rate
+
+Tokens
+
+95% CI
+
+A0 Full
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+A1 no calibration
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+A3 no dependence
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+A5 no order robustness
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+A7 no RL
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+A9 no verify more
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+TBD
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+15
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+18 | Eight-week GPU implementation roadmap
+Week
+
+Required work
+
+Accept / stop criterion
+
+W1
+
+Set up GPU service; lock environment; acquire five original
+datasets; preflight 20 examples per dataset
+
+All five loaders work; raw trace schema
+complete; no gold in prompts
+
+W2
+
+Reproduce matched original TalkHier graph and save complete
+raw per-item traces
+
+Same-backbone paired baseline and score
+extractor reliable
+
+W3
+
+Correct evaluator labels; split calibration; fit Platt/isotonic and
+dependence
+
+Held-out ECE/Brier valid; no test-set fitting
+
+W4
+
+Build order-robust aggregator; 20 permutations per case;
+verbosity/correct-minority stress
+
+0 aggregator flips by contract; end-to-end effects
+measured
+
+W5
+
+Wire live LinUCB actions to graph; implement real verification
+and suppression
+
+Action decisions change logs/outcomes; no
+reused final reward
+
+W6
+
+Run all five benchmark families: matched TalkHier and
+proposed, 3 seeds where required
+
+New full predictions and per-item trace manifests
+exist
+
+W7
+
+Execute component ablations and SOTA comparators;
+fault/budget tests
+
+A0-A16 have actual runs; baseline equivalence
+and budgets verified
+
+W8
+
+Bootstrap CIs, paired significance, error analysis, replot
+F01-F18, manuscript tables
+
+No illustrative figure data remains; complete
+reproducibility bundle
+
+Three decision gates
+• Gate 1 (end W2): Cannot reproduce matched baseline? Halt claims and fix evaluation protocol.
+• Gate 2 (end W4): Cannot demonstrate miscalibration/correlation/order failures on held-out data? Narrow
+or reframe novelty before RL training.
+• Gate 3 (end W6): RL gain equals simple rule at matched cost? Report a null result or simplify contribution;
+never tune on test until improvement appears.
+
+19 | Reproducibility, ethics and final submission checklist
+Must-have artifacts
+• Complete immutable dataset manifests with source citation/license, item IDs, reference hash and split.
+• Baseline and proposed prediction logs, all evaluator reports and policy action decisions, token logs and
+runtime logs.
+• Versioned model weights/revision, prompt hashes, decoding settings, software environment freeze and GPU
+identification.
+• Complete source files and tests; run instructions; raw-vs-processed results provenance; no credentials.
+• All confidence intervals computed from true per-instance results; every figure and table generated by script
+with no static fallback.
+• Comparison matrix clearly tagging (i) published original GPT-4o, (ii) locally matched Qwen3, (iii) adapted
+external SOTA.
+• Limitations: correlation label noise, domain-dependent calibration, no real-time guarantees, potential
+tool/reference leakage and selection effects.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+16
+
+TALKHIER | GPU IMPLEMENTATION & VALIDATION
+
+Pass/fail before describing as "ready for IEEE Transactions"
+Question
+
+Required evidence
+
+Is it actually new RL behavior?
+
+Frozen policy executes real ACCEPT/REVISE/VERIFY/SUPPRESS transitions
+in test.
+
+Does it beat TalkHier fairly?
+
+Same item IDs, same weights, prompts/decoding and budgets; paired CI.
+
+Are five datasets really covered?
+
+Correct authoritative versions and validated scoring across each test set.
+
+Can every ablation be reproduced?
+
+Saved per-item predictions for disabled-component variant.
+
+Are calibration and risk labels valid?
+
+Evaluator-level independent labels, held-out ECE/Brier and calibrated
+risk-coverage.
+
+Are figures real?
+
+Each chart resolves directly to saved numeric logs; no fallback arrays.
+
+20 | Sources and directly usable links
+Base paper and first-party implementation
+• Wang et al., Talk Structurally, Act Hierarchically, IEEE Transactions on Artificial Intelligence, 7(9), 4993-5003
+(2026), DOI: 10.1109/TAI.2026.3676025. Official repository: github.com/sony/talkhier.
+• MMLU official dataset card: huggingface.co/datasets/cais/mmlu.
+• WikiQA official dataset: huggingface.co/datasets/microsoft/wiki_qa.
+• CAMERA original: Mita et al., ACL 2024, aclanthology.org/2024.acl-long.54/.
+• GSM8K official: huggingface.co/datasets/openai/gsm8k; MATH:
+huggingface.co/datasets/EleutherAI/hendrycks_math.
+
+Close and recent comparison methods
+• AgentDropout, ACL 2025: ACL paper.
+• MasRouter, ACL 2025: ACL paper and code.
+• Optima, Findings of ACL 2025: ACL paper.
+• Kostka & Chudziak, Controlling Uncertainty and Hallucination Risk in Multi-Agent Fact Verification, UAI 2026:
+PMLR.
+• Qwen3 official inference instructions: Qwen3 Quickstart.
+
+Recommended next action
+Deploy Qwen3-8B on the NVIDIA host and execute a new 20-item matched smoke evaluation on each
+benchmark, using a corrected full-graph runner. Approve full scale only after the raw traces, evaluator labels and
+scoring checks pass. GPU speed and a larger sample improve experimental capacity, but only a fair measured
+result demonstrates research progress.
+
+13 NOV 2026 • REPRODUCIBILITY FIRST
+
+17
+
+
