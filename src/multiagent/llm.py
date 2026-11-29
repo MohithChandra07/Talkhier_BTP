@@ -55,6 +55,8 @@ class LLM:
                 api_key=api_key,
                 temperature=temperature,
                 max_tokens=num_predict,
+                timeout=120.0,
+                max_retries=2,
             )
 
         elif provider == "ollama":
