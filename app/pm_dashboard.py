@@ -1,8 +1,9 @@
 """
-Interactive AI Product Management Cost-Quality & Guardrail Dashboard.
+Interactive AI Product Management Cost-Quality & Guardrail Dashboard (Replit-Ready).
 
-Run locally on CPU (no GPU required):
-    PYTHONPATH=src uvicorn app.pm_dashboard:app --host 0.0.0.0 --port 8080
+Run locally or on Replit (CPU-only, zero GPU dependencies):
+    PYTHONPATH=src uvicorn app.pm_dashboard:app --host 0.0.0.0 --port 8000
+    # or: python main.py
 """
 
 import csv
@@ -21,6 +22,7 @@ SRC_DIR = os.path.join(ROOT_DIR, "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
+from multiagent.logic_verifier import verify_argument_validity  # noqa: E402
 from multiagent.verifiers import (  # noqa: E402
     count_weighted_chars,
     safe_eval_math_expression,
@@ -97,7 +99,7 @@ def compute_roi_projection(
     baseline_method: str,
     efficiency_rows: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Calculates real unit-economics & guardrail ROI using efficiency_summary.csv."""
+    """Calculates unit-economics & guardrail ROI using real efficiency_summary.csv."""
     rows = efficiency_rows if efficiency_rows is not None else _read_csv("efficiency_summary.csv")
     by_method = {r["method"]: r for r in rows}
     if "proposed" not in by_method or baseline_method not in by_method:
@@ -141,7 +143,7 @@ def compute_roi_projection(
 
 
 class ROICalcRequest(BaseModel):
-    monthly_queries: int = Field(default=500000, ge=1000, le=100000000)
+    monthly_queries: int = Field(default=1000000, ge=1000, le=100000000)
     cost_per_million_tokens: float = Field(default=0.80, ge=0.01, le=100.0)
     baseline_method: str = Field(default="talkhier")
 
@@ -158,10 +160,15 @@ class MathVerifyRequest(BaseModel):
     expression: str = Field(..., min_length=1, max_length=300)
 
 
+class LogicVerifyRequest(BaseModel):
+    premises: str = Field(..., min_length=1, max_length=1000)
+    conclusion: str = Field(..., min_length=1, max_length=500)
+
+
 app = FastAPI(
-    title="TalkHier AI Product Management Cost-Quality Dashboard",
-    description="Interactive explorer for 4,269-item multi-agent benchmarks, ROI, and live guardrails.",
-    version="2.1",
+    title="TalkHier AI Product Control & Guardrail Explorer",
+    description="Interactive explorer for 4,269-item multi-agent benchmarks, unit economics, and live guardrails.",
+    version="2.2",
 )
 
 if os.path.isdir(FIGURES_DIR):
@@ -218,6 +225,12 @@ def post_verify_math(req: MathVerifyRequest) -> Dict[str, Any]:
     return {"valid": ok, "evaluation": result}
 
 
+@app.post("/api/verify_logic")
+def post_verify_logic(req: LogicVerifyRequest) -> Dict[str, Any]:
+    premise_lines = [line.strip() for line in req.premises.replace(";", "\n").splitlines() if line.strip()]
+    return verify_argument_validity(premise_lines, req.conclusion.strip())
+
+
 @app.get("/", response_class=HTMLResponse)
 def dashboard_home() -> HTMLResponse:
     return HTMLResponse(content=DASHBOARD_HTML)
@@ -228,121 +241,206 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TalkHier PM Dashboard — AI Cost, Quality & Guardrails</title>
+<title>TalkHier AI Product Control & Guardrail Explorer</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-  :root { --bg:#0b1220; --card:#131c31; --border:#24324f; --text:#e8eefc; --muted:#95a5c6; --accent:#38bdf8; --green:#22c55e; --red:#ef4444; --gold:#f59e0b; }
+  :root { --bg:#090f1c; --card:#111a2e; --card2:#0d1527; --border:#233250; --text:#eaf0ff; --muted:#95a7c8; --accent:#38bdf8; --green:#22c55e; --red:#ef4444; --gold:#f59e0b; }
   * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: linear-gradient(120deg, #0f172a, #172554); }
-  header h1 { margin: 0 0 6px 0; font-size: 1.55rem; }
-  header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-  main { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; gap: 22px; }
+  header { padding: 22px 32px; border-bottom: 1px solid var(--border); background: linear-gradient(125deg, #0b1327 0%, #172554 100%); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+  header h1 { margin: 0 0 4px 0; font-size: 1.45rem; }
+  header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .header-links a { color: var(--accent); text-decoration:none; font-size:0.86rem; margin-left:14px; border:1px solid var(--border); padding:6px 12px; border-radius:8px; background:rgba(56,189,248,0.08); }
+  nav { background: #0d1527; border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; gap: 6px; overflow-x: auto; }
+  .tab-btn { background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; padding: 13px 18px; margin: 0; font-weight: 600; font-size: 0.9rem; cursor: pointer; border-radius: 0; }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 1300px; margin: 0 auto; padding: 24px; }
+  .tab-panel { display: none; gap: 20px; }
+  .tab-panel.active { display: grid; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
-  .kpi-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .kpi-val { font-size: 1.85rem; font-weight: 700; margin: 6px 0 4px 0; color: var(--accent); }
-  .kpi-sub { font-size: 0.85rem; color: var(--green); }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
-  h2 { font-size: 1.1rem; margin: 0 0 12px 0; border-left: 3px solid var(--accent); padding-left: 10px; }
-  label { display: block; font-size: 0.85rem; color: var(--muted); margin: 8px 0 4px 0; }
-  input, select, textarea { width: 100%; background: #0b1220; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 0.92rem; }
-  button { margin-top: 12px; background: var(--accent); color: #06101e; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
-  button:hover { opacity: 0.92; }
+  .kpi-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi-val { font-size: 1.8rem; font-weight: 700; margin: 6px 0 4px 0; color: var(--accent); }
+  .kpi-sub { font-size: 0.83rem; color: var(--green); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+  h2 { font-size: 1.08rem; margin: 0 0 12px 0; border-left: 3px solid var(--accent); padding-left: 10px; }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin: 8px 0 4px 0; }
+  input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 0.9rem; }
+  button.action { margin-top: 12px; background: var(--accent); color: #06101e; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+  button.action:hover { opacity: 0.92; }
   .roi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 14px; }
-  .roi-box { background: #0d1527; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .roi-box { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-weight: 600; }
   .pill-ok { background: rgba(34,197,94,0.16); color: #4ade80; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
   .pill-bad { background: rgba(239,68,68,0.16); color: #f87171; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
   .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
   .fig-grid img { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
   .small { font-size: 0.82rem; color: var(--muted); }
+  .prd-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>TalkHier AI Product Control & Guardrail Explorer</h1>
-  <p>Matched Open-Weight Evaluation (<code>Qwen/Qwen2.5-7B-Instruct</code>) | 4,269 Full Test Queries Across 5 Benchmarks | Zero Test Leakage</p>
+  <div>
+    <h1>TalkHier AI Product Control &amp; Guardrail Explorer</h1>
+    <p>Matched Open-Weight Evaluation (<code>Qwen/Qwen2.5-7B-Instruct</code>) · 4,269 Full Test Items · Zero Test Leakage</p>
+  </div>
+  <div class="header-links">
+    <a href="https://github.com/MohithChandra07/Talkhier_BTP" target="_blank" rel="noopener">GitHub Repo</a>
+    <a href="/api/metrics" target="_blank" rel="noopener">Raw JSON API</a>
+  </div>
 </header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('overview', this)">Executive Overview &amp; ROI</button>
+  <button class="tab-btn" onclick="switchTab('ablations', this)">Ablations, RL &amp; Robustness</button>
+  <button class="tab-btn" onclick="switchTab('sandbox', this)">Live Guardrail Sandbox</button>
+  <button class="tab-btn" onclick="switchTab('prd', this)">Case Study, PRD &amp; Figures</button>
+</nav>
+
 <main>
-  <section class="kpis" id="kpiStrip"></section>
+  <!-- TAB 1: OVERVIEW & ROI -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="kpis" id="kpiStrip"></div>
 
-  <section class="card">
-    <h2>Product Unit Economics & Regression SLA Calculator</h2>
-    <p class="small">Simulate production monthly spend, latency, and prevented user-facing regressions using measured per-query averages from <code>efficiency_summary.csv</code>.</p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-      <div>
-        <label for="monthlyQueries">Monthly Queries</label>
-        <input id="monthlyQueries" type="number" value="1000000" min="1000" step="50000" />
-      </div>
-      <div>
-        <label for="tokenPrice">Blended Inference Cost ($ / 1M tokens)</label>
-        <input id="tokenPrice" type="number" value="0.80" min="0.05" step="0.05" />
-      </div>
-      <div>
-        <label for="baselineSelect">Compare Proposed Against</label>
-        <select id="baselineSelect">
-          <option value="talkhier">Reproduced TalkHier (Original)</option>
-          <option value="agentverse">AgentVerse</option>
-          <option value="majority">Self-Consistency (5x)</option>
-          <option value="react">ReAct + Tools</option>
-          <option value="self_refine">Self-Refine</option>
-          <option value="single">Zero-Shot CoT (Single)</option>
-        </select>
-      </div>
-    </div>
-    <button onclick="recalcROI()">Update Product ROI Projection</button>
-    <div class="roi-grid" id="roiOutput"></div>
-  </section>
-
-  <section class="grid2">
     <div class="card">
-      <h2>Accuracy vs. Token Cost Pareto Frontier</h2>
-      <canvas id="paretoChart" height="220"></canvas>
+      <h2>Product Unit Economics &amp; Regression SLA Calculator</h2>
+      <p class="small">Simulate production token COGS, inference latency saved, and prevented harmful flips using measured per-query averages from <code>results/metrics/efficiency_summary.csv</code>.</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+        <div>
+          <label for="monthlyQueries">Monthly Query Volume</label>
+          <input id="monthlyQueries" type="number" value="1000000" min="1000" step="50000" />
+        </div>
+        <div>
+          <label for="tokenPrice">Blended Inference Cost ($ / 1M tokens)</label>
+          <input id="tokenPrice" type="number" value="0.80" min="0.05" step="0.05" />
+        </div>
+        <div>
+          <label for="baselineSelect">Compare Proposed Against</label>
+          <select id="baselineSelect">
+            <option value="talkhier">TalkHier (Original Reproduced)</option>
+            <option value="agentverse">AgentVerse</option>
+            <option value="majority">Self-Consistency (5x)</option>
+            <option value="react">ReAct + Tools</option>
+            <option value="self_refine">Self-Refine</option>
+            <option value="single">Zero-Shot CoT (Single)</option>
+          </select>
+        </div>
+      </div>
+      <button class="action" onclick="recalcROI()">Update Product ROI Projection</button>
+      <div class="roi-grid" id="roiOutput"></div>
     </div>
-    <div class="card">
-      <h2>Benchmark Accuracy Comparison (Proposed vs. TalkHier)</h2>
-      <canvas id="domainChart" height="220"></canvas>
-    </div>
-  </section>
 
-  <section class="card">
-    <h2>Live Deterministic Guardrail Sandbox (CAMERA Ad-Tech & SymPy Math)</h2>
     <div class="grid2">
-      <div>
-        <label for="adHeadline">Ad Headline (Limit <= 30 weighted chars; East Asian=2, ASCII=1)</label>
+      <div class="card">
+        <h2>Accuracy vs. Token Cost Pareto Frontier</h2>
+        <canvas id="paretoChart" height="220"></canvas>
+      </div>
+      <div class="card">
+        <h2>Per-Benchmark Accuracy Across 9 Full Splits</h2>
+        <canvas id="domainChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>7-Method Matched Efficiency &amp; Paired Significance Summary (N = 4,269)</h2>
+      <div style="overflow-x:auto;"><table id="effTable"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ABLATIONS, RL & ROBUSTNESS -->
+  <section id="tab-ablations" class="tab-panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>Calibration &amp; Selective Risk-Coverage</h2>
+        <p class="small">Out-of-fold Stage-1 calibration (`N=267` disjoint): Platt ECE = <b>0.0157</b> vs. Raw 0.0454 (-65.4%).</p>
+        <table id="riskTable"></table>
+      </div>
+      <div class="card">
+        <h2>Test-Time RL Action Distribution by Uncertainty</h2>
+        <p class="small">Learned <code>LinUCB</code> ($\alpha=0.0$) policy routes routine queries cheaply and blocks blind flips.</p>
+        <table id="rlDistTable"></table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Robustness: Permutation &amp; Bias Sway</h2>
+        <table id="robustPermBiasTable"></table>
+      </div>
+      <div class="card">
+        <h2>Robustness: Minority Recovery &amp; 80% Correlated Faults</h2>
+        <table id="robustMinTable"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Multi-Domain Component Ablations (4 Reasoning Domains)</h2>
+      <div style="overflow-x:auto;"><table id="ablationTable"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIVE GUARDRAILS SANDBOX -->
+  <section id="tab-sandbox" class="tab-panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>CAMERA Japanese/English Ad-Copy Policy Guardrail</h2>
+        <p class="small">Live execution of <code>verify_camera_constraints()</code> checking East Asian (width=2) + ASCII (width=1) limits and brand keyword grounding.</p>
+        <label for="adHeadline">Ad Headline (Limit <= 30 weighted chars)</label>
         <input id="adHeadline" value="公式オンライン限定キャンペーン" />
         <label for="adDesc">Ad Description (Limit <= 90 weighted chars)</label>
         <textarea id="adDesc" rows="2">人気アイテムが今だけ特別価格。送料無料でお届けします。</textarea>
         <label for="adKeyword">Required Keyword (optional)</label>
         <input id="adKeyword" value="送料無料" />
-        <button onclick="runAdVerify()">Check Ad Policy Compliance</button>
+        <button class="action" onclick="runAdVerify()">Check Ad Policy Compliance</button>
         <div id="adResult" style="margin-top:12px;"></div>
       </div>
-      <div>
-        <label for="mathExpr">Math Derivation Expression / Equation Check (SymPy)</label>
+
+      <div class="card">
+        <h2>SymPy Math &amp; Propositional SAT Logic Verifiers</h2>
+        <label for="mathExpr">Arithmetic / Equation Check (SymPy)</label>
         <input id="mathExpr" value="(16 - 3 - 4) * 2 = 18" />
-        <button onclick="runMathVerify()">Verify Derivation Deterministically</button>
-        <div id="mathResult" style="margin-top:12px;"></div>
-        <hr style="border-color:var(--border); margin:18px 0;" />
-        <div id="robustnessMini"></div>
+        <button class="action" onclick="runMathVerify()">Verify Math Expression</button>
+        <div id="mathResult" style="margin-top:10px;"></div>
+        <hr style="border-color:var(--border); margin:16px 0;" />
+        <label for="logicPremises">Propositional Logic Premises (one per line, supports -&gt;, &amp;, |, ~, unicode symbols)</label>
+        <textarea id="logicPremises" rows="2">P -> Q
+~Q</textarea>
+        <label for="logicConclusion">Candidate Conclusion</label>
+        <input id="logicConclusion" value="~P" />
+        <button class="action" onclick="runLogicVerify()">Verify Deductive Validity (SAT Countermodel)</button>
+        <div id="logicResult" style="margin-top:10px;"></div>
       </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>7-Method Matched Efficiency & Statistical Summary (N = 4,269 Full Splits)</h2>
-    <div style="overflow-x:auto;"><table id="effTable"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Research Figure Gallery (Generated Strictly from Real CSVs)</h2>
-    <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
-      <select id="figSelect" onchange="updateFigPreview()" style="max-width:440px;"></select>
+  <!-- TAB 4: CASE STUDY, PRD & FIGURES -->
+  <section id="tab-prd" class="tab-panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>Executive Case Study &amp; Condensed PRD</h2>
+        <div class="prd-box">
+          <p><b>Problem:</b> Multi-agent refinement teams frequently flip correct initial drafts into errors (TalkHier <code>174</code> regressions, AgentVerse <code>261</code>) and waste tokens on redundant correlated peers ($N_{\text{eff}} = 1.08\text{–}1.43$).</p>
+          <p><b>Solution:</b> Disjoint Platt calibration (-65.4% ECE), Ledoit-Wolf redundancy discounting, canonical order-robust set aggregation (0% flips), and conservative <code>LinUCB</code> gating separating deterministic constraint failures from probabilistic LLM checks.</p>
+          <p><b>Product Trade-Off Decision:</b> Iterative tool loops (<code>ReAct</code>) win on CAMERA formatting (<code>80.6%</code> vs <code>67.3%</code>) yet drop 11 long prompts and trigger <code>155</code> harmful flips. Combining our <code>0</code>-regression consensus gate with iterative character trimming in <code>VERIFY_MORE</code> is prioritized as <b>P0 for v3</b>.</p>
+          <p class="small">Full case study &amp; PRD: <code>docs/PRODUCT_CASE_STUDY_AND_PRD.md</code> · Final experimental report: <code>Progress reports/09_Final_Experimental_Report_Full_Splits.md</code>.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Hardware &amp; Reproducibility Telemetry</h2>
+        <table id="gpuTable"></table>
+      </div>
     </div>
-    <div class="fig-grid" id="figPreview"></div>
+
+    <div class="card">
+      <h2>Research Figure Gallery (Generated Strictly from Real CSVs)</h2>
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
+        <select id="figSelect" onchange="updateFigPreview()" style="max-width:460px;"></select>
+      </div>
+      <div class="fig-grid" id="figPreview"></div>
+    </div>
   </section>
 </main>
 
@@ -351,17 +449,25 @@ let DATA = null;
 let paretoChartInst = null;
 let domainChartInst = null;
 
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
 async function init() {
   const res = await fetch('/api/metrics');
   DATA = await res.json();
   renderKPIs();
   renderEffTable();
   renderCharts();
-  renderRobustnessMini();
+  renderAblationAndRobustness();
   initGallery();
   await recalcROI();
   await runAdVerify();
   await runMathVerify();
+  await runLogicVerify();
 }
 
 function renderKPIs() {
@@ -373,9 +479,9 @@ function renderKPIs() {
   const kpis = [
     { t: 'Pooled Micro Accuracy', v: (prop.micro_accuracy || '--') + '%', s: '+' + delta + ' pp vs TalkHier (p < 1e-6)' },
     { t: 'Harmful Regressions (C -> W)', v: (prop.harmful_revisions || '0') + ' / ' + (prop.total_items || '4269'), s: 'Down from ' + (th.harmful_revisions || '174') + ' in TalkHier' },
-    { t: 'Token Reduction vs TalkHier', v: '-21.6%', s: (prop.mean_tokens_per_item || '--') + ' vs ' + (th.mean_tokens_per_item || '--') + ' tok/item' },
+    { t: 'Token Savings vs TalkHier', v: '-21.6%', s: (prop.mean_tokens_per_item || '--') + ' vs ' + (th.mean_tokens_per_item || '--') + ' tok/item' },
     { t: 'CAMERA Ad Compliance Pass', v: (camP.pass_rate_pct || '--') + '%', s: 'Up from ' + (camT.pass_rate_pct || '--') + '% (+12.50 pp)' },
-    { t: 'Stage-1 Platt Calibration ECE', v: '0.0157', s: '-65.4% error vs raw scores (0.0454)' },
+    { t: 'Stage-1 Platt Calibration ECE', v: '0.0157', s: '-65.4% error vs raw (0.0454)' },
   ];
   document.getElementById('kpiStrip').innerHTML = kpis.map(k =>
     `<div class="card"><div class="kpi-title">${k.t}</div><div class="kpi-val">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`
@@ -393,7 +499,7 @@ async function recalcROI() {
     ['Accuracy Delta', `${r.accuracy_delta_pp >= 0 ? '+' : ''}${r.accuracy_delta_pp} pp`, `${r.proposed_accuracy_pct}% vs ${r.baseline_accuracy_pct}%`],
     ['Monthly Spend Savings', `$${r.monthly_savings_usd.toLocaleString()}`, `${r.token_reduction_pct}% token delta`],
     ['Regressions Prevented / Mo', `${r.regressions_prevented.toLocaleString()}`, `${r.proposed_harmful_regressions} vs ${r.baseline_harmful_regressions}`],
-    ['Compute Latency Saved / Mo', `${r.latency_saved_hours_per_month.toLocaleString()} hrs`, 'Across monthly query volume'],
+    ['Latency Saved / Mo', `${r.latency_saved_hours_per_month.toLocaleString()} hrs`, 'Across monthly volume'],
   ].map(([t,v,s]) => `<div class="roi-box"><div class="kpi-title">${t}</div><div style="font-size:1.3rem;font-weight:700;margin:4px 0;">${v}</div><div class="small">${s}</div></div>`).join('');
 }
 
@@ -413,11 +519,7 @@ function renderEffTable() {
 
 function renderCharts() {
   if (typeof Chart === 'undefined') return;
-  const pts = DATA.efficiency.map(r => ({
-    label: r.method,
-    x: parseFloat(r.mean_tokens_per_item),
-    y: parseFloat(r.micro_accuracy),
-  }));
+  const pts = DATA.efficiency.map(r => ({ label: r.method, x: parseFloat(r.mean_tokens_per_item), y: parseFloat(r.micro_accuracy) }));
   if (paretoChartInst) paretoChartInst.destroy();
   paretoChartInst = new Chart(document.getElementById('paretoChart'), {
     type: 'scatter',
@@ -430,10 +532,10 @@ function renderCharts() {
       })),
     },
     options: {
-      plugins: { legend: { labels: { color: '#e8eefc' } } },
+      plugins: { legend: { labels: { color: '#eaf0ff' } } },
       scales: {
-        x: { title: { display: true, text: 'Mean Tokens / Item', color: '#95a5c6' }, ticks: { color: '#95a5c6' }, grid: { color: '#1e293b' } },
-        y: { title: { display: true, text: 'Pooled Micro Accuracy (%)', color: '#95a5c6' }, ticks: { color: '#95a5c6' }, grid: { color: '#1e293b' } },
+        x: { title: { display: true, text: 'Mean Tokens / Item', color: '#95a7c8' }, ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
+        y: { title: { display: true, text: 'Pooled Micro Accuracy (%)', color: '#95a7c8' }, ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
       },
     },
   });
@@ -455,13 +557,40 @@ function renderCharts() {
       ],
     },
     options: {
-      plugins: { legend: { labels: { color: '#e8eefc' } } },
+      plugins: { legend: { labels: { color: '#eaf0ff' } } },
       scales: {
-        x: { ticks: { color: '#95a5c6' }, grid: { color: '#1e293b' } },
-        y: { max: 100, ticks: { color: '#95a5c6' }, grid: { color: '#1e293b' } },
+        x: { ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
+        y: { max: 100, ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
       },
     },
   });
+}
+
+function renderAblationAndRobustness() {
+  document.getElementById('riskTable').innerHTML =
+    '<thead><tr><th>Coverage</th><th>Platt Selective Acc</th><th>Raw Score Acc</th></tr></thead><tbody>' +
+    (DATA.risk_coverage || []).map(r => `<tr><td>${r.coverage_pct}%</td><td><b>${r.cal_accuracy_pct}%</b></td><td>${r.raw_accuracy_pct}%</td></tr>`).join('') + '</tbody>';
+
+  document.getElementById('rlDistTable').innerHTML =
+    '<thead><tr><th>Uncertainty Bin</th><th>Count</th><th>ACCEPT</th><th>VERIFY_MORE</th><th>SUPPRESS</th><th>REVISE</th></tr></thead><tbody>' +
+    (DATA.rl_action_distribution || []).map(r => `<tr><td>${r.uncertainty_bin}</td><td>${r.count}</td><td>${r.ACCEPT_pct}%</td><td>${r.VERIFY_MORE_pct}%</td><td>${r.SUPPRESS_pct}%</td><td>${r.REVISE_pct}%</td></tr>`).join('') + '</tbody>';
+
+  const permRows = (DATA.robustness.permutation || []).map(r => `<tr><td>Perm: ${r.method}</td><td><b>${r.flip_rate_pct}%</b> (${r.flips}/${r.trials})</td></tr>`).join('');
+  const biasRows = (DATA.robustness.bias || []).map(r => `<tr><td>Bias (${r.experiment}: ${r.condition})</td><td>Serialized <b>${r.serialized_sway_pct}%</b> vs Proposed <b>${r.proposed_sway_pct}%</b></td></tr>`).join('');
+  document.getElementById('robustPermBiasTable').innerHTML = '<thead><tr><th>Stress Condition</th><th>Result</th></tr></thead><tbody>' + permRows + biasRows + '</tbody>';
+
+  const minRows = (DATA.robustness.minority || []).map(r => `<tr><td>Minority (${r.setup})</td><td><b>${r.recovery_rate_pct}%</b> (${r.recovered}/${r.total})</td></tr>`).join('');
+  const cfRows = (DATA.robustness.faults || []).filter(r => ['0.0','40.0','80.0'].includes(String(r.fault_rate_pct))).map(r => `<tr><td>Fault Rate ${r.fault_rate_pct}%</td><td>Proposed <b>${r.proposed_acc_pct}%</b> vs Naive <b>${r.naive_acc_pct}%</b></td></tr>`).join('');
+  document.getElementById('robustMinTable').innerHTML = '<thead><tr><th>Adversarial Scenario</th><th>Accuracy / Recovery</th></tr></thead><tbody>' + minRows + cfRows + '</tbody>';
+
+  const ablRows = (DATA.ablations || []).filter(r => ['mmlu','wikiqa','gsm8k'].includes(r.dataset) && ['formal_logic','college_physics','wikiqa','gsm8k'].includes(r.domain));
+  document.getElementById('ablationTable').innerHTML =
+    '<thead><tr><th>Domain</th><th>Ablation</th><th>N</th><th>Acc</th><th>Help</th><th>Harm</th><th>Tokens</th><th>Cal ECE</th></tr></thead><tbody>' +
+    ablRows.map(r => `<tr><td>${r.domain}</td><td><b>${r.ablation}</b></td><td>${r.n_items}</td><td>${r.accuracy}%</td><td>${r.helpful_revisions}</td><td>${parseInt(r.harmful_revisions,10) === 0 ? '<span class="pill-ok">0</span>' : '<span class="pill-bad">'+r.harmful_revisions+'</span>'}</td><td>${r.mean_tokens_per_item}</td><td>${r.mean_cal_ece}</td></tr>`).join('') + '</tbody>';
+
+  document.getElementById('gpuTable').innerHTML =
+    '<thead><tr><th>GPU</th><th>Device</th><th>VRAM Total</th><th>Used</th><th>Driver</th></tr></thead><tbody>' +
+    (DATA.gpu_spec || []).map(r => `<tr><td>GPU ${r.gpu_index}</td><td>${r.gpu_name}</td><td>${r.memory_total_mib} MiB</td><td>${r.memory_used_mib} MiB</td><td>${r.driver_version}</td></tr>`).join('') + '</tbody>';
 }
 
 async function runAdVerify() {
@@ -482,10 +611,13 @@ async function runMathVerify() {
   document.getElementById('mathResult').innerHTML = `${badge} <span class="small">${r.evaluation}</span>`;
 }
 
-function renderRobustnessMini() {
-  const perm = (DATA.robustness.permutation || []).find(r => r.method.includes('Proposed')) || {};
-  const minP = (DATA.robustness.minority || []).find(r => r.setup === 'Proposed Full') || {};
-  document.getElementById('robustnessMini').innerHTML = `<div class="small"><b>Measured Robustness Highlights:</b><br/>• Permutation Flip Rate: <b>${perm.flip_rate_pct ?? '--'}%</b> (${perm.flips ?? 0}/${perm.trials ?? 0} trials) vs 6.67% serialized LLM<br/>• Correct-Minority Recovery: <b>${minP.recovery_rate_pct ?? '--'}%</b> (${minP.recovered ?? 0}/${minP.total ?? 0}) vs 0.0% Naive/TalkHier<br/>• Position / Verbosity Bias Sway: <b>0.0%</b> vs 30%–65% serialized LLM</div>`;
+async function runLogicVerify() {
+  const premises = document.getElementById('logicPremises').value;
+  const conclusion = document.getElementById('logicConclusion').value;
+  const r = await (await fetch('/api/verify_logic', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ premises, conclusion }) })).json();
+  const badge = r.is_valid === true ? '<span class="pill-ok">DEDUCTIVELY VALID</span>' : '<span class="pill-bad">' + (r.status || 'INVALID') + '</span>';
+  const ce = r.counterexample ? ' | Counterexample: <code>' + JSON.stringify(r.counterexample) + '</code>' : '';
+  document.getElementById('logicResult').innerHTML = `${badge} <span class="small">${r.reason || ''}${ce}</span>`;
 }
 
 function initGallery() {

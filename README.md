@@ -253,9 +253,11 @@ PYTHONPATH=src python experiments/plot.py --metrics_dir results/metrics --figure
 ## 9. Technical Reports, PRD & Interactive PM Dashboard
 
 - **AI Product Case Study & PRD:** [`docs/PRODUCT_CASE_STUDY_AND_PRD.md`](./docs/PRODUCT_CASE_STUDY_AND_PRD.md)
-- **Interactive PM Cost-Quality & Guardrail Explorer (CPU, FastAPI):**
+- **Interactive PM Cost-Quality & Guardrail Explorer (CPU, FastAPI / Replit-Ready):**
   ```bash
-  PYTHONPATH=src uvicorn app.pm_dashboard:app --host 0.0.0.0 --port 8080
+  # Local run or 1-click Replit via .replit & main.py (uses lightweight requirements-replit.txt):
+  pip install -r requirements-replit.txt
+  python main.py
   ```
 - **Final Full-Split Experimental Report:** [`Progress reports/09_Final_Experimental_Report_Full_Splits.md`](./Progress%20reports/09_Final_Experimental_Report_Full_Splits.md)
 - **v2 Protocol & Stage-1 Calibration/RL Report:** [`Progress reports/08_V2_Full_Benchmark_Protocol_and_Stage1_RL_Report.md`](./Progress%20reports/08_V2_Full_Benchmark_Protocol_and_Stage1_RL_Report.md)

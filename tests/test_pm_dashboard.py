@@ -73,3 +73,12 @@ def test_live_ad_and_math_guardrail_endpoints():
     m_bad = client.post("/api/verify_math", json={"expression": "(16 - 3 - 4) * 2 = 19"})
     assert m_bad.status_code == 200
     assert m_bad.json()["valid"] is False
+
+    l_ok = client.post("/api/verify_logic", json={"premises": "P -> Q\n~Q", "conclusion": "~P"})
+    assert l_ok.status_code == 200
+    assert l_ok.json()["is_valid"] is True
+
+    l_bad = client.post("/api/verify_logic", json={"premises": "P -> Q\nQ", "conclusion": "P"})
+    assert l_bad.status_code == 200
+    assert l_bad.json()["is_valid"] is False
+    assert l_bad.json()["counterexample"] is not None
