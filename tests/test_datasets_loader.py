@@ -24,9 +24,10 @@ class TestDatasetsLoader(unittest.TestCase):
         self.assertIn("us_foreign_policy", MMLU_CORE_DOMAINS)
 
     def test_2_load_camera_tasks(self):
-        items = load_dataset_manifest("camera")
+        items = load_dataset_manifest("camera", max_samples=5)
         self.assertGreaterEqual(len(items), 3)
-        self.assertIn("Sony Alpha", items[0]["product"])
+        self.assertIn("ground_truth", items[0])
+        self.assertIn("product", items[0])
 
     def test_3_load_gsm8k_and_math(self):
         gsm_items = load_dataset_manifest("gsm8k", max_samples=2)

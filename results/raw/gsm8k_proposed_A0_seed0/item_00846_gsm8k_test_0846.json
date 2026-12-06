@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0846",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Vicki is planning a pop concert at her high school. The show will be 2 hours. She is allowing each group 2 minutes to get on stage, 6 minutes to perform, and then 2 minutes to exit the stage. If she allows a 10-minute intermission, how many groups can perform in the concert?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "6",
+      "parsed": {},
+      "raw_text": "To determine how many groups can perform in the concert, we need to calculate the total time required for one group to perform and then see how many such intervals fit into the total concert duration.\n\nFirst, let's break down the time required for one group:\n- Time to get on stage: 2 minutes\n- Performance time: 6 minutes\n- Time to exit the stage: 2 minutes\n\nAdding these times together gives the total time for one group:\n\\[\n2 + 6 + 2 = 10 \\text{ minutes}\n\\]\n\nNext, we need to account for the intermission. The intermission lasts 10 minutes. Therefore, the total time for one group plus the intermission is:\n\\[\n10 \\text{ minutes (group)} + 10 \\text{ minutes (intermission)} = 20 \\text{ minutes}\n\\]\n\nThe total duration of the concert is 2 hours. Converting this to minutes:\n\\[\n2 \\text{ hours} \\times 60 \\text{ minutes/hour} = 120 \\text{ minutes}\n\\]\n\nNow, we need to find out how many 20-minute intervals fit into the 120-minute concert duration:\n\\[\n\\frac{120 \\text{ minutes}}{20 \\text{ minutes/interval}} = 6 \\text{ intervals}\n\\]\n\nSince each interval includes one group and an intermission, the number of groups that can perform is:\n\\[\n\\boxed{6}\n\\]\nFinal Answer: 6",
+      "timestamp": 1795998477.1893313
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate's approach is correct, but there is a minor oversight in the calculation of the total concert duration which does not include the intermission between groups. However, since the intermission is only mentioned once and not between each group, the calculation remains valid."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly calculates the time per group and the total concert duration but incorrectly includes the intermission in the calculation of how many groups can perform. The intermission does not count as part of the performance time for any group."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly calculates the time required for one group including the intermission but does not consider that the intermission should not be included in the calculation of the number of groups. The intermission is a separate segment and does not affect the number of groups directly."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate's approach is generally correct, but there is a minor oversight in the calculation of the total concert duration. The intermission should not be included in the 20-minute interval as it is a separate segment."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 8.0,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.0,
+      "recommended_choice": 6,
+      "timestamp": 1795998480.7934933
+    }
+  ],
+  "final_answer": "6",
+  "ground_truth": "11",
+  "prompt_tokens": 2289,
+  "completion_tokens": 596,
+  "n_llm_calls": 5,
+  "latency_s": 16.969
+}

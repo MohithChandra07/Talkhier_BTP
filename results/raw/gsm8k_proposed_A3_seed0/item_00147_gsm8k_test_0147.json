@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A3_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0147",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A3",
+  "prompt": "Debra is monitoring a beehive to see how many bees come and go in a day. She sees 30 bees leave the hive in the first 6 hours, and then she sees 1/2 that many bees return in the next 6 hours. She sees two times as many bees as she saw first leave the hive fly from the hive and leave in the next 6 hours. Then every bee that left before that hadn't already returned returns to the hive in the next 6 hours. How many bees did Debra see return to the hive in the last 6 hours of the day?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "75",
+      "parsed": {},
+      "raw_text": "To determine how many bees Debra saw return to the hive in the last 6 hours, we will break down the problem step by step.\n\n1. **Bees leaving in the first 6 hours:**\n   - Debra sees 30 bees leave the hive in the first 6 hours.\n   \n2. **Bees returning in the next 6 hours:**\n   - The number of bees returning is \\( \\frac{1}{2} \\) of the number that left in the first 6 hours.\n   - Number of bees returning = \\( \\frac{1}{2} \\times 30 = 15 \\).\n\n3. **Bees leaving in the next 6 hours:**\n   - Twice as many bees as initially left (30 bees) leave in the next 6 hours.\n   - Number of bees leaving = \\( 2 \\times 30 = 60 \\).\n\n4. **Bees returning in the last 6 hours:**\n   - All the bees that left in the first 12 hours but had not yet returned are now returning.\n   - Bees that left in the first 6 hours and did not return = \\( 30 - 15 = 15 \\).\n   - Bees that left in the next 6 hours and did not return = \\( 60 \\).\n   - Total bees returning in the last 6 hours = \\( 15 + 60 = 75 \\).\n\nThus, the number of bees Debra saw return to the hive in the last 6 hours is \\(\\boxed{75}\\).",
+      "timestamp": 1796067906.990255
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\n\nSuggested Answer: SAME\n\nCritique: The calculation for the number of bees returning in the last 6 hours is correct. However, the intermediate steps could be more clearly detailed, especially for clarity in understanding the flow of bees leaving and returning."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are accurate and correctly follow the problem statement."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly calculates the number of bees returning in the last 6 hours but makes an error in the calculation of bees that left in the next 6 hours and did not return. All 60 bees that left in the next 6 hours are assumed to have not returned, which is correct, but the initial 15 bees should also be considered. However, since the initial 15 bees are already accounted for in the"
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation is mostly correct, but there is a minor logical error in the calculation of bees returning in the last 6 hours. The total number of bees that left in the first 12 hours is 90 (30 + 60), and since 15 bees returned in the second 6 hours, 75 bees should have left without returning. However, the candidate correctly states that all these 75 bees returned in the last 6"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 8.5,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.1732,
+      "recommended_choice": 75,
+      "timestamp": 1796067910.70843
+    }
+  ],
+  "final_answer": "75",
+  "ground_truth": "75",
+  "prompt_tokens": 2616,
+  "completion_tokens": 668,
+  "n_llm_calls": 5,
+  "latency_s": 17.546
+}

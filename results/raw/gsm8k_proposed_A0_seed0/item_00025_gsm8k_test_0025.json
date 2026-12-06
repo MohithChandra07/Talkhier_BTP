@@ -7,56 +7,53 @@
   "seed": 0,
   "backbone": "Qwen/Qwen2.5-7B-Instruct",
   "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
   "prompt": "Marie ordered one chicken meal that costs $12, 5 packs of milk that costs $3 each, 4 apples that cost $1.50 each, and some boxes of pizza. Marie paid a total of $50. How many boxes of pizza did Marie order if each box costs $8.50?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
   "candidate_rounds": [
     {
       "round": 0,
       "answer": "2",
       "parsed": {},
-      "raw_text": "Let's break down the problem step by step:\n\n1. **Chicken Meal Cost**: The chicken meal costs $12.\n2. **Milk Cost**: 5 packs of milk at $3 each = \\(5 \\times 3 = \\$15\\).\n3. **Apples Cost**: 4 apples at $1.50 each = \\(4 \\times 1.50 = \\$6\\).\n\nNow, sum up these known costs:\n\\[ 12 + 15 + 6 = \\$33 \\]\n\nMarie paid a total of $50. Therefore, the remaining amount spent on pizza is:\n\\[ 50 - 33 = \\$17 \\]\n\nEach box of pizza costs $8.50. To find out how many boxes of pizza Marie ordered, we divide the remaining amount by the cost per box:\n\\[ \\frac{17}{8.50} = 2 \\]\n\nThus, Marie ordered 2 boxes of pizza.\n\nFinal Answer: Option 2",
-      "timestamp": 1795926001.2856164
+      "raw_text": "To determine how many boxes of pizza Marie ordered, we need to first calculate the total cost of the items she definitely ordered and then use the information about her total payment to find out the number of pizza boxes.\n\n1. **Calculate the cost of the chicken meal:**\n   \\[\n   \\text{Cost of chicken meal} = \\$12\n   \\]\n\n2. **Calculate the cost of the milk:**\n   \\[\n   \\text{Cost of 5 packs of milk} = 5 \\times \\$3 = \\$15\n   \\]\n\n3. **Calculate the cost of the apples:**\n   \\[\n   \\text{Cost of 4 apples} = 4 \\times \\$1.50 = \\$6\n   \\]\n\n4. **Sum the costs of the chicken meal, milk, and apples:**\n   \\[\n   \\text{Total cost of chicken meal, milk, and apples} = \\$12 + \\$15 + \\$6 = \\$33\n   \\]\n\n5. **Determine the remaining amount spent on pizza:**\n   \\[\n   \\text{Remaining amount} = \\$50 - \\$33 = \\$17\n   \\]\n\n6. **Calculate the number of boxes of pizza:**\n   Let \\( x \\) be the number of boxes of pizza.\n   \\[\n   \\text{Cost of } x \\text{ boxes of pizza} = x \\times \\$8.50\n   \\]\n   We know this equals the remaining amount:\n   \\[\n   x \\times \\$8.50 = \\$17\n   \\]\n\n7. **Solve for \\( x \\):**\n   \\[\n   x = \\frac{\\$17}{\\$8.50}\n   \\]\n   Simplify the division:\n   \\[\n   x = 2\n   \\]\n\nThus, Marie ordered \\(\\boxed{2}\\) boxes of pizza.",
+      "timestamp": 1795996396.598656
     }
   ],
   "evaluators": [
     {
-      "evaluator_id": "Truth Table",
+      "evaluator_id": "Arithmetic Step Checker",
       "round": 0,
       "raw_score": 10.0,
       "verdict": "ACCEPT",
       "suggested_choice": null,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and calculations are correct. Marie indeed ordered 2 boxes of pizza. There is no need for a suggested choice."
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and calculations are accurate and follow the correct steps."
     },
     {
-      "evaluator_id": "Counterexample",
+      "evaluator_id": "Word-to-Equation Mapper",
       "round": 0,
       "raw_score": 10.0,
       "verdict": "ACCEPT",
       "suggested_choice": null,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and calculations are correct. Marie indeed ordered 2 boxes of pizza. There are no errors in the steps provided."
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation and final expression are accurate and correctly model the problem."
     },
     {
-      "evaluator_id": "Predicate Logic",
+      "evaluator_id": "Edge-Case & Unit Auditor",
       "round": 0,
       "raw_score": 10.0,
       "verdict": "ACCEPT",
       "suggested_choice": null,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and calculations are correct according to Predicate Logic rules. The steps are logically sound and the arithmetic is accurate."
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are correct."
     },
     {
-      "evaluator_id": "Logical Argument",
+      "evaluator_id": "Sanity Estimator",
       "round": 0,
       "raw_score": 10.0,
       "verdict": "ACCEPT",
       "suggested_choice": null,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and calculations are correct. Marie indeed ordered 2 boxes of pizza. There is no need for a suggested choice."
-    },
-    {
-      "evaluator_id": "Formal Logic",
-      "round": 0,
-      "raw_score": 10.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": null,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and calculations are correct according to formal logic rules. The steps are clearly laid out, and the arithmetic is accurate. Therefore, there is no need for a suggested choice."
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final answer are correct and logically consistent with the problem statement."
     }
   ],
   "decision_log": [
@@ -64,14 +61,17 @@
       "round": 0,
       "action_id": 0,
       "action_name": "ACCEPT",
-      "aggregate_score": 9.999999999999998,
-      "mean_reliability": 0.8807970779778824,
-      "timestamp": 1795926008.0676305
+      "aggregate_score": 10.0,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.0,
+      "recommended_choice": 2,
+      "timestamp": 1795996398.9441767
     }
   ],
   "final_answer": "2",
   "ground_truth": "2",
-  "prompt_tokens": 92,
-  "completion_tokens": 2400,
-  "latency_s": 13.508
+  "prompt_tokens": 2591,
+  "completion_tokens": 542,
+  "n_llm_calls": 5,
+  "latency_s": 24.094
 }

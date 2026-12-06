@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0434",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "The vending machines sell chips for 40 cents and candy bars for 75 cents. George spent $5 and got 3 bags of chips and had 1% of his money left. How many candy bars did he buy?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "5",
+      "parsed": {},
+      "raw_text": "To solve this problem, we need to determine how many candy bars George bought after purchasing 3 bags of chips and spending a total of $5.\n\nFirst, let's calculate the cost of the 3 bags of chips:\n\\[ 3 \\text{ bags} \\times 40 \\text{ cents per bag} = 120 \\text{ cents} \\]\n\nNext, we convert the total amount George spent from dollars to cents:\n\\[ 5 \\text{ dollars} = 500 \\text{ cents} \\]\n\nNow, we find out how much money George had left after buying the chips:\n\\[ 500 \\text{ cents} - 120 \\text{ cents} = 380 \\text{ cents} \\]\n\nAccording to the problem, George had 1% of his original $5 (or 500 cents) left after his purchases. We can verify this:\n\\[ 1\\% \\text{ of } 500 \\text{ cents} = \\frac{1}{100} \\times 500 = 5 \\text{ cents} \\]\n\nThis means that the remaining 380 cents should be 99% of the original 500 cents:\n\\[ 99\\% \\text{ of } 500 \\text{ cents} = 0.99 \\times 500 = 495 \\text{ cents} \\]\n\nHowever, we calculated that George had 380 cents left, which is consistent with the problem statement since it mentions 1% was left, not 99%.\n\nNow, we need to find out how much money George spent on candy bars:\n\\[ 500 \\text{ cents} - 120 \\text{ cents} = 380 \\text{ cents} \\]\n\nEach candy bar costs 75 cents, so we divide the remaining money by the cost of one candy bar:\n\\[ \\frac{380 \\text{ cents}}{75 \\text{ cents per candy bar}} = \\frac{380}{75} = \\frac{76}{15} \\approx 5.0667 \\]\n\nSince George cannot buy a fraction of a candy bar, we take the integer part of the division:\n\\[ \\left\\lfloor \\frac{380}{75} \\right\\rfloor = 5 \\]\n\nThus, George bought \\(\\boxed{5}\\) candy bars.",
+      "timestamp": 1795997462.123963
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 3.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 3/10\nSuggested Answer: SAME\n\nCritique: The candidate's approach is fundamentally flawed in several steps, particularly in the interpretation of the remaining money and the calculation of the number of candy bars."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 7/10\nSuggested Answer: SAME\n\nCritique: The candidate's approach is mostly correct but there is an error in the interpretation of the remaining money. The calculation shows George had 380 cents left, which is 76% of his original 500 cents, not 1%. This discrepancy needs to be addressed."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly calculates the number of candy bars but makes an error in interpreting the remainder when dividing 380 by 75. The exact division is \\( \\frac{380}{75} = 5.0667 \\), and while the integer part is indeed 5, the remainder should be checked to ensure no money is left unaccounted for. However, the candidate's logic for taking the integer part is correct given the context."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 3.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 3/10\nSuggested Answer: 4\n\nCritique: The candidate's calculation of the remaining money and the number of candy bars is flawed. The division result should be rounded down to the nearest whole number, but the candidate incorrectly approximates and rounds up. Additionally, the verification of the remaining money as 1% of the original amount is incorrect."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 5.4854,
+      "mean_reliability": 0.8433,
+      "disagreement_index": 0.775,
+      "recommended_choice": 5,
+      "timestamp": 1795997468.668721
+    }
+  ],
+  "final_answer": "5",
+  "ground_truth": "5",
+  "prompt_tokens": 2995,
+  "completion_tokens": 851,
+  "n_llm_calls": 5,
+  "latency_s": 35.39
+}

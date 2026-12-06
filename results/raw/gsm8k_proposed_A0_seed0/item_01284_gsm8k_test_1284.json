@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/1284",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "An ice cream truck is traveling through a neighborhood. Children from various homes have started chasing the truck and, by the time the truck has reached the end of the first street, there are 5 children it. On the second street, each child is joined by another child and on the third street, each child in the existing group is joined by another 2 children. The original 5 children then give up and leave the group. How many children are now following the truck?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "25",
+      "parsed": {},
+      "raw_text": "Let's break down the problem step by step to determine how many children are following the ice cream truck after each street.\n\n1. **First Street:**\n   - Initially, there are 5 children following the truck.\n   - No new children join at this point.\n   - Number of children after the first street: \\(5\\).\n\n2. **Second Street:**\n   - Each of the 5 children is joined by another child.\n   - Therefore, \\(5\\) new children join the existing group.\n   - Total number of children after the second street: \\(5 + 5 = 10\\).\n\n3. **Third Street:**\n   - Each of the 10 children is joined by another 2 children.\n   - Therefore, \\(10 \\times 2 = 20\\) new children join the existing group.\n   - Total number of children after the third street: \\(10 + 20 = 30\\).\n\n4. **Children Leaving:**\n   - The original 5 children who were part of the group since the beginning decide to leave.\n   - Number of children remaining: \\(30 - 5 = 25\\).\n\nThus, the number of children now following the truck is \\(\\boxed{25}\\).",
+      "timestamp": 1795999642.929185
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\n\nSuggested Answer: SAME\n\nCritique: The candidate correctly calculated the number of children joining at each street but made an error when the original 5 children left. The correct calculation should be \\(30 - 5 = 25\\), which matches the candidate's answer. However, the explanation for why the original 5 children leave could be clearer."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The calculation for the number of children after the third street is correct, but the subtraction of the original 5 children is unnecessary as they were already counted in the total of 30."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly calculates the number of children joining at each street but incorrectly subtracts the original 5 children at the end. The original 5 children should not be subtracted as they are still part of the group."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation is mostly correct but there is a small arithmetic mistake in the calculation for the third street. Let's verify:\n\n- After the second street: 10 children.\n- On the third street, each of these 10 children is joined by 2 more, so \\(10 \\times 2 = 20\\) new children join.\n- Total after the third street: \\(10 + 20 = 30\\).\n- The original 5 children leave, so \\(30 - 5 = 2"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 8.0,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.0,
+      "recommended_choice": 25,
+      "timestamp": 1795999651.8379138
+    }
+  ],
+  "final_answer": "25",
+  "ground_truth": "25",
+  "prompt_tokens": 2175,
+  "completion_tokens": 624,
+  "n_llm_calls": 5,
+  "latency_s": 23.463
+}

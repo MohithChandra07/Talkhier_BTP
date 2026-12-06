@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_talkhier_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/1115",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "talkhier",
+  "ablation": "A0",
+  "prompt": "Anna is trying to buy books for her local library. She had a budget of $16, and she has already spent $4. She also bought 2 books today, and both books cost her the same amount of money. If Anna has $2 left in her budget, how much did each of the books cost?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "5",
+      "parsed": {},
+      "raw_text": "To determine the cost of each book, we need to follow these steps:\n\n1. **Calculate the total amount spent so far:**\n   - Anna's initial budget: $16\n   - Amount spent so far: $4\n   - Amount left after spending: $2\n\n2. **Determine the total amount spent on the two books:**\n   - Total amount spent so far: $16 - $2 = $14\n   - Amount spent on the two books: $14 - $4 = $10\n\n3. **Find the cost of each book:**\n   - Anna bought 2 books, and both books cost the same.\n   - Cost per book: \\(\\frac{\\$10}{2} = \\$5\\)\n\nThus, the cost of each book is \\(\\boxed{5}\\).",
+      "timestamp": 1795995713.8543
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate's calculation for the total amount spent on the books is incorrect. The correct total spent should be $16 - $4 - $2 = $10, not $14."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation is mostly correct but there is an unnecessary step where they calculate the total amount spent so far as $14, which is not required for solving the problem. The final answer is correct at $5 per book."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are correct."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation is mostly correct but there is a small error in the calculation of the total amount spent so far. Anna's initial budget was $16, she has $2 left, so she must have spent $14 in total. Subtracting the $4 she had already spent leaves $10 for the two books, which correctly leads to each book costing $5. However, the intermediate step of calculating the total spent so"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 8.5,
+      "mean_reliability": 0.8375,
+      "disagreement_index": 0.1732,
+      "recommended_choice": 5,
+      "timestamp": 1795995720.9067621
+    }
+  ],
+  "final_answer": "5",
+  "ground_truth": "5",
+  "prompt_tokens": 1673,
+  "completion_tokens": 451,
+  "n_llm_calls": 5,
+  "latency_s": 16.756
+}

@@ -1,0 +1,85 @@
+{
+  "run_id": "math_majority_A0_seed0",
+  "dataset": "math",
+  "domain": "Precalculus",
+  "split": "test",
+  "item_id": "math/test/0156",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "majority",
+  "ablation": "A0",
+  "prompt": "Two runners, $A$ and $B,$ start at a point $O$ on a linear track, and start running in the same direction.  Runner $B$ runs three times as fast as runner $A.$  An observer stands at point $P$ so that $\\overline{OP}$ is perpendicular to the track.  Find the maximum of $\\angle APB,$ in degrees.\n\n[asy]\nunitsize(2 cm);\n\npair A, B, O, P;\n\nA = (0.4,0);\nB = (1.2,0);\nO = (0,0);\nP = (0,1);\n\ndraw((-0.5,0)--(2,0));\ndraw(O--P);\ndraw(P--A);\ndraw(P--B);\n\nlabel(\"$A$\", A, S);\nlabel(\"$B$\", B, S);\nlabel(\"$O$\", O, S);\nlabel(\"$P$\", P, N);\n[/asy]",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "30",
+      "raw_text": "To solve for the maximum value of \\(\\angle APB\\), we need to analyze the geometric configuration and use trigonometric relationships.\n\nLet's denote:\n- \\(v\\) as the speed of runner \\(A\\).\n- \\(3v\\) as the speed of runner \\(B\\).\n- \\(t\\) as the time in seconds after they start running.\n- The position of runner \\(A\\) at time \\(t\\) as \\(x_A(t) = vt\\).\n- The position of runner \\(B\\) at time \\(t\\) as \\(x_B(t) = 3vt\\).\n\nThe coordinates of points \\(A\\) and \\(B\\) at time \\(t\\) are:\n- \\(A(t) = (vt, 0)\\)\n- \\(B(t) = (3vt, 0)\\)\n\nThe observer \\(P\\) is located at \\((0, 1)\\).\n\nWe need to find the angle \\(\\angle APB\\). To do this, we will use the tangent function for the angles formed by the lines \\(PA\\) and \\(PB\\) with the vertical line through \\(P\\).\n\nFirst, calculate the slopes of lines \\(PA\\) and \\(PB\\):\n- Slope of \\(PA\\):\n  \\[\n  m_{PA} = \\frac{0 - 1}{vt - 0} = -\\frac{1}{vt}\n  \\]\n\n- Slope of \\(PB\\):\n  \\[\n  m_{PB} = \\frac{0 - 1}{3vt - 0} = -\\frac{1}{3vt}\n  \\]\n\nNext, we use the formula for the tangent of the angle between two lines with slopes \\(m_1\\) and \\(m_2\\):\n\\[\n\\tan \\theta = \\left| \\frac{m_1 - m_2}{1 + m_1 m_2} \\right|\n\\]\n\nSubstitute \\(m_{PA}\\) and \\(m_{PB}\\):\n\\[\n\\tan \\angle APB = \\left| \\frac{-\\frac{1}{vt} - \\left(-\\frac{1}{3vt}\\right)}{1 + \\left(-\\frac{1}{vt}\\right) \\left(-\\frac{1}{3vt}\\right)} \\right|\n\\]\n\nSimplify the expression inside the absolute value:\n\\[\n\\tan \\angle APB = \\left| \\frac{-\\frac{1}{vt} + \\frac{1}{3vt}}{1 + \\frac{1}{3v^2 t^2}} \\right|\n\\]\n\nCombine the fractions in the numerator:\n\\[\n\\tan \\angle APB = \\left| \\frac{\\frac{-3 + 1}{3vt}}{1 + \\frac{1}{3v^2 t^2}} \\right| = \\left| \\frac{\\frac{-2}{3vt}}{1 + \\frac{1}{3v^2 t^2}} \\right| = \\left| \\frac{-2}{3vt \\left(1 + \\frac{1}{3v^2 t^2}\\right)} \\right|\n\\]\n\nSimplify the denominator:\n\\[\n1 + \\frac{1}{3v^2 t^2} = \\frac{3v^2 t^2 + 1}{3v^2 t^2}\n\\]\n\nThus,\n\\[\n\\tan \\angle APB = \\left| \\frac{-2}{3vt \\cdot \\frac{3v^2 t^2 + 1}{3v^2 t^2}} \\right| = \\left| \\frac{-2 \\cdot 3v^2 t^2}{3vt (3v^2 t^2 + 1)} \\right| = \\left| \\frac{-2v t}{3v^2 t^2 + 1} \\right| = \\frac{2v t}{3v^2 t^2 + 1}\n\\]\n\nTo find the maximum value of \\(\\tan \\angle APB\\), we take the derivative with respect to \\(t\\) and set it to zero:\n\\[\nf(t) = \\frac{2v t}{3v^2 t^2 + 1}\n\\]\n\nUsing the quotient rule:\n\\[\nf'(t) = \\frac{(2v)(3v^2 t^2 + 1) - (2v t)(6v^2 t)}{(3v^2 t^2 + 1)^2}\n\\]\n\nSimplify the numerator:\n\\[\nf'(t) = \\frac{6v^3 t^2 + 2v - 12v^3 t^2}{(3v^2 t^2 + 1)^2} = \\frac{2v - 6v^3 t^2}{(3v^2 t^2 + 1)^2}\n\\]\n\nSet the numerator to zero:\n\\[\n2v - 6v^3 t^2 = 0 \\implies 2v = 6v^3 t^2 \\implies t^2 = \\frac{1}{3v^2} \\implies t = \\frac{1}{\\sqrt{3} v}\n\\]\n\nSubstitute \\(t = \\frac{1}{\\sqrt{3} v}\\) back into \\(f(t)\\):\n\\[\nf\\left(\\frac{1}{\\sqrt{3} v}\\right) = \\frac{2v \\cdot \\frac{1}{\\sqrt{3} v}}{3v^2 \\left(\\frac{1}{\\sqrt{3} v}\\right)^2 + 1} = \\frac{\\frac{2}{\\sqrt{3}}}{3v^2 \\cdot \\frac{1}{3v^2} + 1} = \\frac{\\frac{2}{\\sqrt{3}}}{1 + 1} = \\frac{\\frac{2}{\\sqrt{3}}}{2} = \\frac{1}{\\sqrt{3}}\n\\]\n\nThus, \\(\\tan \\angle APB = \\frac{1}{\\sqrt{3}}\\), which corresponds to \\(\\angle APB = 30^\\circ\\).\n\nTherefore, the maximum value of \\(\\angle APB\\) is:\n\\[\n\\boxed{30}\n\\]",
+      "timestamp": 1796036761.8326087
+    },
+    {
+      "round": 1,
+      "answer": "90",
+      "raw_text": "Majority Vote Winner (4/5): 90",
+      "timestamp": 1796036807.9292886
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Voter_0",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 30,
+      "raw_text": "To solve for the maximum value of \\(\\angle APB\\), we need to analyze the geometric configuration and use trigonometric relationships.\n\nLet's denote:\n- \\(v\\) as the speed of runner \\(A\\).\n- \\(3v\\) as the speed of runner \\(B\\).\n- \\(t\\) as the time in s"
+    },
+    {
+      "evaluator_id": "Algebraic Step Verifier",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "REVISE",
+      "suggested_choice": 90,
+      "raw_text": "To solve for the maximum value of \\(\\angle APB\\), we need to analyze the geometric configuration and use trigonometric relationships.\n\nLet's denote:\n- \\(v\\) as the speed of runner \\(A\\).\n- \\(3v\\) as the speed of runner \\(B\\).\n- \\(t\\) as the time elap"
+    },
+    {
+      "evaluator_id": "Calculation & Simplification Checker",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "REVISE",
+      "suggested_choice": 90,
+      "raw_text": "To solve for the maximum value of \\(\\angle APB\\), we need to analyze the geometric configuration and the relative positions of points \\(A\\), \\(B\\), and \\(P\\).\n\nLet's denote:\n- The speed of runner \\(A\\) as \\(v\\).\n- The speed of runner \\(B\\) as \\(3v\\)."
+    },
+    {
+      "evaluator_id": "Theorem & Formula Checker",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "REVISE",
+      "suggested_choice": 90,
+      "raw_text": "To solve for the maximum value of \\(\\angle APB\\), we need to analyze the geometric configuration and the relative positions of the runners \\(A\\) and \\(B\\) with respect to the observer \\(P\\).\n\nLet's denote:\n- \\(v\\) as the speed of runner \\(A\\).\n- \\(3v"
+    },
+    {
+      "evaluator_id": "Final Format Auditor",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "REVISE",
+      "suggested_choice": 90,
+      "raw_text": "To solve for the maximum value of \\(\\angle APB\\), we need to analyze the geometric configuration and use trigonometric relationships.\n\nLet's denote:\n- \\(v\\) as the speed of runner \\(A\\).\n- \\(3v\\) as the speed of runner \\(B\\).\n- \\(t\\) as the time elap"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "MAJORITY_VOTE"
+    }
+  ],
+  "final_answer": "90",
+  "ground_truth": "30^\\circ",
+  "prompt_tokens": 1353,
+  "completion_tokens": 5301,
+  "n_llm_calls": 5,
+  "latency_s": 102.029
+}

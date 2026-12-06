@@ -7,56 +7,53 @@
   "seed": 0,
   "backbone": "Qwen/Qwen2.5-7B-Instruct",
   "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
   "prompt": "Grace weighs 125 pounds. Alex weighs 2 pounds less than 4 times what Grace weighs. What are their combined weights in pounds?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
   "candidate_rounds": [
     {
       "round": 0,
-      "answer": "6",
+      "answer": "623",
       "parsed": {},
-      "raw_text": "Step 1: Determine Alex's weight.\n- Grace's weight is 125 pounds.\n- Alex weighs 2 pounds less than 4 times Grace's weight.\n- Calculate 4 times Grace's weight: \\(4 \\times 125 = 500\\) pounds.\n- Subtract 2 pounds to find Alex's weight: \\(500 - 2 = 498\\) pounds.\n\nStep 2: Calculate their combined weight.\n- Grace's weight: 125 pounds.\n- Alex's weight: 498 pounds.\n- Combined weight: \\(125 + 498 = 623\\) pounds.\n\nFinal Answer: Option 623",
-      "timestamp": 1795927041.7947829
+      "raw_text": "To find the combined weight of Grace and Alex, we need to follow these steps:\n\n1. Determine Alex's weight.\n2. Add Grace's weight and Alex's weight together.\n\nFirst, let's calculate Alex's weight. We know that Alex weighs 2 pounds less than 4 times what Grace weighs. Grace's weight is 125 pounds. So, we can express Alex's weight as:\n\\[ \\text{Alex's weight} = 4 \\times \\text{Grace's weight} - 2 \\]\nSubstituting Grace's weight into the equation:\n\\[ \\text{Alex's weight} = 4 \\times 125 - 2 \\]\nNow, perform the multiplication:\n\\[ 4 \\times 125 = 500 \\]\nThen, subtract 2 from 500:\n\\[ 500 - 2 = 498 \\]\nSo, Alex's weight is 498 pounds.\n\nNext, we add Grace's weight and Alex's weight together to find their combined weight:\n\\[ \\text{Combined weight} = \\text{Grace's weight} + \\text{Alex's weight} = 125 + 498 \\]\nPerform the addition:\n\\[ 125 + 498 = 623 \\]\n\nTherefore, their combined weight is \\(\\boxed{623}\\) pounds.",
+      "timestamp": 1795996533.966926
     }
   ],
   "evaluators": [
     {
-      "evaluator_id": "Truth Table",
-      "round": 0,
-      "raw_score": 7.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 7/10\n\nThe candidate's calculation for Alex's weight is correct, but there seems to be a misunderstanding in the final step. The candidate has chosen \"Option 6\" as the answer, which is not a valid weight. Instead, the correct combined weight of Grace and Alex should be 623 pounds. "
-    },
-    {
-      "evaluator_id": "Counterexample",
-      "round": 0,
-      "raw_score": 7.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 7/10\n\nThe candidate correctly calculated Alex's weight as 498 pounds and their combined weight as 623 pounds. However, the final answer should be presented as \"Option 623\" rather than \"Option 6.\" Therefore, the suggested choice remains \"Option 623.\""
-    },
-    {
-      "evaluator_id": "Predicate Logic",
+      "evaluator_id": "Arithmetic Step Checker",
       "round": 0,
       "raw_score": 8.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 8/10\n\nThe candidate's reasoning and calculations are mostly correct, but there seems to be a misunderstanding in the final step of presenting the answer. The final answer should be presented as a number rather than \"Option 623\". \n\nSuggested Choice: 623"
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The calculation for Alex's weight is correct, but the final combined weight should be rechecked for accuracy."
     },
     {
-      "evaluator_id": "Logical Argument",
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are accurate and correctly model the problem."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
       "round": 0,
       "raw_score": 8.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 8/10\n\nThe candidate's calculation for Alex's weight is correct, but there seems to be a misunderstanding in the final step. The candidate chose \"Option 6\" as the answer, which is not a valid choice based on the problem statement. Instead, the correct combined weight should be 623 "
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly calculated Alex's weight but made a minor arithmetic error in the final addition."
     },
     {
-      "evaluator_id": "Formal Logic",
+      "evaluator_id": "Sanity Estimator",
       "round": 0,
       "raw_score": 8.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 8/10\n\nThe candidate's reasoning and calculations are mostly correct, but there is a minor issue with the final answer presentation. The correct combined weight of Grace and Alex is 623 pounds, but the candidate presented it as \"Option 623\" instead of just \"623\". \n\nSuggested Choice"
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The calculation for Alex's weight is correct, but the final combined weight should be rechecked for reasonableness. Adding 125 and 498 gives 623, which seems reasonable given the magnitudes involved. However, a quick sanity check (estimating 130 + 500 = 630) confirms the result is plausible."
     }
   ],
   "decision_log": [
@@ -64,14 +61,17 @@
       "round": 0,
       "action_id": 0,
       "action_name": "ACCEPT",
-      "aggregate_score": 7.625575842247297,
-      "mean_reliability": 0.7371046625504556,
-      "timestamp": 1795927053.973783
+      "aggregate_score": 8.4826,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.1732,
+      "recommended_choice": 623,
+      "timestamp": 1795996539.459315
     }
   ],
-  "final_answer": "6",
+  "final_answer": "623",
   "ground_truth": "623",
-  "prompt_tokens": 44,
-  "completion_tokens": 2400,
-  "latency_s": 16.8
+  "prompt_tokens": 1965,
+  "completion_tokens": 504,
+  "n_llm_calls": 5,
+  "latency_s": 21.777
 }

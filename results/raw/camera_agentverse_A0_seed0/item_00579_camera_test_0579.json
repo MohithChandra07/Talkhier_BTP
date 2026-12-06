@@ -1,0 +1,71 @@
+{
+  "run_id": "camera_agentverse_A0_seed0",
+  "dataset": "camera",
+  "domain": "Edu",
+  "split": "test",
+  "item_id": "camera/test/0579",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "agentverse",
+  "ablation": "A0",
+  "prompt": "Create a Japanese search advertisement headline (strictly <= 30 weighted characters where full-width=2, half-width=1) and description (<= 90 weighted characters) grounded strictly in the verified landing page facts.\nTarget Search Keyword: \u30d7\u30ec\u30df\u30a2 \u30d7\u30ed \u8b1b\u5ea7\nIndustry Domain: Edu\nLanding Page Description: \u30d7\u30ed\u304c\u6559\u3048\u308b\u52d5\u753b\u7de8\u96c6\u30b9\u30af\u30fc\u30eb\uff5cMOOCRES \u30e0\u30fc\u30af\u30ea\nLanding Page Text Snippet: {'text': ['MOOCRES', '\u30bc\u30ed\u304b\u3089\u30d7\u30ed\u3078\u306e4\u30f6\u6708\u5236\u4f5c\u3067\u52d5\u753b\u30af\u30ea', '\u30a8\u30a4', 'TechAcademy', '\u30c6\u30a3\u30d6\u306a\u81ea\u5206\u3078', '#\u526f\u696d/\u30d5\u30ea\u30fc\u7279\u5316#\u8d85\u5b9f\u8df5#fterEffects\u76f4\u6307\u5c0e\u300cMOOCRES\u300d', '\u500b\u5225\u76f8\u8ac7\u4f1a', 'NEWMOVIECREATOR'], 'xmax': [178, 593, 344, 154, 720, 515, 1006, 1173], 'xmin': [91, 95, 223, 95, 350, 95, 927, 1160], 'ymax': [50, 8656, 8657, 14978, 8662, 10871, 46, 2779], 'ymin': [33, 8454, 8596, 14972, 8598, 10822, 33, 2612]}\nOutput strictly a single JSON object: {\"Headline\": [\"...\"], \"Description\": [\"...\"]}.",
+  "keyword": "\u30d7\u30ec\u30df\u30a2 \u30d7\u30ed \u8b1b\u5ea7",
+  "references": [
+    "\u30b9\u30ad\u30de\u6642\u9593\u3067\u5b66\u3073\u306a\u304c\u3089\u30d7\u30ed\u306b",
+    "\u30aa\u30f3\u30e9\u30a4\u30f3\u500b\u5225\u76f8\u8ac7\u4f1a\u7121\u6599\uff01",
+    "\u7279\u5225\u5272\u5f15\uff01\u6700\u592744,000\u5186\u5f15",
+    "\u5352\u696d\u5f8c\u3082\u534a\u6c38\u4e45\u7684\u306a\u30b5\u30dd\u30fc\u30c8"
+  ],
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "{\"Headline\": [\"\u30d7\u30ec\u30df\u30a2\u30d7\u30ed\u8b1b\u5ea7\"], \"Description\": [\"TechAcademy\u306eMOOCRES\u3067\u52d5\u753b\u7de8\u96c6\u3092\u7fd2\u3046\"]}",
+      "raw_text": "{\"Headline\": [\"\u30d7\u30ec\u30df\u30a2\u30d7\u30ed\u8b1b\u5ea7\"], \"Description\": [\"TechAcademy\u306eMOOCRES\u3067\u52d5\u753b\u7de8\u96c6\u3092\u7fd2\u3046\"]}",
+      "timestamp": 1796050262.4855094
+    },
+    {
+      "round": 1,
+      "answer": "{\n  \"Headline\": [\"\u30d7\u30ec\u30df\u30a2\u30d7\u30ed\u8b1b\u5ea7\"],\n  \"Description\": [\"MOOCRES\u3067\u52d5\u753b\u7de8\u96c6\"]\n}",
+      "raw_text": "{\n  \"Headline\": [\"\u30d7\u30ec\u30df\u30a2\u30d7\u30ed\u8b1b\u5ea7\"],\n  \"Description\": [\"MOOCRES\u3067\u52d5\u753b\u7de8\u96c6\"]\n}",
+      "timestamp": 1796050275.2575321
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Faithfulness & Grounding",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "raw_text": "{\n  \"Correctness Score\": \"6/10\",\n  \"Feedback\": \"The headline is correct as it matches the target keyword '\u30d7\u30ec\u30df\u30a2 \u30d7\u30ed \u8b1b\u5ea7'. However, the description does not fully align with the verified landing page facts. The landing page mentions 'MOOCRES \u30e0\u30fc\u30af\u30ea' and focuses on 'TechAcademy', but the description uses '"
+    },
+    {
+      "evaluator_id": "Character Limit Compliance",
+      "round": 0,
+      "raw_score": 6.0,
+      "verdict": "ACCEPT",
+      "raw_text": "{\n  \"Correctness Score\": \"7/10\",\n  \"Feedback\": \"The headline is accurate and matches the target keyword. However, the description could be more concise to fit within the character limit while still being informative. The current description is slightly over the character limit. It should be adjusted"
+    },
+    {
+      "evaluator_id": "Keyword & Search Intent",
+      "round": 0,
+      "raw_score": 6.0,
+      "verdict": "ACCEPT",
+      "raw_text": "{\n  \"Correctness Score\": \"7/10\",\n  \"Feedback\": \"Both peers correctly identified that the headline should match the target keyword '\u30d7\u30ec\u30df\u30a2 \u30d7\u30ed \u8b1b\u5ea7'. However, the description needs further refinement. The first peer's description is slightly over the character limit, and the second peer's description is m"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 1,
+      "action_name": "CONSENSUS"
+    }
+  ],
+  "final_answer": "{\n  \"Headline\": [\"\u30d7\u30ec\u30df\u30a2\u30d7\u30ed\u8b1b\u5ea7\"],\n  \"Description\": [\"MOOCRES\u3067\u52d5\u753b\u7de8\u96c6\"]\n}",
+  "ground_truth": "\u30b9\u30ad\u30de\u6642\u9593\u3067\u5b66\u3073\u306a\u304c\u3089\u30d7\u30ed\u306b",
+  "prompt_tokens": 3407,
+  "completion_tokens": 475,
+  "n_llm_calls": 5,
+  "latency_s": 13.686
+}

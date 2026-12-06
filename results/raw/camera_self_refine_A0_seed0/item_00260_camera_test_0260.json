@@ -1,0 +1,51 @@
+{
+  "run_id": "camera_self_refine_A0_seed0",
+  "dataset": "camera",
+  "domain": "Edu",
+  "split": "test",
+  "item_id": "camera/test/0260",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "self_refine",
+  "ablation": "A0",
+  "prompt": "Create a Japanese search advertisement headline (strictly <= 30 weighted characters where full-width=2, half-width=1) and description (<= 90 weighted characters) grounded strictly in the verified landing page facts.\nTarget Search Keyword: power automate \u5b66\u3076\nIndustry Domain: Edu\nLanding Page Description: \u30af\u30e9\u30a6\u30c9\u7248Microsoft Power Automate\u3092\u7db2\u7f85\u7684\u306b\u5b66\u7fd2\u3067\u304d\u308b\u672c\u683c\u7684\u306a\u57fa\u790e\u30b3\u30fc\u30b9\u3067\u3059\u3002\u672c\u683c\u7684\u306a\u57fa\u790e\u30b3\u30fc\u30b9\u3067\u3059\u304c\u30011\u5ea6\u3082Power Automate\u3092\u89e6\u3063\u305f\u3053\u3068\u304c\u306a\u3044\u65b9\u3067\u3082\u6c17\u8efd\u306b\u53d7\u8b1b\u3059\u308b\u3053\u3068\u304c\u3067\u304d\u308b\u3088\u3046\u306b\u89e3\u8aac\u3092\u3057\u3066\u3044\u307e\u3059\u3002\nLanding Page Text Snippet: {'text': ['www.udemy.comCheckingifthesiteconnectionissecure', 'Verifyyouarehuman', 'www.udemy.comneedstoreviewthesecurityofyourconnectionbeforeproceeding.', 'DidyouknowthereareVerifiedBotsthatareallowedaroundtheInternetbecausetheyhelpprovideservicesweusedaytoday?', 'WhyamIseeingthispage?', 'RayID:77d85784cb8222c9', 'Performance', '&securitybyCloudflare'], 'xmax': [636, 291, 958, 1025, 360, 679, 55\nOutput strictly a single JSON object: {\"Headline\": [\"...\"], \"Description\": [\"...\"]}.",
+  "keyword": "power automate \u5b66\u3076",
+  "references": [
+    "\u30af\u30e9\u30a6\u30c9\u7248Power Automate\u57fa\u790e\u30de\u30b9\u30bf\u30fc\u30b3\u30fc\u30b9 | Udemy",
+    "\u696d\u52d9\u30d7\u30ed\u30bb\u30b9\u306e\u81ea\u52d5\u5316\u3078",
+    "\u5b66\u7fd2\u671f\u9593\u306e\u5236\u9650\u306f\u3042\u308a\u307e\u305b\u3093\uff01",
+    "\u81ea\u52d5\u5316\u3055\u308c\u305f\u696d\u52d9\u30d7\u30ed\u30bb\u30b9\u3092\u69cb\u7bc9"
+  ],
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "{\"Headline\": [\"Power Automate\u5b66\u7fd2\"], \"Description\": [\"\u30af\u30e9\u30a6\u30c9\u7248Microsoft Power Automate\u306e\u57fa\u790e\u3092\u7db2\u7f85\u7684\u306b\u5b66\u3079\u308b\u672c\u683c\u30b3\u30fc\u30b9\u3002\u521d\u5fc3\u8005\u3082\u5b89\u5fc3\uff01\"]}",
+      "raw_text": "{\"Headline\": [\"Power Automate\u5b66\u7fd2\"], \"Description\": [\"\u30af\u30e9\u30a6\u30c9\u7248Microsoft Power Automate\u306e\u57fa\u790e\u3092\u7db2\u7f85\u7684\u306b\u5b66\u3079\u308b\u672c\u683c\u30b3\u30fc\u30b9\u3002\u521d\u5fc3\u8005\u3082\u5b89\u5fc3\uff01\"]}",
+      "timestamp": 1796010075.9106042
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Self_Critique",
+      "round": 0,
+      "raw_score": 8.5,
+      "verdict": "ACCEPT",
+      "raw_text": "FEEDBACK: NO_ERROR\n\n**Explanation:**\n- **Headline:**\n  - Content: \"Power Automate\u5b66\u7fd2\"\n  - Weight Calculation: 10 characters \u00d7 2 (full-width) = 20\n  - This fits within the 30-character limit.\n\n- **Description:**\n  - Content: \"\u30af\u30e9\u30a6\u30c9\u7248Microsoft Power Automate\u306e\u57fa\u790e\u3092\u7db2\u7f85\u7684\u306b\u5b66\u3079\u308b\u672c\u683c\u30b3\u30fc\u30b9\u3002\u521d\u5fc3\u8005\u3082\u5b89\u5fc3\uff01\"\n  - Weight Calculation: 90 characters \u00d7 1 (half-width) = 90\n  - This fi"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT"
+    }
+  ],
+  "final_answer": "{\"Headline\": [\"Power Automate\u5b66\u7fd2\"], \"Description\": [\"\u30af\u30e9\u30a6\u30c9\u7248Microsoft Power Automate\u306e\u57fa\u790e\u3092\u7db2\u7f85\u7684\u306b\u5b66\u3079\u308b\u672c\u683c\u30b3\u30fc\u30b9\u3002\u521d\u5fc3\u8005\u3082\u5b89\u5fc3\uff01\"]}",
+  "ground_truth": "\u30af\u30e9\u30a6\u30c9\u7248Power Automate\u57fa\u790e\u30de\u30b9\u30bf\u30fc\u30b3\u30fc\u30b9 | Udemy",
+  "prompt_tokens": 799,
+  "completion_tokens": 322,
+  "n_llm_calls": 2,
+  "latency_s": 10.912
+}

@@ -7,56 +7,61 @@
   "seed": 0,
   "backbone": "Qwen/Qwen2.5-7B-Instruct",
   "thinking": false,
-  "prompt": "Question:\n Use the following key to translate the given formula of PL to natural, English sentences.\nA: Marina reads a Percy Jackson book.\nB: Izzy plays Minecraft.\nC: Emily stops working.\nD: Russell makes dinner.\nE: Ashleigh stops by.\n(~A \u2228 ~B) \u2283 C\n\nChoices:\n0) If neither Marina reads a Percy Jackson book nor Izzy plays Minecraft, then Emily stops working.\n1) If it's not the case that both Marina reads a Percy Jackson book and Izzy plays Minecraft, then Emily stops working.\n2) Either Marina not reading a Percy Jackson book or Izzy not playing Minecraft entails that Emily stops working.\n3) Emily stopping working is a sufficient condition for either Marina not reading a Percy Jackson book or Izzy not playing Minecraft.\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X' or 'Final Answer: X'.",
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Question:\n Use the following key to translate the given formula of PL to natural, English sentences.\nA: Marina reads a Percy Jackson book.\nB: Izzy plays Minecraft.\nC: Emily stops working.\nD: Russell makes dinner.\nE: Ashleigh stops by.\n(~A \u2228 ~B) \u2283 C\n\nChoices:\n0) If neither Marina reads a Percy Jackson book nor Izzy plays Minecraft, then Emily stops working.\n1) If it's not the case that both Marina reads a Percy Jackson book and Izzy plays Minecraft, then Emily stops working.\n2) Either Marina not reading a Percy Jackson book or Izzy not playing Minecraft entails that Emily stops working.\n3) Emily stopping working is a sufficient condition for either Marina not reading a Percy Jackson book or Izzy not playing Minecraft.\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
   "candidate_rounds": [
     {
       "round": 0,
-      "answer": "1",
+      "answer": "2",
       "parsed": {},
-      "raw_text": "Step 1: Understand the logical formula (~A \u2228 ~B) \u2283 C.\n- This translates to \"If it is not the case that A and B are both true, then C is true.\"\n\nStep 2: Translate the components into natural language.\n- A: Marina reads a Percy Jackson book.\n- B: Izzy plays Minecraft.\n- C: Emily stops working.\n\nStep 3: Evaluate each option based on the translation and logical structure.\n\nOption 0: \"If neither Marina reads a Percy Jackson book nor Izzy plays Minecraft, then Emily stops working.\"\n- This matches the structure of the formula but uses \"neither...nor\" which is less precise than \"not the case that A and B are both true.\"\n\nOption 1: \"If it's not the case that both Marina reads a Percy Jackson book and Izzy plays Minecraft, then Emily stops working.\"\n- This accurately captures the logical structure of the formula using \"it's not the case that both A and B are true.\"\n\nOption 2: \"Either Marina not reading a Percy Jackson book or Izzy not playing Minecraft entails that Emily stops working.\"\n- This is a correct translation but uses \"either...or\" which implies disjunction rather than the implication in the original formula.\n\nOption 3: \"Emily stopping working is a sufficient condition for either Marina not reading a Percy Jackson book or Izzy not playing Minecraft.\"\n- This reverses the direction of the implication, making it incorrect.\n\nStep 4: Conclude based on the analysis.\nFinal Answer: Option 1",
-      "timestamp": 1795856619.8358274
+      "raw_text": "Let's break down the logical formula (~A \u2228 ~B) \u2283 C and compare it to each provided option:\n\n1. **Option 0**: \"If neither Marina reads a Percy Jackson book nor Izzy plays Minecraft, then Emily stops working.\"\n   - This translates to: (~A \u2227 ~B) \u2283 C\n   - The original formula uses \u2228 (disjunction), not \u2227 (conjunction). Therefore, this option is incorrect.\n\n2. **Option 1**: \"If it's not the case that both Marina reads a Percy Jackson book and Izzy plays Minecraft, then Emily stops working.\"\n   - This translates to: ~(A \u2227 B) \u2283 C\n   - The original formula uses \u2228 (disjunction), which is equivalent to saying \"not both A and B\" in natural language. This matches the structure of the given formula.\n\n3. **Option 2**: \"Either Marina not reading a Percy Jackson book or Izzy not playing Minecraft entails that Emily stops working.\"\n   - This translates to: (~A \u2228 ~B) \u2283 C\n   - This directly matches the given formula.\n\n4. **Option 3**: \"Emily stopping working is a sufficient condition for either Marina not reading a Percy Jackson book or Izzy not playing Minecraft.\"\n   - This translates to: C \u2283 (~A \u2228 ~B)\n   - The direction of implication is reversed compared to the original formula. Therefore, this option is incorrect.\n\nBoth Option 1 and Option 2 correctly capture the meaning of the formula, but Option 2 more closely follows the structure of the original formula using \"either... or\" rather than \"it's not the case that both.\"\n\nFinal Answer: Option 2",
+      "timestamp": 1795984847.3248122
     }
   ],
   "evaluators": [
     {
       "evaluator_id": "Truth Table",
       "round": 0,
-      "raw_score": 8.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 1,
-      "raw_text": "Correctness Score: 8/10\n\nThe reasoning provided is mostly accurate, but there is a minor issue with the phrasing of Option 1. While Option 1 correctly captures the logical structure of the formula, the use of \"it's not the case that both A and B are true\" is more formal and less natural compared to "
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: While Option 2 correctly captures the logical structure of the formula, it uses \"entails\" instead of \"implies,\" which might be more precise in formal logic. However, the core meaning is correct."
     },
     {
       "evaluator_id": "Counterexample",
       "round": 0,
-      "raw_score": 9.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 1,
-      "raw_text": "Correctness Score: 9/10\n\nThe reasoning provided is mostly accurate, but there is a minor issue with the phrasing of Option 1. While it correctly captures the logical structure of the formula, the use of \"both\" might be slightly misleading compared to the original formula's structure. The original fo"
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: While Option 2 correctly captures the logical structure of the formula, it uses \"entails\" instead of \"implies,\" which might be more precise in formal logic contexts. However, the core meaning is correct."
     },
     {
       "evaluator_id": "Predicate Logic",
       "round": 0,
-      "raw_score": 9.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 1,
-      "raw_text": "Correctness Score: 9/10\n\nThe reasoning provided is mostly accurate, but there is a minor issue with the phrasing of Option 1. While it correctly captures the logical structure of the formula, the use of \"both\" might be slightly misleading since the original formula uses a disjunction in the antecede"
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: While Option 2 correctly captures the logical structure, it uses \"entails\" instead of \"implies,\" which is more precise in formal logic. However, the overall meaning is correct."
     },
     {
       "evaluator_id": "Logical Argument",
       "round": 0,
-      "raw_score": 9.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 1,
-      "raw_text": "Correctness Score: 9/10\n\nThe reasoning provided is mostly accurate, but there is a minor issue with the phrasing of Option 1. While it correctly captures the logical structure, the use of \"both\" might be slightly misleading compared to the original formula's use of disjunction. The original formula "
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: While Option 2 correctly captures the logical structure, it uses \"entails\" instead of \"implies,\" which is more precise in formal logic. However, the overall meaning is correct."
     },
     {
       "evaluator_id": "Formal Logic",
       "round": 0,
-      "raw_score": 9.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 1,
-      "raw_text": "Correctness Score: 9/10\n\nThe reasoning provided is mostly accurate, but there is a minor issue with the phrasing of Option 1. While Option 1 correctly captures the logical structure of the formula, the use of \"it's not the case that both A and B are true\" is more formal and less natural compared to "
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: While Option 2 correctly captures the logical structure of the formula, it uses \"entails\" instead of \"implies,\" which is more precise in formal logic. However, the overall meaning is correct."
     }
   ],
   "decision_log": [
@@ -64,14 +69,17 @@
       "round": 0,
       "action_id": 0,
       "action_name": "ACCEPT",
-      "aggregate_score": 8.81239928284155,
-      "mean_reliability": 0.8193196648069432,
-      "timestamp": 1795856641.6339214
+      "aggregate_score": 7.0,
+      "mean_reliability": 0.7075,
+      "disagreement_index": 0.0,
+      "recommended_choice": 2,
+      "timestamp": 1795984851.4098513
     }
   ],
-  "final_answer": "1",
+  "final_answer": "2",
   "ground_truth": 2,
-  "prompt_tokens": 298,
-  "completion_tokens": 2400,
-  "latency_s": 32.23
+  "prompt_tokens": 3990,
+  "completion_tokens": 655,
+  "n_llm_calls": 6,
+  "latency_s": 20.399
 }

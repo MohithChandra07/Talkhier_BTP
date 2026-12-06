@@ -7,56 +7,53 @@
   "seed": 0,
   "backbone": "Qwen/Qwen2.5-7B-Instruct",
   "thinking": false,
-  "prompt": "Question:\nWhich of the following is false?\n\nChoices:\n0) Semantic segmentation models predict the class of each pixel, while multiclass image classifiers predict the class of entire image.\n1) A bounding box with an IoU (intersection over union) equal to $96\\%$ would likely be considered at true positive.\n2) When a predicted bounding box does not correspond to any object in the scene, it is considered a false positive.\n3) A bounding box with an IoU (intersection over union) equal to $3\\%$ would likely be considered at false negative.\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X' or 'Final Answer: X'.",
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Question:\nWhich of the following is false?\n\nChoices:\n0) Semantic segmentation models predict the class of each pixel, while multiclass image classifiers predict the class of entire image.\n1) A bounding box with an IoU (intersection over union) equal to $96\\%$ would likely be considered at true positive.\n2) When a predicted bounding box does not correspond to any object in the scene, it is considered a false positive.\n3) A bounding box with an IoU (intersection over union) equal to $3\\%$ would likely be considered at false negative.\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
   "candidate_rounds": [
     {
       "round": 0,
       "answer": "3",
       "parsed": {},
-      "raw_text": "Let's analyze each statement:\n\n0) Semantic segmentation models predict the class of each pixel, while multiclass image classifiers predict the class of entire image.\n- This statement is correct. Semantic segmentation assigns a class label to each pixel, whereas a multiclass image classifier predicts one class label for the entire image.\n\n1) A bounding box with an IoU (intersection over union) equal to 96% would likely be considered at true positive.\n- An IoU of 96% is very high, typically indicating a good match between the predicted and ground truth bounding boxes. Thus, this statement is likely correct.\n\n2) When a predicted bounding box does not correspond to any object in the scene, it is considered a false positive.\n- This statement is correct. A false positive occurs when the model predicts an object where none exists.\n\n3) A bounding box with an IoU (intersection over union) equal to 3% would likely be considered at false negative.\n- An IoU of 3% is very low, suggesting that the predicted bounding box has little overlap with the actual object. In such cases, it would more accurately be considered a false negative rather than a false positive.\n\nFinal Answer: Option 3",
-      "timestamp": 1795895949.8625338
+      "raw_text": "Let's analyze each option:\n\n0) Semantic segmentation models predict the class of each pixel, while multiclass image classifiers predict the class of entire image.\n- This statement is correct. Semantic segmentation assigns a class label to each pixel, whereas a multiclass image classifier predicts the overall class of the image.\n\n1) A bounding box with an IoU (intersection over union) equal to \\(96\\%\\) would likely be considered at true positive.\n- An IoU of \\(96\\%\\) indicates a very high overlap between the predicted bounding box and the ground truth bounding box, which would indeed be considered a true positive.\n\n2) When a predicted bounding box does not correspond to any object in the scene, it is considered a false positive.\n- This statement is also correct. A false positive occurs when the model predicts a bounding box for something that is not actually present in the image.\n\n3) A bounding box with an IoU (intersection over union) equal to \\(3\\%\\) would likely be considered at false negative.\n- An IoU of \\(3\\%\\) indicates a very low overlap, suggesting the prediction is far from the actual object. However, this does not necessarily mean it is a false negative. It could be a false positive if the model predicted a bounding box where there is no object. Therefore, this statement is false because it incorrectly implies that a low IoU always means a false negative.\n\nFinal Answer: Option 3",
+      "timestamp": 1795985522.2566922
     }
   ],
   "evaluators": [
     {
-      "evaluator_id": "Truth Table",
+      "evaluator_id": "ML Theory",
       "round": 0,
-      "raw_score": 8.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 3,
-      "raw_text": "Correctness Score: 8/10\n\nThe analysis of statements 0, 1, and 2 is accurate. However, there is a slight misinterpretation in the final evaluation of statement 3. The correct interpretation should be that an IoU of 3% would likely be considered a false negative because the predicted bounding box does"
-    },
-    {
-      "evaluator_id": "Counterexample",
-      "round": 0,
-      "raw_score": 8.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 3,
-      "raw_text": "Correctness Score: 8/10\n\nThe analysis of statements 0, 1, and 2 is accurate. However, there is a slight misinterpretation in the final conclusion regarding Option 3. The correct interpretation should be that an IoU of 3% would likely be considered a false negative because the predicted bounding box "
-    },
-    {
-      "evaluator_id": "Predicate Logic",
-      "round": 0,
-      "raw_score": 8.0,
-      "verdict": "ACCEPT",
+      "raw_score": 2.0,
+      "verdict": "REVISE",
       "suggested_choice": 0,
-      "raw_text": "Correctness Score: 8/10\n\nThe analysis of the statements is mostly accurate, but there is a slight misinterpretation regarding the classification of bounding boxes with a low IoU. While an IoU of 3% would indeed be considered very low, it should be classified as a false negative because the model fai"
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 0\n\nCritique: The analysis of Option 3 is incorrect. A low IoU (3%) typically indicates a false negative, as it suggests the model did not detect an object that was present. The reasoning provided misinterprets the implications of a low IoU."
     },
     {
-      "evaluator_id": "Logical Argument",
+      "evaluator_id": "Statistical Soundness",
       "round": 0,
-      "raw_score": 8.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 3,
-      "raw_text": "Correctness Score: 8/10\n\nThe analysis of statements 0, 1, and 2 is accurate. However, there is a slight misinterpretation in the final conclusion regarding statement 3. The correct interpretation should be that an IoU of 3% would likely be considered a false negative, not because it is a false posit"
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 2\n\nCritique: The candidate incorrectly identifies Option 3 as false but provides a flawed explanation. A low IoU can indicate either a false positive or a false negative, depending on the context. The candidate should clarify that a low IoU can lead to a false negative if the ground truth object is missed, but it can also be a false positive if the model predicts a bounding box where there is no object."
     },
     {
-      "evaluator_id": "Formal Logic",
+      "evaluator_id": "Mathematical Proof Check",
       "round": 0,
-      "raw_score": 8.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 3,
-      "raw_text": "Correctness Score: 8/10\n\nThe analysis provided is mostly accurate but could be more precise. The key point is that an IoU of 3% would indeed indicate a poor match, leading to a false negative, not a false positive. Therefore, the reasoning is correct, but the specific terminology could be clearer.\n\n"
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 0,
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 0\n\nCritique: The analysis of Option 3 is flawed. A low IoU of 3% typically indicates a false negative, as it suggests the model did not detect an object that was present. The reasoning incorrectly states that a low IoU could indicate a false positive, which is not accurate in the context of evaluating predictions against ground truth."
+    },
+    {
+      "evaluator_id": "Answer Consistency",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 0,
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 0\n\nCritique: The reasoning for Option 3 is flawed. A low IoU of 3% typically indicates a false negative, not a false positive."
     }
   ],
   "decision_log": [
@@ -64,14 +61,17 @@
       "round": 0,
       "action_id": 0,
       "action_name": "ACCEPT",
-      "aggregate_score": 7.999999999999999,
-      "mean_reliability": 0.7685247834990178,
-      "timestamp": 1795895967.739518
+      "aggregate_score": 2.0,
+      "mean_reliability": 0.4785,
+      "disagreement_index": 0.9175,
+      "recommended_choice": 0,
+      "timestamp": 1795985526.0437253
     }
   ],
   "final_answer": "3",
   "ground_truth": 3,
-  "prompt_tokens": 226,
-  "completion_tokens": 2400,
-  "latency_s": 25.79
+  "prompt_tokens": 2797,
+  "completion_tokens": 602,
+  "n_llm_calls": 5,
+  "latency_s": 14.242
 }

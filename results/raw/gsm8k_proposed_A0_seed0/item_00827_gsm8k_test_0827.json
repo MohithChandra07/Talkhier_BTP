@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0827",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Milly needs to return a book she decided was really boring. The book weighs 4 pounds, cost $32, and needs to be returned to a distribution center 20 miles away. If the shipping company charges $0.35 per pound plus $0.08 per mile, and Amazon will only refund 75% of the book's purchase price, how much money will Milly lose?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "12.60",
+      "parsed": {},
+      "raw_text": "To determine how much money Milly will lose, we need to calculate both the shipping cost and the refund amount, then find the net loss.\n\n### Step 1: Calculate the Shipping Cost\n\nThe shipping cost is based on two factors:\n- $0.35 per pound\n- $0.08 per mile\n\n#### Weight-based cost:\nThe book weighs 4 pounds.\n\\[\n\\text{Weight-based cost} = 4 \\text{ pounds} \\times \\$0.35/\\text{pound} = \\$1.40\n\\]\n\n#### Distance-based cost:\nThe distance to the distribution center is 20 miles (one way), so round trip is \\(2 \\times 20 = 40\\) miles.\n\\[\n\\text{Distance-based cost} = 40 \\text{ miles} \\times \\$0.08/\\text{mile} = \\$3.20\n\\]\n\n#### Total shipping cost:\n\\[\n\\text{Total shipping cost} = \\$1.40 + \\$3.20 = \\$4.60\n\\]\n\n### Step 2: Calculate the Refund Amount\n\nAmazon refunds 75% of the book's purchase price.\n\\[\n\\text{Refund amount} = 0.75 \\times \\$32 = \\$24\n\\]\n\n### Step 3: Calculate the Net Loss\n\nThe net loss is the difference between the original purchase price and the refund amount, plus the shipping cost.\n\\[\n\\text{Net loss} = (\\$32 - \\$24) + \\$4.60 = \\$8 + \\$4.60 = \\$12.60\n\\]\n\nThus, the amount of money Milly will lose is:\n\\[\n\\boxed{12.60}\n\\]\nFinal Answer: \\$12.60",
+      "timestamp": 1795998439.0786865
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The calculation for the distance-based cost is incorrect. It should be \\(40 \\text{ miles} \\times \\$0.08/\\text{mile} = \\$3.20\\), which is already correct in the candidate's work. However, the total shipping cost calculation is mistakenly repeated as \\$4.60 instead of the correct \\$3.20."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are accurate and correctly model all given quantities, rates, time spans, and constraints from the word problem."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's solution is correct and well-structured. No issues with unit conversions or final expression."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The calculation for the refund amount is correct, but the final net loss should consider that the refund is subtracted from the original purchase price, not added to the shipping cost. The candidate's answer is correct despite a minor logical error in explanation."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 8.9653,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.2,
+      "recommended_choice": null,
+      "timestamp": 1795998443.6842747
+    }
+  ],
+  "final_answer": "12.60",
+  "ground_truth": "11",
+  "prompt_tokens": 2644,
+  "completion_tokens": 645,
+  "n_llm_calls": 5,
+  "latency_s": 20.307
+}

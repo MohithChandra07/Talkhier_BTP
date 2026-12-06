@@ -7,56 +7,61 @@
   "seed": 0,
   "backbone": "Qwen/Qwen2.5-7B-Instruct",
   "thinking": false,
-  "prompt": "Question:\n Use the following key to translate the given formula of PL to natural, English sentences.\nA: Marina reads a Percy Jackson book.\nB: Izzy plays Minecraft.\nC: Emily stops working.\nD: Russell makes dinner.\nE: Ashleigh stops by.\n(A \u2228 ~E) \u2261 (D \u2022 ~B)\n\nChoices:\n0) Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary condition for both Russell making dinner and Izzy not playing Minecraft.\n1) Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary and sufficient condition for Russell making dinner and Izzy playing Minecraft.\n2) Marina reads a Percy Jackson book unless Ashleigh stops by if, and only if, both Russell makes dinner and Izzy doesn't play Minecraft.\n3) Either Marina reads a Percy Jackson book or Ashleigh does not stop by just in case both Russell makes dinner and Izzy doesn't play Minecraft.\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X' or 'Final Answer: X'.",
+  "method": "proposed",
+  "ablation": "A7",
+  "prompt": "Question:\n Use the following key to translate the given formula of PL to natural, English sentences.\nA: Marina reads a Percy Jackson book.\nB: Izzy plays Minecraft.\nC: Emily stops working.\nD: Russell makes dinner.\nE: Ashleigh stops by.\n(A \u2228 ~E) \u2261 (D \u2022 ~B)\n\nChoices:\n0) Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary condition for both Russell making dinner and Izzy not playing Minecraft.\n1) Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary and sufficient condition for Russell making dinner and Izzy playing Minecraft.\n2) Marina reads a Percy Jackson book unless Ashleigh stops by if, and only if, both Russell makes dinner and Izzy doesn't play Minecraft.\n3) Either Marina reads a Percy Jackson book or Ashleigh does not stop by just in case both Russell makes dinner and Izzy doesn't play Minecraft.\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
   "candidate_rounds": [
     {
       "round": 0,
       "answer": "3",
       "parsed": {},
-      "raw_text": "Step 1: Understand the logical formula (A \u2228 ~E) \u2261 (D \u2022 ~B).\n- This states that either A (Marina reads a Percy Jackson book) or not E (Ashleigh does not stop by) is equivalent to D (Russell makes dinner) and not B (Izzy does not play Minecraft).\n\nStep 2: Evaluate each option based on the formula's meaning.\n\nOption 0: \"Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary condition for both Russell making dinner and Izzy not playing Minecraft.\"\n- This correctly captures part of the formula but misinterprets the equivalence as a necessary condition rather than a biconditional.\n\nOption 1: \"Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary and sufficient condition for Russell making dinner and Izzy playing Minecraft.\"\n- Incorrectly states that it is a sufficient condition for Izzy playing Minecraft, which contradicts the original formula.\n\nOption 2: \"Marina reads a Percy Jackson book unless Ashleigh stops by if, and only if, both Russell makes dinner and Izzy doesn't play Minecraft.\"\n- Misinterprets the logical structure; it suggests a conditional relationship that isn't present in the formula.\n\nOption 3: \"Either Marina reads a Percy Jackson book or Ashleigh does not stop by just in case both Russell makes dinner and Izzy doesn't play Minecraft.\"\n- Correctly captures the biconditional nature of the formula and accurately translates the logical structure into natural language.\n\nFinal Answer: Option 3",
-      "timestamp": 1795924051.9112096
+      "raw_text": "Let's break down the logical formula \\((A \\vee \\neg E) \\equiv (D \\cdot \\neg B)\\):\n\n1. **Left side**: \\(A \\vee \\neg E\\)\n   - This means either Marina reads a Percy Jackson book (\\(A\\)) or Ashleigh does not stop by (\\(\\neg E\\)).\n   \n2. **Right side**: \\(D \\cdot \\neg B\\)\n   - This means Russell makes dinner (\\(D\\)) and Izzy does not play Minecraft (\\(\\neg B\\)).\n\nThe equivalence symbol (\\(\\equiv\\)) indicates that the left side is true if and only if the right side is true. Therefore, the statement can be translated as:\n\n- Either Marina reads a Percy Jackson book or Ashleigh does not stop by, if and only if Russell makes dinner and Izzy does not play Minecraft.\n\nNow let's analyze each option:\n\n0) \"Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary condition for both Russell making dinner and Izzy not playing Minecraft.\"\n   - This suggests that the left side is a necessary condition for the right side, which is incorrect because it should be a necessary and sufficient condition.\n\n1) \"Either Marina reading a Percy Jackson book or Ashleigh not stopping by is a necessary and sufficient condition for Russell making dinner and Izzy playing Minecraft.\"\n   - This is incorrect because the right side is about Izzy not playing Minecraft, not playing Minecraft.\n\n2) \"Marina reads a Percy Jackson book unless Ashleigh stops by if, and only if, both Russell makes dinner and Izzy doesn't play Minecraft.\"\n   - This is close but misinterprets the \"if, and only if\" part. It should be a direct equivalence rather than a conditional unless statement.\n\n3) \"Either Marina reads a Percy Jackson book or Ashleigh does not stop by just in case both Russell makes dinner and Izzy doesn't play Minecraft.\"\n   - This correctly captures the equivalence and the necessary and sufficient condition.\n\nFinal Answer: Option 3",
+      "timestamp": 1796069871.1651797
     }
   ],
   "evaluators": [
     {
       "evaluator_id": "Truth Table",
       "round": 0,
-      "raw_score": 10.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
       "suggested_choice": 3,
-      "raw_text": "Correctness Score: 10/10\n\nThe reasoning provided for Option 3 is accurate. It correctly captures the biconditional nature of the formula (A \u2228 ~E) \u2261 (D \u2022 ~B) and translates it into natural language without any misinterpretation. Therefore, there is no need for a suggested choice."
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The candidate's reasoning is mostly correct but could be clearer in explaining why Option 3 accurately represents the logical equivalence. The phrase \"just in case\" is more appropriate for \"if and only if\" in natural language, which aligns well with the logical equivalence symbol used in the formula."
     },
     {
       "evaluator_id": "Counterexample",
       "round": 0,
-      "raw_score": 10.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
       "suggested_choice": 3,
-      "raw_text": "Correctness Score: 10/10\n\nFinal Answer: Option 3\n\nThe candidate's analysis and reasoning are accurate. Option 3 correctly captures the biconditional nature of the formula and translates it into natural language appropriately."
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning provided is mostly correct but could be clearer in explaining why Option 3 accurately captures the \"if and only if\" nature of the equivalence."
     },
     {
       "evaluator_id": "Predicate Logic",
       "round": 0,
-      "raw_score": 10.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
       "suggested_choice": 3,
-      "raw_text": "Correctness Score: 10/10\n\nYour analysis and reasoning are accurate according to Predicate Logic rules. Option 3 correctly captures the biconditional nature of the formula and translates it into natural language appropriately. Therefore, the final answer remains:\n\nFinal Answer: Option 3"
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning provided is mostly correct but could be clearer in explaining why Option 3 accurately captures the equivalence and necessary/sufficient condition."
     },
     {
       "evaluator_id": "Logical Argument",
       "round": 0,
-      "raw_score": 10.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 0,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's analysis and final choice are accurate. Option 3 correctly captures the biconditional nature of the formula and translates it into natural language appropriately. Therefore, no suggested choice is needed."
+      "suggested_choice": 3,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning provided is mostly correct but could be clearer in explaining why Option 3 accurately captures the \"if and only if\" relationship."
     },
     {
       "evaluator_id": "Formal Logic",
       "round": 0,
-      "raw_score": 10.0,
+      "raw_score": 7.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 0,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's analysis and final choice are correct. Option 3 accurately captures the biconditional nature of the formula and translates it into natural language appropriately. The logical structure and the use of \"just in case\" to represent the equivalence are well under"
+      "suggested_choice": 3,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The candidate's reasoning is mostly correct but could be clearer in explaining why Option 3 accurately represents the logical equivalence. The phrase \"just in case\" is more appropriate for \"if and only if\" in natural language, which improves clarity."
     }
   ],
   "decision_log": [
@@ -64,14 +69,17 @@
       "round": 0,
       "action_id": 0,
       "action_name": "ACCEPT",
-      "aggregate_score": 9.999999999999998,
-      "mean_reliability": 0.8807970779778824,
-      "timestamp": 1795924061.8141892
+      "aggregate_score": 7.0,
+      "mean_reliability": 0.7075,
+      "disagreement_index": 0.0,
+      "recommended_choice": 3,
+      "timestamp": 1796069875.3587892
     }
   ],
   "final_answer": "3",
   "ground_truth": 3,
-  "prompt_tokens": 350,
-  "completion_tokens": 2400,
-  "latency_s": 20.215
+  "prompt_tokens": 4517,
+  "completion_tokens": 709,
+  "n_llm_calls": 6,
+  "latency_s": 20.411
 }

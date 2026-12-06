@@ -1,0 +1,85 @@
+{
+  "run_id": "mmlu_formal_logic_proposed_A9_seed0",
+  "dataset": "mmlu",
+  "domain": "formal_logic",
+  "split": "test",
+  "item_id": "mmlu/formal_logic/test/0008",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A9",
+  "prompt": "Question:\n Which of the following propositions is an immediate (one-step) consequence in PL of the given premises?\n~E \u2283 ~F\nG \u2283 F\nH \u2228 ~E\nH \u2283 I\n~I\n\nChoices:\n0) E \u2283 F\n1) F \u2283 G\n2) H \u2283 ~E\n3) ~H\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "2",
+      "parsed": {},
+      "raw_text": "Let's analyze the given premises and options step-by-step:\n\nPremises:\n1. ~E \u2283 ~F\n2. G \u2283 F\n3. H \u2228 ~E\n4. H \u2283 I\n5. ~I\n\nWe need to determine which proposition is an immediate consequence of these premises.\n\nOption 0: E \u2283 F\nTo check if this is a consequence, we can use the contrapositive of premise 1 (~E \u2283 ~F), which is equivalent to F \u2283 E. However, there is no direct way to derive E \u2283 F from the given premises without additional steps.\n\nOption 1: F \u2283 G\nThere is no direct path to derive F \u2283 G from the given premises. We have G \u2283 F but not the reverse implication.\n\nOption 2: H \u2283 ~E\nFrom premise 3 (H \u2228 ~E), we know that either H is true or ~E is true. If H were true, then ~E must be false for the disjunction to hold. This means that if H is true, then E must be false, which is logically equivalent to H \u2283 ~E. Therefore, this is a direct consequence.\n\nOption 3: ~H\nTo check if ~H is a consequence, we would need to show that assuming H leads to a contradiction. However, none of the premises directly lead to a contradiction when H is assumed. Instead, we have H \u2228 ~E, which does not necessarily imply ~H.\n\nAfter evaluating all options, the only one that is a direct consequence of the premises is H \u2283 ~E.\n\nFinal Answer: Option 2",
+      "timestamp": 1796073076.938988
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Truth Table",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be more precise. The contrapositive approach is valid, but it should be clearly stated that from H \u2228 ~E, if H is true, then ~E must be false, making H \u2283 ~E a direct consequence."
+    },
+    {
+      "evaluator_id": "Counterexample",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be more rigorous. While it correctly identifies that H \u2283 ~E follows from H \u2228 ~E, it should explicitly state that if H is true, then ~E must be true to satisfy the disjunction, thus confirming H \u2283 ~E."
+    },
+    {
+      "evaluator_id": "Predicate Logic",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be more precise. The key point is that from \\(H \\lor \\neg E\\), if \\(H\\) is true, then \\(\\neg E\\) must be false, making \\(E\\) true, which is the contrapositive of \\(H \\supset \\neg E\\)."
+    },
+    {
+      "evaluator_id": "Logical Argument",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be more precise. The contraposition of H \u2228 ~E to H \u2283 ~E is valid, but it should be clearly stated that if H is true, then ~E must be true, not just that E must be false."
+    },
+    {
+      "evaluator_id": "Formal Logic",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be more precise. The disjunction H \u2228 ~E does not directly imply H \u2283 ~E; rather, it implies that if H is true, then ~E must be true, which is equivalent to H \u2283 ~E. However, the conclusion is still valid."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 7.0,
+      "mean_reliability": 0.7075,
+      "disagreement_index": 0.0,
+      "recommended_choice": 2,
+      "timestamp": 1796073079.4396315
+    }
+  ],
+  "final_answer": "2",
+  "ground_truth": 3,
+  "prompt_tokens": 3440,
+  "completion_tokens": 781,
+  "n_llm_calls": 6,
+  "latency_s": 12.806
+}

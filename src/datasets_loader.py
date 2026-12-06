@@ -139,7 +139,50 @@ WIKIQA_SAMPLE_TASKS = [
 ]
 
 
+_MANIFEST_MEM_CACHE: Dict[Tuple[str, Optional[str], str], List[Dict[str, Any]]] = {}
+
+
 def load_dataset_manifest(
+    dataset_name: str,
+    domain: Optional[str] = None,
+    split: str = "test",
+    max_samples: Optional[int] = None
+) -> List[Dict[str, Any]]:
+    """Cached wrapper around _load_dataset_manifest_uncached for fast repeatable loading."""
+    ds_key = dataset_name.lower().strip()
+    cache_tuple = (ds_key, domain, split)
+    if cache_tuple in _MANIFEST_MEM_CACHE:
+        cached = _MANIFEST_MEM_CACHE[cache_tuple]
+        return cached[:max_samples] if max_samples is not None else list(cached)
+
+    cache_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "manifests", "cache")
+    safe_dom = (domain or "all").replace("/", "_")
+    cache_file = os.path.join(cache_dir, f"{ds_key}__{safe_dom}__{split}.json")
+    if os.path.exists(cache_file):
+        try:
+            with open(cache_file, "r", encoding="utf-8") as cf:
+                data = json.load(cf)
+            if isinstance(data, list) and data:
+                _MANIFEST_MEM_CACHE[cache_tuple] = data
+                return data[:max_samples] if max_samples is not None else list(data)
+        except Exception:
+            pass
+
+    data = _load_dataset_manifest_uncached(dataset_name, domain=domain, split=split, max_samples=None)
+    if data:
+        _MANIFEST_MEM_CACHE[cache_tuple] = data
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+            tmp_f = cache_file + ".tmp"
+            with open(tmp_f, "w", encoding="utf-8") as cf:
+                json.dump(data, cf, ensure_ascii=False)
+            os.replace(tmp_f, cache_file)
+        except Exception:
+            pass
+    return data[:max_samples] if max_samples is not None else list(data)
+
+
+def _load_dataset_manifest_uncached(
     dataset_name: str,
     domain: Optional[str] = None,
     split: str = "test",
@@ -155,13 +198,22 @@ def load_dataset_manifest(
         target_domain = domain or "formal_logic"
         try:
             from datasets import load_dataset
-            ds = load_dataset("cais/mmlu", target_domain, split=split)
+            if split == "calib":
+                ds_val = load_dataset("cais/mmlu", target_domain, split="validation")
+                ds_dev = load_dataset("cais/mmlu", target_domain, split="dev")
+                raw_rows = [(i, "validation", r) for i, r in enumerate(ds_val)] + [
+                    (i, "dev", r) for i, r in enumerate(ds_dev)
+                ]
+            else:
+                ds = load_dataset("cais/mmlu", target_domain, split=split)
+                raw_rows = [(i, split, r) for i, r in enumerate(ds)]
             items = []
-            for i, row in enumerate(ds):
+            for i, sp_tag, row in raw_rows:
                 items.append({
-                    "question_id": f"mmlu/{target_domain}/{split}/{i:04d}",
+                    "question_id": f"mmlu/{target_domain}/{sp_tag}/{i:04d}",
                     "domain": target_domain,
                     "dataset": "mmlu",
+                    "task_type": "mcq",
                     "question": row["question"],
                     "choices": row["choices"],
                     "ground_truth": row["answer"],
@@ -170,12 +222,13 @@ def load_dataset_manifest(
                     break
             return items
         except Exception:
-            # Fallback to local 35 formal_logic traces
+            # Fallback to local offline trace
             return [
                 {
                     "question_id": f"mmlu/{target_domain}/offline/000",
                     "domain": target_domain,
                     "dataset": "mmlu",
+                    "task_type": "mcq",
                     "question": "A -> B, A / B",
                     "choices": ["Valid", "Invalid Choice 1", "Invalid Choice 2", "Invalid Choice 3"],
                     "ground_truth": 0,
@@ -183,23 +236,67 @@ def load_dataset_manifest(
             ]
 
     elif dataset_key == "camera":
-        return CAMERA_AD_TASKS[:max_samples] if max_samples else CAMERA_AD_TASKS
+        hf_split = "dev" if split in ("calib", "dev") else ("train" if split == "train" else "test")
+        try:
+            from datasets import load_dataset
+            ds = load_dataset("cyberagent/camera", "without-lp-images", split=hf_split)
+            items = []
+            for i, row in enumerate(ds):
+                kw = str(row.get("kw", "")).strip()
+                lp_desc = str(row.get("lp_meta_description", "")).strip()
+                ocr_raw = str(row.get("parsed_full_text_annotation", ""))[:400]
+                refs = [
+                    str(row.get(k, "")).strip()
+                    for k in ("title_org", "title_ne1", "title_ne2", "title_ne3")
+                    if row.get(k) and str(row.get(k)).strip()
+                ]
+                prompt_text = (
+                    f"Create a Japanese search advertisement headline (strictly <= 30 weighted characters where full-width=2, half-width=1) "
+                    f"and description (<= 90 weighted characters) grounded strictly in the verified landing page facts.\n"
+                    f"Target Search Keyword: {kw}\n"
+                    f"Industry Domain: {row.get('domain', 'General')}\n"
+                    f"Landing Page Description: {lp_desc}\n"
+                    f"Landing Page Text Snippet: {ocr_raw}\n"
+                    "Output strictly a single JSON object: {\"Headline\": [\"...\"], \"Description\": [\"...\"]}."
+                )
+                items.append({
+                    "question_id": f"camera/{hf_split}/{i:04d}",
+                    "domain": str(row.get("domain", "camera")),
+                    "dataset": "camera",
+                    "task_type": "ad_copy",
+                    "product": kw,
+                    "keywords": kw,
+                    "lp_meta_description": lp_desc,
+                    "question": prompt_text,
+                    "prompt": prompt_text,
+                    "references": refs,
+                    "ground_truth": str(row.get("title_org", "")).strip(),
+                    "headline_limit": 30,
+                    "desc_limit": 90,
+                })
+                if max_samples and len(items) >= max_samples:
+                    break
+            return items
+        except Exception:
+            return CAMERA_AD_TASKS[:max_samples] if max_samples else CAMERA_AD_TASKS
 
     elif dataset_key == "gsm8k":
+        hf_split = "train" if split in ("calib", "dev", "train") else "test"
         try:
             from datasets import load_dataset
             try:
-                ds = load_dataset("openai/gsm8k", "main", split=split)
+                ds = load_dataset("openai/gsm8k", "main", split=hf_split)
             except Exception:
-                ds = load_dataset("gsm8k", "main", split=split)
+                ds = load_dataset("gsm8k", "main", split=hf_split)
             items = []
             for i, row in enumerate(ds):
                 ans = str(row["answer"])
                 gt = ans.split("####")[-1].strip() if "####" in ans else ans.strip()
                 items.append({
-                    "question_id": f"gsm8k/{split}/{i:04d}",
+                    "question_id": f"gsm8k/{hf_split}/{i:04d}",
                     "domain": "gsm8k",
                     "dataset": "gsm8k",
+                    "task_type": "math",
                     "question": row["question"],
                     "ground_truth": gt,
                     "solution": ans,
@@ -211,16 +308,58 @@ def load_dataset_manifest(
             return GSM8K_SAMPLE_TASKS[:max_samples] if max_samples else GSM8K_SAMPLE_TASKS
 
     elif dataset_key in ("math", "math500"):
-        return MATH_SAMPLE_TASKS[:max_samples] if max_samples else MATH_SAMPLE_TASKS
+        try:
+            from datasets import load_dataset
+            if split in ("calib", "dev", "train"):
+                ds = load_dataset("DigitalLearningGmbH/MATH-lighteval", split="train")
+                sp_tag = "train"
+            elif domain == "full5000":
+                ds = load_dataset("DigitalLearningGmbH/MATH-lighteval", split="test")
+                sp_tag = "test5000"
+            else:
+                ds = load_dataset("HuggingFaceH4/MATH-500", split="test")
+                sp_tag = "test"
+            items = []
+            for i, row in enumerate(ds):
+                sol = str(row.get("solution", ""))
+                gt = row.get("answer")
+                if not gt and "\\boxed{" in sol:
+                    idx_b = sol.rfind("\\boxed{")
+                    depth = 0
+                    start = idx_b + len("\\boxed{")
+                    for j in range(start, len(sol)):
+                        if sol[j] == "{":
+                            depth += 1
+                        elif sol[j] == "}":
+                            if depth == 0:
+                                gt = sol[start:j].strip()
+                                break
+                            depth -= 1
+                items.append({
+                    "question_id": f"math/{sp_tag}/{i:04d}",
+                    "domain": row.get("subject", row.get("type", "math")),
+                    "dataset": "math",
+                    "task_type": "math",
+                    "question": row["problem"],
+                    "ground_truth": gt or "",
+                    "solution": sol,
+                    "level": row.get("level", 1),
+                })
+                if max_samples and len(items) >= max_samples:
+                    break
+            return items
+        except Exception:
+            return MATH_SAMPLE_TASKS[:max_samples] if max_samples else MATH_SAMPLE_TASKS
 
     elif dataset_key == "wikiqa":
+        hf_split = "validation" if split in ("calib", "dev", "validation") else ("train" if split == "train" else "test")
         try:
             from datasets import load_dataset
             from collections import defaultdict
             try:
-                ds = load_dataset("microsoft/wiki_qa", split=split)
+                ds = load_dataset("microsoft/wiki_qa", split=hf_split)
             except Exception:
-                ds = load_dataset("wiki_qa", split=split)
+                ds = load_dataset("wiki_qa", split=hf_split)
             q_map = defaultdict(lambda: {"question": "", "doc": "", "candidates": [], "labels": []})
             for row in ds:
                 qid = row["question_id"]
@@ -241,13 +380,15 @@ def load_dataset_manifest(
                     else:
                         cands = cands[:4]
                     items.append({
-                        "question_id": f"wikiqa/{split}/{qid}",
+                        "question_id": f"wikiqa/{hf_split}/{qid}",
                         "domain": "wikiqa",
                         "dataset": "wikiqa",
+                        "task_type": "mcq",
                         "question": qdata["question"],
                         "choices": cands,
+                        "candidate_sentences": cands,
                         "ground_truth": gt_idx,
-                        "reference_answer": qdata["candidates"][gt_idx],
+                        "reference_answer": cands[gt_idx],
                     })
                     if max_samples and len(items) >= max_samples:
                         break

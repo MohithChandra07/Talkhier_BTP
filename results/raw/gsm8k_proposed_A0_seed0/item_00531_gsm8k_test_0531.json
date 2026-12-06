@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0531",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "48 people are riding a bus. On the first stop, 8 passengers get off, and 5 times as many people as the number who got off from the bus get into the bus. On the second stop 21, passengers get off and 3 times fewer passengers get on. How many passengers are riding the bus after the second stop?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "62",
+      "parsed": {},
+      "raw_text": "Let's start by determining the number of passengers on the bus after the first stop.\n\nInitially, there are 48 passengers on the bus. At the first stop, 8 passengers get off:\n\\[ 48 - 8 = 40 \\]\nSo, there are 40 passengers left on the bus.\n\nNext, 5 times as many passengers as those who got off at the first stop get on the bus. Since 8 passengers got off, the number of passengers getting on is:\n\\[ 5 \\times 8 = 40 \\]\nAdding these to the current number of passengers:\n\\[ 40 + 40 = 80 \\]\nThus, there are 80 passengers on the bus after the first stop.\n\nNow, we move to the second stop. At this stop, 21 passengers get off:\n\\[ 80 - 21 = 59 \\]\nSo, there are 59 passengers left on the bus.\n\nAt the second stop, 3 times fewer passengers get on than those who got off at the first stop. Since 8 passengers got off at the first stop, 3 times fewer means:\n\\[ \\frac{8}{3} \\approx 2.67 \\]\nSince the number of passengers must be a whole number, we assume it rounds to the nearest whole number, which is 3 (as typically in such problems, fractional passengers aren't considered).\n\nTherefore, 3 passengers get on the bus:\n\\[ 59 + 3 = 62 \\]\n\nThus, the number of passengers on the bus after the second stop is:\n\\[\n\\boxed{62}\n\\]",
+      "timestamp": 1795997687.6715856
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 3.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 3/10\nSuggested Answer: SAME\n\nCritique: The calculations for the number of passengers getting on the bus at the second stop are incorrect. Additionally, the rounding of 2.67 to 3 is not justified without context."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 7/10\nSuggested Answer: SAME\n\nCritique: The calculation for the number of passengers getting on at the second stop is incorrect. It should be \\( \\frac{8}{3} \\approx 2.67 \\), but since the number of passengers must be a whole number, it should round down to 2, not up to 3."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The calculation for \"3 times fewer\" is incorrect. It should be interpreted as subtracting one-third of the original number, not dividing by 3."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 2/10\nSuggested Answer: 59\n\nCritique: The calculation for the number of passengers getting on at the second stop is incorrect. It should be 3 times fewer than 8, which is 8/3 \u2248 2.67, rounding to 3. However, the number of passengers getting on should be significantly less than the number getting off at the second stop, so the correct answer should be 59."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 5.3522,
+      "mean_reliability": 0.8248,
+      "disagreement_index": 0.775,
+      "recommended_choice": 62,
+      "timestamp": 1795997694.6015484
+    }
+  ],
+  "final_answer": "62",
+  "ground_truth": "66",
+  "prompt_tokens": 2387,
+  "completion_tokens": 635,
+  "n_llm_calls": 5,
+  "latency_s": 24.711
+}

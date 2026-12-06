@@ -1,0 +1,89 @@
+{
+  "run_id": "camera_talkhier_A0_seed0",
+  "dataset": "camera",
+  "domain": "Edu",
+  "split": "test",
+  "item_id": "camera/test/0195",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "talkhier",
+  "ablation": "A0",
+  "prompt": "Create a Japanese search advertisement headline (strictly <= 30 weighted characters where full-width=2, half-width=1) and description (<= 90 weighted characters) grounded strictly in the verified landing page facts.\nTarget Search Keyword: \u30aa\u30f3\u30e9\u30a4\u30f3 \u52c9\u5f37\nIndustry Domain: Edu\nLanding Page Description: Udemy is an online learning and teaching marketplace with over 213,000 courses and 57 million students. Learn programming, marketing, data science and more.\nLanding Page Text Snippet: {'text': ['www.udemy.comCheckingifthesiteconnectionissecure', 'Verifyyouarehuman', 'www.udemy.comneedstoreviewthesecurityofyourconnectionbeforeproceeding.', 'Didyouknowkeepingyourbrowseruptodatewillhelpprotectyoufrommalwareandotherdigitalattacks?', 'WhyamIseeingthispage?\u2713', 'RayID:77d861761b7222c9', 'Performance', '&securitybyCloudflare'], 'xmax': [636, 291, 958, 1009, 388, 681, 556, 707], 'xmin':\nOutput strictly a single JSON object: {\"Headline\": [\"...\"], \"Description\": [\"...\"]}.",
+  "keyword": "\u30aa\u30f3\u30e9\u30a4\u30f3 \u52c9\u5f37",
+  "references": [
+    "Udemy",
+    "\u30db\u30ea\u30c7\u30fc\u30bb\u30fc\u30eb\u6b8b\u308a3\u65e5\uff01",
+    "213,000\u4ee5\u4e0a\u306e\u30b3\u30fc\u30b9\uff01",
+    "\u8cb7\u53d6\u308a\u578b\u8b1b\u5ea7\u3060\u304b\u3089\u8996\u8074\u671f\u9650\u306a\u3057"
+  ],
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "{\"Headline\": [\"\u30aa\u30f3\u30e9\u30a4\u30f3\u5b66\u7fd2\u306a\u3089Udemy\"], \"Description\": [\"57\u767e\u4e07\u4eba\u306e\u5b66\u751f\u306821\u4e073\u5343\u4ee5\u4e0a\u306e\u30b3\u30fc\u30b9\u3002\u30d7\u30ed\u30b0\u30e9\u30df\u30f3\u30b0\u3001\u30de\u30fc\u30b1\u30c6\u30a3\u30f3\u30b0\u3001\u30c7\u30fc\u30bf\u30b5\u30a4\u30a8\u30f3\u30b9\u3092\u5b66\u3076\"]}",
+      "parsed": {
+        "Headline": [
+          "\u30aa\u30f3\u30e9\u30a4\u30f3\u5b66\u7fd2\u306a\u3089Udemy"
+        ],
+        "Description": [
+          "57\u767e\u4e07\u4eba\u306e\u5b66\u751f\u306821\u4e073\u5343\u4ee5\u4e0a\u306e\u30b3\u30fc\u30b9\u3002\u30d7\u30ed\u30b0\u30e9\u30df\u30f3\u30b0\u3001\u30de\u30fc\u30b1\u30c6\u30a3\u30f3\u30b0\u3001\u30c7\u30fc\u30bf\u30b5\u30a4\u30a8\u30f3\u30b9\u3092\u5b66\u3076"
+        ]
+      },
+      "raw_text": "{\"Headline\": [\"\u30aa\u30f3\u30e9\u30a4\u30f3\u5b66\u7fd2\u306a\u3089Udemy\"], \"Description\": [\"57\u767e\u4e07\u4eba\u306e\u5b66\u751f\u306821\u4e073\u5343\u4ee5\u4e0a\u306e\u30b3\u30fc\u30b9\u3002\u30d7\u30ed\u30b0\u30e9\u30df\u30f3\u30b0\u3001\u30de\u30fc\u30b1\u30c6\u30a3\u30f3\u30b0\u3001\u30c7\u30fc\u30bf\u30b5\u30a4\u30a8\u30f3\u30b9\u3092\u5b66\u3076\"]}",
+      "timestamp": 1795987863.2009642
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Faithfulness & Grounding",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\n\nCritique: The headline and description are concise and relevant but could be more directly aligned with the landing page facts. The number of courses should be specified as \"213,000\" instead of \"21\u4e073\u5343\"."
+    },
+    {
+      "evaluator_id": "Character Limit Compliance",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\n\nCritique: \n- The headline meets the character limit but uses a space which counts as one full-width character. Consider removing it for a perfect score.\n- The description is slightly over the limit by 2 characters. Remove one full-width character or adjust wording."
+    },
+    {
+      "evaluator_id": "Keyword & Search Intent",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\n\nCritique: The headline and description are concise and relevant to the target keyword. However, the description could be more aligned with the landing page's specific focus on security and the variety of courses offered."
+    },
+    {
+      "evaluator_id": "Fluency & Attractiveness",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nCritique: \u30d8\u30c3\u30c0\u90e8\u5206\u306f\u9069\u5207\u3067\u3059\u304c\u3001\u8aac\u660e\u6587\u304c\u9577\u3059\u304e\u307e\u3059\u3002\u3055\u3089\u306b\u3001\u30bb\u30ad\u30e5\u30ea\u30c6\u30a3\u95a2\u9023\u306e\u30c6\u30ad\u30b9\u30c8\u304c\u524a\u9664\u3055\u308c\u305f\u305f\u3081\u3001\u4fe1\u983c\u6027\u304c\u5c11\u3057\u640d\u306a\u308f\u308c\u3066\u3044\u307e\u3059\u3002"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 8.0,
+      "mean_reliability": 0.8,
+      "disagreement_index": 0.0,
+      "recommended_choice": null,
+      "timestamp": 1795987866.3234618
+    }
+  ],
+  "final_answer": "{\"Headline\": [\"\u30aa\u30f3\u30e9\u30a4\u30f3\u5b66\u7fd2\u306a\u3089Udemy\"], \"Description\": [\"57\u767e\u4e07\u4eba\u306e\u5b66\u751f\u306821\u4e073\u5343\u4ee5\u4e0a\u306e\u30b3\u30fc\u30b9\u3002\u30d7\u30ed\u30b0\u30e9\u30df\u30f3\u30b0\u3001\u30de\u30fc\u30b1\u30c6\u30a3\u30f3\u30b0\u3001\u30c7\u30fc\u30bf\u30b5\u30a4\u30a8\u30f3\u30b9\u3092\u5b66\u3076\"]}",
+  "ground_truth": "Udemy",
+  "prompt_tokens": 2185,
+  "completion_tokens": 286,
+  "n_llm_calls": 5,
+  "latency_s": 5.88
+}

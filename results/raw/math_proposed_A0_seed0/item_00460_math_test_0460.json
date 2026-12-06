@@ -1,0 +1,77 @@
+{
+  "run_id": "math_proposed_A0_seed0",
+  "dataset": "math",
+  "domain": "Prealgebra",
+  "split": "test",
+  "item_id": "math/test/0460",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "In the diagram below, we have $\\overline{ST}\\parallel\\overline{QR}$, $\\angle P= 40^\\circ$, and $\\angle Q =35^\\circ$. Find the measure of $\\angle STR$ in degrees.\n\n[asy]\npair P,Q,R,SS,T;\nQ = (0,0);\nR = (1,0);\nP = (1.1,0.5);\nSS = 0.6*P;\nT = R + 0.6*(P-R);\ndraw(T--SS--P--R--Q--SS);\nlabel(\"$P$\",P,N);\nlabel(\"$S$\",SS,NW);\nlabel(\"$Q$\",Q,S);\nlabel(\"$R$\",R,S);\nlabel(\"$T$\",T,ENE);\n[/asy]",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "105",
+      "parsed": {},
+      "raw_text": "To find the measure of \\(\\angle STR\\), we start by analyzing the given information and using properties of parallel lines and angles.\n\nGiven:\n- \\(\\overline{ST} \\parallel \\overline{QR}\\)\n- \\(\\angle P = 40^\\circ\\)\n- \\(\\angle Q = 35^\\circ\\)\n\nFirst, we need to determine \\(\\angle SPQ\\). Since \\(\\angle P\\) is given as \\(40^\\circ\\), we have:\n\\[\n\\angle SPQ = 40^\\circ\n\\]\n\nNext, we use the fact that the sum of angles in a triangle is \\(180^\\circ\\). In \\(\\triangle SPQ\\), we know two angles: \\(\\angle SPQ = 40^\\circ\\) and \\(\\angle PQS = 35^\\circ\\). Let \\(\\angle PSQ = x\\). Then:\n\\[\n\\angle SPQ + \\angle PQS + \\angle PSQ = 180^\\circ\n\\]\n\\[\n40^\\circ + 35^\\circ + x = 180^\\circ\n\\]\n\\[\n75^\\circ + x = 180^\\circ\n\\]\n\\[\nx = 180^\\circ - 75^\\circ\n\\]\n\\[\nx = 105^\\circ\n\\]\nThus, \\(\\angle PSQ = 105^\\circ\\).\n\nSince \\(\\overline{ST} \\parallel \\overline{QR}\\) and \\(\\overline{PQ}\\) is a transversal, \\(\\angle PSQ\\) and \\(\\angle STR\\) are corresponding angles. Therefore, they are equal:\n\\[\n\\angle STR = \\angle PSQ = 105^\\circ\n\\]\n\nThus, the measure of \\(\\angle STR\\) is:\n\\[\n\\boxed{105}\n\\]\nFinal Answer: \\(105\\)",
+      "timestamp": 1796006330.6716034
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Algebraic Step Verifier",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation is correct except for a minor oversight in the angle calculation. The angle \\(\\angle PSQ\\) should be calculated as \\(180^\\circ - 75^\\circ = 105^\\circ\\), which is correctly stated but not explicitly shown in the final answer. The final answer is correct."
+    },
+    {
+      "evaluator_id": "Calculation & Simplification Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly identifies the corresponding angles but makes an error in the angle sum calculation for \\(\\triangle SPQ\\). The correct calculation should be \\(180^\\circ - 75^\\circ = 105^\\circ\\), which the candidate correctly concludes but incorrectly states the intermediate step."
+    },
+    {
+      "evaluator_id": "Theorem & Formula Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly identifies the corresponding angles but makes an error in the angle calculation within \\(\\triangle SPQ\\). The correct calculation should be \\(180^\\circ - 40^\\circ - 35^\\circ = 105^\\circ\\), which is already correctly stated but the intermediate step is not clearly shown."
+    },
+    {
+      "evaluator_id": "Final Format Auditor",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation is correct, but the final angle measure should be explicitly stated as \\(\\angle STR = 105^\\circ\\) instead of just stating it as the measure of \\(\\angle PSQ\\)."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 8.5084,
+      "mean_reliability": 0.8254,
+      "disagreement_index": 0.1,
+      "recommended_choice": 105,
+      "timestamp": 1796006335.4318078
+    }
+  ],
+  "final_answer": "105",
+  "ground_truth": "75^\\circ",
+  "prompt_tokens": 3129,
+  "completion_tokens": 740,
+  "n_llm_calls": 5,
+  "latency_s": 25.132
+}

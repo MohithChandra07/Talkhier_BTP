@@ -7,56 +7,53 @@
   "seed": 0,
   "backbone": "Qwen/Qwen2.5-7B-Instruct",
   "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
   "prompt": "Kylar went to the store to buy glasses for his new apartment. One glass costs $5, but every second glass costs only 60% of the price. Kylar wants to buy 16 glasses. How much does he need to pay for them?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
   "candidate_rounds": [
     {
       "round": 0,
-      "answer": "6",
+      "answer": "64",
       "parsed": {},
-      "raw_text": "Step 1: Determine the cost pattern.\n- The first glass costs $5.\n- The second glass costs 60% of $5, which is $3.\n\nStep 2: Calculate the total cost for pairs of glasses.\n- Each pair (first and second) costs $5 + $3 = $8.\n\nStep 3: Calculate the number of pairs in 16 glasses.\n- Since each pair consists of 2 glasses, 16 glasses consist of 16 / 2 = 8 pairs.\n\nStep 4: Calculate the total cost for 8 pairs.\n- Total cost = 8 pairs * $8 per pair = $64.\n\nFinal Answer: Option 64",
-      "timestamp": 1795925546.6955528
+      "raw_text": "To determine how much Kylar needs to pay for 16 glasses, we start by noting the pricing structure: the first glass costs $5, and every second glass costs 60% of $5.\n\nFirst, calculate the cost of the second glass:\n\\[\n0.60 \\times 5 = 3 \\text{ dollars}\n\\]\n\nNext, we observe that the pattern repeats every two glasses. Therefore, for every pair of glasses, the total cost is:\n\\[\n5 + 3 = 8 \\text{ dollars}\n\\]\n\nSince Kylar wants to buy 16 glasses, we can determine the number of pairs:\n\\[\n\\frac{16}{2} = 8 \\text{ pairs}\n\\]\n\nNow, calculate the total cost for 8 pairs:\n\\[\n8 \\times 8 = 64 \\text{ dollars}\n\\]\n\nThus, the total amount Kylar needs to pay for 16 glasses is:\n\\[\n\\boxed{64}\n\\]\nFinal Answer: 64",
+      "timestamp": 1795996328.3030083
     }
   ],
   "evaluators": [
     {
-      "evaluator_id": "Truth Table",
+      "evaluator_id": "Arithmetic Step Checker",
       "round": 0,
-      "raw_score": 9.0,
+      "raw_score": 10.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 9/10\n\nThe reasoning provided is mostly correct, but there's a minor confusion with the candidate choice. The correct total cost is indeed $64, not 6. Therefore, the suggested choice should be:\n\nSuggested Choice: 64"
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are accurate and well-reasoned."
     },
     {
-      "evaluator_id": "Counterexample",
+      "evaluator_id": "Word-to-Equation Mapper",
       "round": 0,
-      "raw_score": 0.0,
-      "verdict": "REVISE",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 0/10\n\nThe candidate's calculation of the total cost is incorrect. The correct approach should be:\n\nStep 1: Determine the cost pattern.\n- The first glass costs $5.\n- The second glass costs 60% of $5, which is $3.\n\nStep 2: Calculate the total cost for pairs of glasses.\n- Each pair ("
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are accurate and correctly model the given conditions."
     },
     {
-      "evaluator_id": "Predicate Logic",
+      "evaluator_id": "Edge-Case & Unit Auditor",
       "round": 0,
-      "raw_score": 7.0,
+      "raw_score": 10.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 7/10\n\nThe reasoning provided has a logical structure but contains a minor error in the final step. The candidate correctly identifies that each pair of glasses costs $8 and there are 8 pairs. However, the final calculation should be:\n\n- Total cost = 8 pairs * $8 per pair = $64.\n\nS"
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are correct."
     },
     {
-      "evaluator_id": "Logical Argument",
+      "evaluator_id": "Sanity Estimator",
       "round": 0,
-      "raw_score": 7.0,
+      "raw_score": 10.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 7/10\n\nThe reasoning provided has a minor error in the final step. The candidate correctly calculates that each pair of glasses costs $8 and there are 8 pairs, leading to a total cost of $64. However, the proposed answer in the candidate choice is \"Option 6,\" which is incorrect bas"
-    },
-    {
-      "evaluator_id": "Formal Logic",
-      "round": 0,
-      "raw_score": 7.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 6,
-      "raw_text": "Correctness Score: 7/10\n\nThe reasoning provided has a logical structure but contains a minor error in the final step. The candidate correctly identifies that each pair of glasses costs $8 and there are 8 pairs. However, the final calculation should be:\n\n- Total cost = 8 pairs * $8 per pair = $64.\n\nS"
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are correct and logically sound."
     }
   ],
   "decision_log": [
@@ -64,14 +61,17 @@
       "round": 0,
       "action_id": 0,
       "action_name": "ACCEPT",
-      "aggregate_score": 7.27460329928417,
-      "mean_reliability": 0.6042289501077759,
-      "timestamp": 1795925564.4323075
+      "aggregate_score": 10.0,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.0,
+      "recommended_choice": 64,
+      "timestamp": 1795996330.579876
     }
   ],
-  "final_answer": "6",
+  "final_answer": "64",
   "ground_truth": "64",
-  "prompt_tokens": 82,
-  "completion_tokens": 2400,
-  "latency_s": 22.333
+  "prompt_tokens": 1807,
+  "completion_tokens": 357,
+  "n_llm_calls": 5,
+  "latency_s": 12.868
 }

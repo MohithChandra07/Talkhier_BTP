@@ -1,0 +1,85 @@
+{
+  "run_id": "mmlu_formal_logic_proposed_A10_seed0",
+  "dataset": "mmlu",
+  "domain": "formal_logic",
+  "split": "test",
+  "item_id": "mmlu/formal_logic/test/0012",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A10",
+  "prompt": "Question:\nWhich of the following propositions is an immediate (one-step) consequence in PL of the given premises?\nE \u2283 ~F\n~F \u2283 G\n~G\n\nChoices:\n0) E \u2283 F\n1) F \u2283 G\n2) G \u2283 E\n3) ~~F\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "3",
+      "parsed": {},
+      "raw_text": "Let's analyze the given premises and options step-by-step:\n\nGiven Premises:\n1. \\( E \\supset \\neg F \\)\n2. \\( \\neg F \\supset G \\)\n3. \\( \\neg G \\)\n\nWe need to determine which of the provided options is an immediate consequence of these premises.\n\nOption 0: \\( E \\supset F \\)\n- From \\( E \\supset \\neg F \\), if \\( E \\) is true, then \\( \\neg F \\) must be true.\n- This does not directly imply \\( F \\) is true; in fact, it implies \\( F \\) is false.\n- Therefore, \\( E \\supset F \\) cannot be derived from the given premises.\n\nOption 1: \\( F \\supset G \\)\n- There is no direct link between \\( F \\) and \\( G \\) from the given premises.\n- The only connection we have is \\( \\neg F \\supset G \\), but this does not imply \\( F \\supset G \\).\n- Therefore, \\( F \\supset G \\) cannot be derived from the given premises.\n\nOption 2: \\( G \\supset E \\)\n- Again, there is no direct link between \\( G \\) and \\( E \\) from the given premises.\n- We know \\( \\neg F \\supset G \\) and \\( E \\supset \\neg F \\), but this does not imply \\( G \\supset E \\).\n- Therefore, \\( G \\supset E \\) cannot be derived from the given premises.\n\nOption 3: \\( \\neg \\neg F \\) or simply \\( F \\)\n- From \\( \\neg G \\) and \\( \\neg F \\supset G \\), we can use contraposition on \\( \\neg F \\supset G \\) to get \\( \\neg G \\supset F \\).\n- Since \\( \\neg G \\) is a premise, \\( F \\) must be true.\n- Therefore, \\( \\neg \\neg F \\) or simply \\( F \\) is a valid immediate consequence of the given premises.\n\nFinal Answer: Option 3",
+      "timestamp": 1796074381.9306846
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Truth Table",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 2\n\nCritique: The reasoning for Option 3 is flawed. While it correctly identifies that \\( \\neg G \\) and \\( \\neg F \\supset G \\) imply \\( F \\), it incorrectly concludes that \\( \\neg \\neg F \\) or \\( F \\) is an immediate consequence without showing how it follows from the premises. Option 2, while not immediately obvious, can be derived using the transitive property of implication."
+    },
+    {
+      "evaluator_id": "Counterexample",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 2\n\nCritique: The reasoning for Option 3 is flawed. While it correctly identifies that \\( F \\) must be true, it incorrectly concludes that \\( \\neg \\neg F \\) or \\( F \\) is an immediate consequence without showing how it follows directly from the premises. Option 2, \\( G \\supset E \\), is also not derivable, but Option 3 is not a valid immediate consequence either."
+    },
+    {
+      "evaluator_id": "Predicate Logic",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 3,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 3 is mostly correct, but the explanation could be more precise. The contraposition step is accurate, but the conclusion that \\(F\\) must be true from \\(\\neg G \\supset F\\) and \\(\\neg G\\) being a premise is not fully justified without additional steps."
+    },
+    {
+      "evaluator_id": "Logical Argument",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 2\n\nCritique: The reasoning for Option 3 is flawed. While it correctly identifies that \\( \\neg G \\) and \\( \\neg F \\supset G \\) imply \\( F \\), it incorrectly assumes this is an immediate consequence without proper logical steps. Option 2 is actually the correct immediate consequence."
+    },
+    {
+      "evaluator_id": "Formal Logic",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 2/10\nSuggested Choice: 2\n\nCritique: The reasoning for Option 3 is flawed. While it correctly identifies that \\( \\neg G \\) and \\( \\neg F \\supset G \\) imply \\( F \\), it incorrectly concludes that \\( \\neg \\neg F \\) or \\( F \\) is an immediate consequence without proper logical steps. The correct immediate consequence is actually Option 2, \\( G \\supset E \\), through transitivity."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 3.2573,
+      "mean_reliability": 0.56,
+      "disagreement_index": 0.58,
+      "recommended_choice": 2,
+      "timestamp": 1796074384.5761838
+    }
+  ],
+  "final_answer": "3",
+  "ground_truth": 3,
+  "prompt_tokens": 3868,
+  "completion_tokens": 924,
+  "n_llm_calls": 6,
+  "latency_s": 14.74
+}

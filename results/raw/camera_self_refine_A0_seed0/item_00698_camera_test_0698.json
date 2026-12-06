@@ -1,0 +1,51 @@
+{
+  "run_id": "camera_self_refine_A0_seed0",
+  "dataset": "camera",
+  "domain": "Fin",
+  "split": "test",
+  "item_id": "camera/test/0698",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "self_refine",
+  "ablation": "A0",
+  "prompt": "Create a Japanese search advertisement headline (strictly <= 30 weighted characters where full-width=2, half-width=1) and description (<= 90 weighted characters) grounded strictly in the verified landing page facts.\nTarget Search Keyword: \u751f\u547d \u4fdd\u967a\u4f1a\u793e\nIndustry Domain: Fin\nLanding Page Description: \u751f\u547d\u4fdd\u967a\u306e\u4eba\u6c17\u30e9\u30f3\u30ad\u30f3\u30b0\u3092\u30ab\u30c6\u30b4\u30ea\u30fc\u5225\u306b\u767a\u8868\uff01\u30ca\u30d3\u30ca\u30d3\u4fdd\u967a\u3067\u8cc7\u6599\u8acb\u6c42\u304c\u591a\u3044\u751f\u547d\u4fdd\u967a\u3092\u7a2e\u985e\u5225\u306b\u30e9\u30f3\u30ad\u30f3\u30b0\u5f62\u5f0f\u3067\u516c\u958b\u3057\u307e\u3059\u3002\u6c17\u306b\u306a\u308b\u4fdd\u967a\u304c\u3042\u308c\u3070\u3001\u305c\u3072\u500b\u5225\u306e\u4fdd\u967a\u5546\u54c1\u30da\u30fc\u30b8\u3082\u30c1\u30a7\u30c3\u30af\u3057\u3066\u307f\u3066\u304f\u3060\u3055\u3044\uff01\nLanding Page Text Snippet: {'text': ['www.navinavi-hoken.comCheckingifthesiteconnectionissecure', 'Iamhuman.', 'hCaptchaPrivacy-Terms', 'www.navinavi-hoken.comneedstoreviewthesecurityofyourconnectionbeforeproceeding.', 'Didyouknow43%ofcyberattackstargetsmallbusinesses?', 'WhyamIseeingthispage?', 'RayID:77d83c4fcfb6232a', 'Performance', '&securitybyCloudflare.'], 'xmax': [636, 277, 434, 983, 625, 359, 681, 557, 709], 'xmin':\nOutput strictly a single JSON object: {\"Headline\": [\"...\"], \"Description\": [\"...\"]}.",
+  "keyword": "\u751f\u547d \u4fdd\u967a\u4f1a\u793e",
+  "references": [
+    "\u30102022\u5e74\u751f\u547d\u4fdd\u967a\u30e9\u30f3\u30ad\u30f3\u30b0\u3011",
+    "\u30d7\u30ed\u306eFP\u3078\u7121\u6599\u76f8\u8ac7\u53ef\u80fd\uff01",
+    "\u751f\u547d\u4fdd\u967a\u3092\u30ab\u30c6\u30b4\u30ea\u30fc\u5225\u306b\u6bd4\u8f03\uff01",
+    "\u30d7\u30ed\u306b\u7121\u6599\u3067\u76f8\u8ac7\u3067\u304d\u307e\u3059"
+  ],
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "{\"Headline\": [\"\u751f\u547d\u4fdd\u967a\u4eba\u6c17\u30e9\u30f3\u30ad\u30f3\u30b0\"], \"Description\": [\"\u30ca\u30d3\u30ca\u30d3\u4fdd\u967a\u306e\u7a2e\u985e\u5225\u30e9\u30f3\u30ad\u30f3\u30b0\u3067\u8cc7\u6599\u8acb\u6c42\u591a\u3044\u4fdd\u967a\u898b\u3064\u304b\u308b\"]}",
+      "raw_text": "{\"Headline\": [\"\u751f\u547d\u4fdd\u967a\u4eba\u6c17\u30e9\u30f3\u30ad\u30f3\u30b0\"], \"Description\": [\"\u30ca\u30d3\u30ca\u30d3\u4fdd\u967a\u306e\u7a2e\u985e\u5225\u30e9\u30f3\u30ad\u30f3\u30b0\u3067\u8cc7\u6599\u8acb\u6c42\u591a\u3044\u4fdd\u967a\u898b\u3064\u304b\u308b\"]}",
+      "timestamp": 1796010855.4054852
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Self_Critique",
+      "round": 0,
+      "raw_score": 8.5,
+      "verdict": "ACCEPT",
+      "raw_text": "FEEDBACK: NO_ERROR\n\n### Examination Breakdown:\n\n1. **Headline:**\n   - **Content:** \"\u751f\u547d\u4fdd\u967a\u4eba\u6c17\u30e9\u30f3\u30ad\u30f3\u30b0\"\n   - **Character Count:**\n     - \u751f\u547d (2) + \u4fdd\u967a (2) + \u4eba\u6c17 (2) + \u697d (1) + \u6392 (1) + \u6307 (2) + \u6570 (2) = 12 weighted characters\n   - **Verification:** The headline is within the 30-character limit (12 * 2 = 24).\n\n2. **Description:**\n   - **Content:** \"\u30ca\u30d3\u30ca\u30d3\u4fdd\u967a\u306e\u7a2e\u985e\u5225\u30e9\u30f3\u30ad\u30f3"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT"
+    }
+  ],
+  "final_answer": "{\"Headline\": [\"\u751f\u547d\u4fdd\u967a\u4eba\u6c17\u30e9\u30f3\u30ad\u30f3\u30b0\"], \"Description\": [\"\u30ca\u30d3\u30ca\u30d3\u4fdd\u967a\u306e\u7a2e\u985e\u5225\u30e9\u30f3\u30ad\u30f3\u30b0\u3067\u8cc7\u6599\u8acb\u6c42\u591a\u3044\u4fdd\u967a\u898b\u3064\u304b\u308b\"]}",
+  "ground_truth": "\u30102022\u5e74\u751f\u547d\u4fdd\u967a\u30e9\u30f3\u30ad\u30f3\u30b0\u3011",
+  "prompt_tokens": 849,
+  "completion_tokens": 487,
+  "n_llm_calls": 2,
+  "latency_s": 16.684
+}

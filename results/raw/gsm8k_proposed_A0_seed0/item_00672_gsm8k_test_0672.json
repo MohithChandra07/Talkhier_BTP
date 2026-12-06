@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0672",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Christina records her mood every day on a calendar. Over the past thirty days of moods, she had twelve good days and eight bad days and the rest were neutral. Her first eight days were good, her second eight days were bad, and her third eight days were neutral. If the next three days were good, neutral, and good, how many good days were left in the month?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "0",
+      "parsed": {},
+      "raw_text": "To determine how many good days Christina has left in the month, we need to follow these steps:\n\n1. **Identify the total number of days in the month**: \n   \\[\n   30 \\text{ days}\n   \\]\n\n2. **Determine the number of each type of day over the past thirty days**:\n   - Good days: \\(12\\)\n   - Bad days: \\(8\\)\n   - Neutral days: The rest of the days can be calculated as follows:\n     \\[\n     \\text{Neutral days} = 30 - (\\text{Good days} + \\text{Bad days}) = 30 - (12 + 8) = 10\n     \\]\n\n3. **Verify the distribution of the first twenty days**:\n   - First eight days: Good\n   - Second eight days: Bad\n   - Third eight days: Neutral\n\n   This matches the given information:\n   - Good days: \\(8\\) (first eight days)\n   - Bad days: \\(8\\) (second eight days)\n   - Neutral days: \\(10 - 2 = 8\\) (third eight days, but we already have 10 neutral days)\n\n4. **Account for the next three days**:\n   - Next three days: Good, Neutral, Good\n\n   Adding these to the existing counts:\n   - Good days: \\(12 + 2 = 14\\)\n   - Neutral days: \\(10 + 1 = 11\\)\n\n5. **Calculate the remaining good days**:\n   - Total good days needed: \\(12\\)\n   - Good days used so far: \\(14\\)\n\nSince the total good days needed is 12 and we have already counted 14 good days, it means there are no good days left in the month.\n\nThus, the number of good days left in the month is:\n\\[\n\\boxed{0}\n\\]\nFinal Answer: \\(0\\)",
+      "timestamp": 1795998063.635248
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 6.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 6/10\nSuggested Answer: SAME\n\nCritique: The candidate's calculation of neutral days is correct, but the verification of the distribution of the first twenty days is not necessary and introduces confusion. Additionally, the final count of good days exceeds the initial count provided, which is incorrect."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 7/10\nSuggested Answer: SAME\n\nCritique: The candidate's derivation correctly identifies the initial counts of good, bad, and neutral days but incorrectly concludes that there are no good days left. The mistake lies in the interpretation of the remaining good days after adding the next three days. The candidate should have noted that the total good days (14) exceed the required 12, but the question asks for the \"good days left,\" "
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 7/10\nSuggested Answer: 10\n\nCritique: The candidate correctly identifies the initial counts but makes an error in the final step by assuming more good days than actually exist. The correct count of good days should be 10, not 14."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 2/10\nSuggested Answer: 2\n\nCritique: The candidate incorrectly calculates the number of neutral days and then misinterprets the distribution of the next three days."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 5.7827,
+      "mean_reliability": 0.8675,
+      "disagreement_index": 0.4123,
+      "recommended_choice": 0,
+      "timestamp": 1795998071.498651
+    }
+  ],
+  "final_answer": "0",
+  "ground_truth": "2",
+  "prompt_tokens": 2703,
+  "completion_tokens": 717,
+  "n_llm_calls": 5,
+  "latency_s": 29.607
+}

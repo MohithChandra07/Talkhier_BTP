@@ -7,56 +7,53 @@
   "seed": 0,
   "backbone": "Qwen/Qwen2.5-7B-Instruct",
   "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
   "prompt": "Emily has 4 kids named Amy, Jackson, Corey, and James. Amy is 5 years older than Jackson and 2 years younger than Corey. If James is 10 and is 1 year younger than Corey, how old is Jackson?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
   "candidate_rounds": [
     {
       "round": 0,
       "answer": "4",
       "parsed": {},
-      "raw_text": "Let's break down the information given:\n\n1. James is 10 years old.\n2. James is 1 year younger than Corey, so Corey is 11 years old.\n3. Amy is 2 years younger than Corey, so Amy is 9 years old.\n4. Amy is 5 years older than Jackson, so Jackson is 4 years old.\n\nTherefore, Jackson's age is 4.\n\nFinal Answer: Option 4",
-      "timestamp": 1795927237.2461352
+      "raw_text": "To determine Jackson's age, we need to establish the relationships between the ages of the four children based on the information given.\n\nFirst, let's denote the ages of the children as follows:\n- Amy's age = \\( A \\)\n- Jackson's age = \\( J \\)\n- Corey's age = \\( C \\)\n- James's age = \\( 10 \\)\n\nFrom the problem, we know the following:\n1. James is 10 years old and is 1 year younger than Corey.\n   \\[\n   C = 10 + 1 = 11\n   \\]\n\n2. Amy is 5 years older than Jackson.\n   \\[\n   A = J + 5\n   \\]\n\n3. Amy is 2 years younger than Corey.\n   \\[\n   A = C - 2\n   \\]\n\nSince we already found that \\( C = 11 \\), we can substitute this into the equation for Amy's age:\n\\[\nA = 11 - 2 = 9\n\\]\n\nNow, using the relationship between Amy's and Jackson's ages:\n\\[\nA = J + 5\n\\]\nSubstitute \\( A = 9 \\):\n\\[\n9 = J + 5\n\\]\n\nSolving for \\( J \\):\n\\[\nJ = 9 - 5 = 4\n\\]\n\nThus, Jackson is \\(\\boxed{4}\\) years old.",
+      "timestamp": 1795996556.8300068
     }
   ],
   "evaluators": [
     {
-      "evaluator_id": "Truth Table",
-      "round": 0,
-      "raw_score": 10.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 4,
-      "raw_text": "Correctness Score: 10/10\n\nThe reasoning provided correctly follows the relationships between the ages of the children based on the given information. Jackson is indeed 4 years old, making Option 4 the correct choice."
-    },
-    {
-      "evaluator_id": "Counterexample",
+      "evaluator_id": "Arithmetic Step Checker",
       "round": 0,
       "raw_score": 8.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 4,
-      "raw_text": "Correctness Score: 8/10\n\nThe reasoning provided is mostly correct, but there is a small error in the calculation of Jackson's age. Let's recheck the steps:\n\n1. James is 10 years old.\n2. James is 1 year younger than Corey, so Corey is 11 years old.\n3. Amy is 2 years younger than Corey, so Amy is 9 ye"
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly derived the ages but made a small error in the final subtraction step. It should be \\( J = 9 - 5 = 4 \\), which is correct, but the score is slightly reduced due to the unnecessary reiteration of the final answer as 4 without showing the calculation clearly."
     },
     {
-      "evaluator_id": "Predicate Logic",
+      "evaluator_id": "Word-to-Equation Mapper",
       "round": 0,
-      "raw_score": 10.0,
+      "raw_score": 8.0,
       "verdict": "ACCEPT",
-      "suggested_choice": 4,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and final answer are correct based on the given predicate logic constraints. The ages are derived step-by-step logically:\n\n1. James = 10\n2. Corey = James + 1 = 11\n3. Amy = Corey - 2 = 9\n4. Jackson = Amy - 5 = 4\n\nThus, Jackson is indeed 4 years old,"
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The solution correctly identifies the relationships and solves for Jackson's age. However, there is a minor error in the interpretation of the relationship between Amy and Corey's ages. Amy being 2 years younger than Corey should be \\( A = C - 2 \\), which is correctly used but the calculation could be more clearly shown."
     },
     {
-      "evaluator_id": "Logical Argument",
-      "round": 0,
-      "raw_score": 10.0,
-      "verdict": "ACCEPT",
-      "suggested_choice": 4,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and calculations are accurate based on the provided information. Jackson is indeed 4 years old. Therefore, the suggested choice of Option 4 is correct."
-    },
-    {
-      "evaluator_id": "Formal Logic",
+      "evaluator_id": "Edge-Case & Unit Auditor",
       "round": 0,
       "raw_score": 10.0,
       "verdict": "ACCEPT",
       "suggested_choice": null,
-      "raw_text": "Correctness Score: 10/10\n\nThe candidate's reasoning and final answer are correct according to formal logic rules. The steps logically follow the given conditions, and the calculations are accurate."
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: SAME\nCritique: The candidate's derivation and final expression are correct."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The candidate correctly derived the ages but made a small arithmetic error in the final step. The correct age for Jackson should be 4, not 4 (as the answer is correct but the explanation could be clearer)."
     }
   ],
   "decision_log": [
@@ -64,14 +61,17 @@
       "round": 0,
       "action_id": 0,
       "action_name": "ACCEPT",
-      "aggregate_score": 9.64185640260023,
-      "mean_reliability": 0.8583426190821093,
-      "timestamp": 1795927250.0646064
+      "aggregate_score": 8.4826,
+      "mean_reliability": 0.95,
+      "disagreement_index": 0.1732,
+      "recommended_choice": 4,
+      "timestamp": 1795996561.9226513
     }
   ],
   "final_answer": "4",
   "ground_truth": "4",
-  "prompt_tokens": 76,
-  "completion_tokens": 2400,
-  "latency_s": 15.75
+  "prompt_tokens": 2078,
+  "completion_tokens": 556,
+  "n_llm_calls": 5,
+  "latency_s": 21.171
 }

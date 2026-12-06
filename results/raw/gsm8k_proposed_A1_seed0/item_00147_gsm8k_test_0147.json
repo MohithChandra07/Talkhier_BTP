@@ -1,0 +1,95 @@
+{
+  "run_id": "gsm8k_proposed_A1_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0147",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A1",
+  "prompt": "Debra is monitoring a beehive to see how many bees come and go in a day. She sees 30 bees leave the hive in the first 6 hours, and then she sees 1/2 that many bees return in the next 6 hours. She sees two times as many bees as she saw first leave the hive fly from the hive and leave in the next 6 hours. Then every bee that left before that hadn't already returned returns to the hive in the next 6 hours. How many bees did Debra see return to the hive in the last 6 hours of the day?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "75",
+      "parsed": {},
+      "raw_text": "To solve this problem, we will break it down into steps and calculate the number of bees at each stage.\n\n1. **First 6 hours:**\n   - Bees leaving: \\(30\\)\n\n2. **Next 6 hours:**\n   - Bees returning: \\(\\frac{1}{2} \\times 30 = 15\\)\n   - Bees remaining after this period: \\(30 - 15 = 15\\)\n\n3. **Following 6 hours:**\n   - Bees leaving: \\(2 \\times 30 = 60\\)\n   - Bees remaining after this period: \\(15 + 60 = 75\\)\n\n4. **Last 6 hours:**\n   - Bees returning: All the bees that had left before this period return.\n   - Bees returning: \\(75\\)\n\nThus, the number of bees Debra saw return to the hive in the last 6 hours of the day is \\(\\boxed{75}\\).",
+      "timestamp": 1796066614.8042324
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 5.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 5/10\n\nSuggested Answer: SAME\n\nCritique: The candidate's calculation for the number of bees returning in the last 6 hours is correct, but the breakdown and intermediate steps could be clearer and more detailed. Specifically, the number of bees remaining after the second 6-hour period should be recalculated accurately."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: SAME\n\nCritique: The calculation for the number of bees returning in the last 6 hours is correct. However, the explanation for the number of bees remaining after the second 6-hour period could be clearer."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 8/10\nSuggested Answer: 90\n\nCritique: The calculation for the number of bees returning in the last 6 hours is correct, but the total number of bees calculated in the previous steps needs re-evaluation."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 5.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 5/10\nSuggested Answer: 90\n\nCritique: The calculation for the number of bees returning in the last 6 hours is incorrect. The total number of bees that left before the last 6 hours is 90 (30 + 60), not 75."
+    },
+    {
+      "evaluator_id": "Specialist_Verifier_Action2",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "VERIFIED: PASS\nCORRECTED_ANSWER: 75\nEVIDENCE: \n1. In the first 6 hours, 30 bees leave.\n2. In the next 6 hours, 1/2 of 30 (which is 15) bees return.\n3. In the following 6 hours, 2 * 30 = 60 bees leave.\n4. In the last 6 hours, all 30 - 15 (bees that didn't return earlier) + 60 = 75 bees return."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 2,
+      "action_name": "VERIFY_MORE",
+      "aggregate_score": 6.8544,
+      "mean_reliability": 0.65,
+      "disagreement_index": 0.3,
+      "recommended_choice": 75,
+      "timestamp": 1796066617.2490726
+    },
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 7.6872,
+      "mean_reliability": 0.7,
+      "disagreement_index": 0.3347,
+      "recommended_choice": 75,
+      "timestamp": 1796066619.5477648
+    }
+  ],
+  "final_answer": "75",
+  "ground_truth": "75",
+  "prompt_tokens": 2350,
+  "completion_tokens": 593,
+  "n_llm_calls": 6,
+  "latency_s": 9.644
+}

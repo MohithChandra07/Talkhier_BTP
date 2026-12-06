@@ -1,0 +1,85 @@
+{
+  "run_id": "mmlu_formal_logic_proposed_A10_seed0",
+  "dataset": "mmlu",
+  "domain": "formal_logic",
+  "split": "test",
+  "item_id": "mmlu/formal_logic/test/0008",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A10",
+  "prompt": "Question:\n Which of the following propositions is an immediate (one-step) consequence in PL of the given premises?\n~E \u2283 ~F\nG \u2283 F\nH \u2228 ~E\nH \u2283 I\n~I\n\nChoices:\n0) E \u2283 F\n1) F \u2283 G\n2) H \u2283 ~E\n3) ~H\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "2",
+      "parsed": {},
+      "raw_text": "Let's analyze the given premises and options step-by-step:\n\nPremises:\n1. ~E \u2283 ~F\n2. G \u2283 F\n3. H \u2228 ~E\n4. H \u2283 I\n5. ~I\n\nWe need to determine which proposition is an immediate consequence of these premises.\n\nOption 0: E \u2283 F\nTo check if this is a consequence, we can use the contrapositive of premise 1 (~E \u2283 ~F), which is equivalent to F \u2283 E. However, there is no direct way to derive E \u2283 F from the given premises without additional steps.\n\nOption 1: F \u2283 G\nThere is no direct path to derive F \u2283 G from the given premises. We have G \u2283 F but not the reverse implication.\n\nOption 2: H \u2283 ~E\nFrom premise 3 (H \u2228 ~E), we know that either H is true or ~E is true. If H were true, then ~E must be false for the disjunction to hold. This means that if H is true, then E must be false, which is logically equivalent to H \u2283 ~E. Therefore, this is a direct consequence.\n\nOption 3: ~H\nTo check if ~H is a consequence, we would need to show that assuming H leads to a contradiction. However, the premises do not directly provide enough information to conclude ~H. We only know that if H is true, then I must be true (from H \u2283 I), but we also have ~I, so H cannot be true. Thus, ~H is a valid conclusion, but it requires more than one step to derive from the premises.\n\nGiven the analysis, the most immediate and direct consequence is H \u2283 ~E.\n\nFinal Answer: Option 2",
+      "timestamp": 1796074377.1762826
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Truth Table",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be clearer. The contrapositive approach is valid, but it should be explicitly stated that the contrapositive of H \u2228 ~E is ~H \u2283 ~E, which is logically equivalent to H \u2283 ~E."
+    },
+    {
+      "evaluator_id": "Counterexample",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be clearer. The candidate should explicitly state that from H \u2228 ~E, if H is true, then ~E must be false, which is logically equivalent to H \u2283 ~E."
+    },
+    {
+      "evaluator_id": "Predicate Logic",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be clearer. The contraposition and logical equivalence are well understood, but the direct derivation from the premises could be more explicitly stated."
+    },
+    {
+      "evaluator_id": "Logical Argument",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation could be clearer. The contrapositive approach is valid, but the direct logical flow from the disjunction to the implication could be more explicitly stated."
+    },
+    {
+      "evaluator_id": "Formal Logic",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 7/10\nSuggested Choice: SAME\n\nCritique: The reasoning for Option 2 is mostly correct, but the explanation for why Option 3 is incorrect could be clearer. While it is true that assuming H leads to a contradiction with ~I, the candidate should explicitly state how the premises lead to this conclusion."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 7.0,
+      "mean_reliability": 0.7075,
+      "disagreement_index": 0.0,
+      "recommended_choice": 2,
+      "timestamp": 1796074379.709557
+    }
+  ],
+  "final_answer": "2",
+  "ground_truth": 3,
+  "prompt_tokens": 3595,
+  "completion_tokens": 726,
+  "n_llm_calls": 6,
+  "latency_s": 13.503
+}
