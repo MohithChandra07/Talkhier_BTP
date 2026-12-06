@@ -3,7 +3,7 @@
 <div align="center">
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Test Suite](https://img.shields.io/badge/Pytest-86%20passed-brightgreen?logo=pytest&logoColor=white)](./results/test_suite_log.txt)
+[![Test Suite](https://img.shields.io/badge/Pytest-90%20passed-brightgreen?logo=pytest&logoColor=white)](./results/test_suite_log.txt)
 [![Backbone](https://img.shields.io/badge/Backbone-Qwen2.5--7B--Instruct%20(vLLM)-purple)](./configs/gpu_qwen3_8b.yaml)
 [![Evaluation](https://img.shields.io/badge/Benchmarks-4%2C269%20Full%20Test%20Items%20(5%20Datasets)-orange)](#-3-benchmark-suite--track-a-vs-track-b-protocol)
 [![Pooled Accuracy](https://img.shields.io/badge/Pooled%20Micro-71.94%25%20(%2B3.72pp%20vs%20TalkHier)-success)](#-4-main-results-matched-qwen25-7b-instruct)
@@ -29,7 +29,7 @@
 - [6. Robustness & Statistical Rigor](#6-robustness--statistical-rigor)
 - [7. Repository Layout](#7-repository-layout)
 - [8. Reproduction & Execution Guide](#8-reproduction--execution-guide)
-- [9. Technical Reports & Sprint History](#9-technical-reports--sprint-history)
+- [9. Technical Reports, PRD & Interactive PM Dashboard](#9-technical-reports-prd--interactive-pm-dashboard)
 
 ---
 
@@ -250,8 +250,13 @@ PYTHONPATH=src python experiments/plot.py --metrics_dir results/metrics --figure
 
 ---
 
-## 9. Technical Reports & Sprint History
+## 9. Technical Reports, PRD & Interactive PM Dashboard
 
+- **AI Product Case Study & PRD:** [`docs/PRODUCT_CASE_STUDY_AND_PRD.md`](./docs/PRODUCT_CASE_STUDY_AND_PRD.md)
+- **Interactive PM Cost-Quality & Guardrail Explorer (CPU, FastAPI):**
+  ```bash
+  PYTHONPATH=src uvicorn app.pm_dashboard:app --host 0.0.0.0 --port 8080
+  ```
 - **Final Full-Split Experimental Report:** [`Progress reports/09_Final_Experimental_Report_Full_Splits.md`](./Progress%20reports/09_Final_Experimental_Report_Full_Splits.md)
 - **v2 Protocol & Stage-1 Calibration/RL Report:** [`Progress reports/08_V2_Full_Benchmark_Protocol_and_Stage1_RL_Report.md`](./Progress%20reports/08_V2_Full_Benchmark_Protocol_and_Stage1_RL_Report.md)
 - **Sprint Chronology (Sprints 1–4.3):** [`Progress reports/00_BTP_EXECUTIVE_SUMMARY_AND_SPRINT_CHRONOLOGY.md`](./Progress%20reports/00_BTP_EXECUTIVE_SUMMARY_AND_SPRINT_CHRONOLOGY.md)
