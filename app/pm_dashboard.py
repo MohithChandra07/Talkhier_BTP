@@ -355,12 +355,12 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     <div class="grid2">
       <div class="card">
         <h2>Calibration &amp; Selective Risk-Coverage</h2>
-        <p class="small">Out-of-fold Stage-1 calibration (`N=267` disjoint): Platt ECE = <b>0.0157</b> vs. Raw 0.0454 (-65.4%).</p>
+        <p class="small">Out-of-fold Stage-1 calibration (<code>N=267</code> disjoint): Platt ECE = <b>0.0157</b> vs. Raw 0.0454 (-65.4%).</p>
         <table id="riskTable"></table>
       </div>
       <div class="card">
         <h2>Test-Time RL Action Distribution by Uncertainty</h2>
-        <p class="small">Learned <code>LinUCB</code> ($\alpha=0.0$) policy routes routine queries cheaply and blocks blind flips.</p>
+        <p class="small">Learned <code>LinUCB</code> (&alpha;=0.0) policy routes routine queries cheaply and blocks blind flips.</p>
         <table id="rlDistTable"></table>
       </div>
     </div>
@@ -386,14 +386,19 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   <section id="tab-sandbox" class="tab-panel">
     <div class="grid2">
       <div class="card">
-        <h2>CAMERA Japanese/English Ad-Copy Policy Guardrail</h2>
-        <p class="small">Live execution of <code>verify_camera_constraints()</code> checking East Asian (width=2) + ASCII (width=1) limits and brand keyword grounding.</p>
-        <label for="adHeadline">Ad Headline (Limit <= 30 weighted chars)</label>
-        <input id="adHeadline" value="公式オンライン限定キャンペーン" />
-        <label for="adDesc">Ad Description (Limit <= 90 weighted chars)</label>
-        <textarea id="adDesc" rows="2">人気アイテムが今だけ特別価格。送料無料でお届けします。</textarea>
+        <h2>Ad-Copy Policy Guardrail (English &amp; CAMERA Japanese)</h2>
+        <p class="small">Live execution of <code>verify_camera_constraints()</code> checking East Asian (width=2) + ASCII (width=1) weighted character limits and keyword grounding. <i>(Benchmark origin: TalkHier includes Sony/CyberAgent's Japanese CAMERA ad dataset, so both English and Japanese ads are supported.)</i></p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <button type="button" class="action" style="margin-top:0; padding:6px 10px; font-size:0.78rem; background:#1e293b; color:#e2e8f0;" onclick="setAdPreset('en')">Preset: English Ad</button>
+          <button type="button" class="action" style="margin-top:0; padding:6px 10px; font-size:0.78rem; background:#1e293b; color:#e2e8f0;" onclick="setAdPreset('jp')">Preset: CAMERA Japanese</button>
+          <button type="button" class="action" style="margin-top:0; padding:6px 10px; font-size:0.78rem; background:#1e293b; color:#e2e8f0;" onclick="setAdPreset('fail')">Preset: Over-Limit Violation</button>
+        </div>
+        <label for="adHeadline">Ad Headline (Limit &le; 30 weighted chars)</label>
+        <input id="adHeadline" value="Flash Sale: AI Cloud GPUs" />
+        <label for="adDesc">Ad Description (Limit &le; 90 weighted chars)</label>
+        <textarea id="adDesc" rows="2">Spin up dedicated A100 instances in seconds with zero setup fee and reliable uptime.</textarea>
         <label for="adKeyword">Required Keyword (optional)</label>
-        <input id="adKeyword" value="送料無料" />
+        <input id="adKeyword" value="A100" />
         <button class="action" onclick="runAdVerify()">Check Ad Policy Compliance</button>
         <div id="adResult" style="margin-top:12px;"></div>
       </div>
@@ -422,7 +427,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <div class="card">
         <h2>Executive Case Study &amp; Condensed PRD</h2>
         <div class="prd-box">
-          <p><b>Problem:</b> Multi-agent refinement teams frequently flip correct initial drafts into errors (TalkHier <code>174</code> regressions, AgentVerse <code>261</code>) and waste tokens on redundant correlated peers ($N_{\text{eff}} = 1.08\text{–}1.43$).</p>
+          <p><b>Problem:</b> Multi-agent refinement teams frequently flip correct initial drafts into errors (TalkHier <code>174</code> regressions, AgentVerse <code>261</code>) and waste tokens on redundant correlated peers (<i>N</i><sub>eff</sub> = 1.08&ndash;1.43).</p>
           <p><b>Solution:</b> Disjoint Platt calibration (-65.4% ECE), Ledoit-Wolf redundancy discounting, canonical order-robust set aggregation (0% flips), and conservative <code>LinUCB</code> gating separating deterministic constraint failures from probabilistic LLM checks.</p>
           <p><b>Product Trade-Off Decision:</b> Iterative tool loops (<code>ReAct</code>) win on CAMERA formatting (<code>80.6%</code> vs <code>67.3%</code>) yet drop 11 long prompts and trigger <code>155</code> harmful flips. Combining our <code>0</code>-regression consensus gate with iterative character trimming in <code>VERIFY_MORE</code> is prioritized as <b>P0 for v3</b>.</p>
           <p class="small">Full case study &amp; PRD: <code>docs/PRODUCT_CASE_STUDY_AND_PRD.md</code> · Final experimental report: <code>Progress reports/09_Final_Experimental_Report_Full_Splits.md</code>.</p>
@@ -591,6 +596,19 @@ function renderAblationAndRobustness() {
   document.getElementById('gpuTable').innerHTML =
     '<thead><tr><th>GPU</th><th>Device</th><th>VRAM Total</th><th>Used</th><th>Driver</th></tr></thead><tbody>' +
     (DATA.gpu_spec || []).map(r => `<tr><td>GPU ${r.gpu_index}</td><td>${r.gpu_name}</td><td>${r.memory_total_mib} MiB</td><td>${r.memory_used_mib} MiB</td><td>${r.driver_version}</td></tr>`).join('') + '</tbody>';
+}
+
+async function setAdPreset(kind) {
+  const presets = {
+    en: { h: 'Flash Sale: AI Cloud GPUs', d: 'Spin up dedicated A100 instances in seconds with zero setup fee and reliable uptime.', k: 'A100' },
+    jp: { h: '\u516c\u5f0f\u30aa\u30f3\u30e9\u30a4\u30f3\u9650\u5b9a\u30ad\u30e3\u30f3\u30da\u30fc\u30f3', d: '\u4eba\u6c17\u30a2\u30a4\u30c6\u30e0\u304c\u4eca\u3060\u3051\u7279\u5225\u4fa1\u683c\u3002\u9001\u6599\u7121\u6599\u3067\u304a\u5c4a\u3051\u3057\u307e\u3059\u3002', k: '\u9001\u6599\u7121\u6599' },
+    fail: { h: 'Enterprise Cloud AI Platform With Extra Long Promotional Headline Exceeding Limit', d: 'Too long headline fails deterministic CCV character guardrail cleanly before release.', k: 'MissingToken' },
+  };
+  const p = presets[kind] || presets.en;
+  document.getElementById('adHeadline').value = p.h;
+  document.getElementById('adDesc').value = p.d;
+  document.getElementById('adKeyword').value = p.k;
+  await runAdVerify();
 }
 
 async function runAdVerify() {
