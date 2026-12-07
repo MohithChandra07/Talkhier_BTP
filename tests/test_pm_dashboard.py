@@ -1,6 +1,9 @@
 """Tests for the FastAPI AI Product Management Cost-Quality & Guardrail Dashboard."""
 
+import importlib.util
+import json
 import os
+import re
 import sys
 
 from fastapi.testclient import TestClient
@@ -82,3 +85,27 @@ def test_live_ad_and_math_guardrail_endpoints():
     assert l_bad.status_code == 200
     assert l_bad.json()["is_valid"] is False
     assert l_bad.json()["counterexample"] is not None
+
+
+def test_build_static_github_pages_site():
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    script_path = os.path.join(root_dir, "experiments", "build_static_site.py")
+    spec = importlib.util.spec_from_file_location("build_static_site", script_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    out_html = mod.build_site()
+    assert os.path.isfile(out_html)
+
+    html = open(out_html, encoding="utf-8").read()
+    assert "__PAYLOAD_JSON__" not in html
+    assert "/api/" not in html
+    assert "./figures/" in html
+
+    m = re.search(r"const DATA = (\{.*?\});\n", html, flags=re.DOTALL)
+    assert m is not None
+    payload = json.loads(m.group(1))
+    assert len(payload["efficiency"]) == 7
+    assert len(payload["figures"]) == 18
+    for fname in payload["figures"]:
+        assert os.path.isfile(os.path.join(mod.DOCS_FIGURES_DIR, fname))

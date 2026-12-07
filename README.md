@@ -3,7 +3,7 @@
 <div align="center">
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Test Suite](https://img.shields.io/badge/Pytest-90%20passed-brightgreen?logo=pytest&logoColor=white)](./results/test_suite_log.txt)
+[![Test Suite](https://img.shields.io/badge/Pytest-91%20passed-brightgreen?logo=pytest&logoColor=white)](./results/test_suite_log.txt)
 [![Backbone](https://img.shields.io/badge/Backbone-Qwen2.5--7B--Instruct%20(vLLM)-purple)](./configs/gpu_qwen3_8b.yaml)
 [![Evaluation](https://img.shields.io/badge/Benchmarks-4%2C269%20Full%20Test%20Items%20(5%20Datasets)-orange)](#-3-benchmark-suite--track-a-vs-track-b-protocol)
 [![Pooled Accuracy](https://img.shields.io/badge/Pooled%20Micro-71.94%25%20(%2B3.72pp%20vs%20TalkHier)-success)](#-4-main-results-matched-qwen25-7b-instruct)
@@ -202,7 +202,7 @@ talkhier_research/
 │   ├── raw/                           # 91 complete test & ablation run directories (~35k JSON traces)
 │   ├── metrics/                       # 18 final CSV/JSON metric, stat & GPU spec files
 │   ├── figures/                       # All 18 regenerated PNG (300 DPI) & PDF figures
-│   └── test_suite_log.txt             # Saved pytest output (86/86 passing)
+│   └── test_suite_log.txt             # Saved pytest output (91/91 passing)
 ├── tests/                             # 86 unit & end-to-end tests (incl. test_pipeline_v2.py)
 ├── Progress reports/                  # Full technical & sprint chronology reports (00..09)
 └── run_full_btp_matrix.sh             # Reproducible end-to-end Wave 1-4 benchmark orchestration
@@ -216,7 +216,7 @@ talkhier_research/
 ```bash
 pip install -r requirements-core.txt
 PYTHONPATH=src python -m pytest tests/ -v
-# Expected: 86 passed (~22s)
+# Expected: 91 passed
 ```
 
 ### 2. Serve Local Model via vLLM (`NVIDIA A100-40GB`)
@@ -252,6 +252,12 @@ PYTHONPATH=src python experiments/plot.py --metrics_dir results/metrics --figure
 
 ## 9. Technical Reports, PRD & Interactive PM Dashboard
 
+- **Live Static Portfolio Website (Free GitHub Pages, Zero Backend Required):**
+  - Published target URL: [`https://mohithchandra07.github.io/Talkhier_BTP/`](https://mohithchandra07.github.io/Talkhier_BTP/) (served from [`docs/index.html`](./docs/index.html) + [`docs/figures/`](./docs/figures/))
+  - Regenerate static site from latest CSV/PNG artifacts:
+    ```bash
+    PYTHONPATH=src python experiments/build_static_site.py
+    ```
 - **AI Product Case Study & PRD:** [`docs/PRODUCT_CASE_STUDY_AND_PRD.md`](./docs/PRODUCT_CASE_STUDY_AND_PRD.md)
 - **Interactive PM Cost-Quality & Guardrail Explorer (CPU, FastAPI / Replit-Ready):**
   ```bash
