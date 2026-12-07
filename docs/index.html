@@ -3,380 +3,830 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TalkHier AI Product Control &amp; Guardrail Explorer</title>
+<title>TalkHier AI Product Control — Eliminating Silent Quality Regressions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-  :root { --bg:#090f1c; --card:#111a2e; --card2:#0d1527; --border:#233250; --text:#eaf0ff; --muted:#95a7c8; --accent:#38bdf8; --green:#22c55e; --red:#ef4444; --gold:#f59e0b; }
-  * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-  header { padding: 22px 32px; border-bottom: 1px solid var(--border); background: linear-gradient(125deg, #0b1327 0%, #172554 100%); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
-  header h1 { margin: 0 0 4px 0; font-size: 1.45rem; }
-  header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-  .header-links { display:flex; flex-wrap:wrap; gap:10px; }
-  .header-links a { color: var(--accent); text-decoration:none; font-size:0.86rem; border:1px solid var(--border); padding:6px 12px; border-radius:8px; background:rgba(56,189,248,0.08); }
-  nav { background: #0d1527; border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; gap: 6px; overflow-x: auto; }
-  .tab-btn { background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; padding: 13px 18px; margin: 0; font-weight: 600; font-size: 0.9rem; cursor: pointer; border-radius: 0; white-space: nowrap; }
-  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
-  main { max-width: 1300px; margin: 0 auto; padding: 24px; }
-  .tab-panel { display: none; gap: 20px; }
-  .tab-panel.active { display: grid; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
-  .kpi-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .kpi-val { font-size: 1.8rem; font-weight: 700; margin: 6px 0 4px 0; color: var(--accent); }
-  .kpi-sub { font-size: 0.83rem; color: var(--green); }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
-  h2 { font-size: 1.08rem; margin: 0 0 12px 0; border-left: 3px solid var(--accent); padding-left: 10px; }
-  label { display: block; font-size: 0.84rem; color: var(--muted); margin: 8px 0 4px 0; }
-  input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 0.9rem; }
-  button.action { margin-top: 12px; background: var(--accent); color: #06101e; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
-  button.action:hover { opacity: 0.92; }
-  .roi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 14px; }
-  .roi-box { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; }
-  .pill-ok { background: rgba(34,197,94,0.16); color: #4ade80; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
-  .pill-bad { background: rgba(239,68,68,0.16); color: #f87171; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
-  .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
-  .fig-grid img { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
-  .small { font-size: 0.82rem; color: var(--muted); }
-  .prd-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-  footer { max-width: 1300px; margin: 0 auto 32px auto; padding: 0 24px; color: var(--muted); font-size: 0.82rem; text-align: center; }
+  :root {
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --linen: #F2EDE3;
+    --linen-2: #EAE3D5;
+    --ink: #171614;
+    --ink-soft: #4B463F;
+    --muted: #7C7469;
+    --rule: #E3DCCE;
+    --rule-strong: #C9BFA9;
+    --coral: #C85A32;
+    --coral-dark: #A64320;
+    --coral-soft: rgba(200, 90, 50, 0.09);
+    --emerald: #1B6B46;
+    --emerald-soft: rgba(27, 107, 70, 0.10);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.10);
+    --crimson: #B91C1C;
+    --crimson-soft: rgba(185, 28, 28, 0.09);
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--coral); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, .mono { font-family: var(--mono); }
+
+  /* Sticky Editorial Masthead */
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 248, 244, 0.93);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .masthead-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 13px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .brand-badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    color: var(--ink-soft);
+    background: var(--linen);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    background: var(--ink);
+    color: var(--bg);
+    text-decoration: none;
+  }
+  .ext-links { display: flex; gap: 8px; }
+  .ext-btn {
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--rule-strong);
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .ext-btn:hover { background: var(--linen); text-decoration: none; }
+
+  /* Container & Section Rhythm */
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+  section.chapter {
+    padding: 56px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section.chapter:last-of-type { border-bottom: 0; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--coral);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 1.5px;
+    background: var(--coral);
+  }
+  h1, h2, h3 { font-family: var(--serif); margin: 0; font-weight: 500; letter-spacing: -0.025em; }
+  h1 {
+    font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+    line-height: 1.09;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--coral);
+  }
+  h2.chapter-title {
+    font-size: clamp(1.65rem, 2.6vw, 2.2rem);
+    line-height: 1.18;
+    margin-bottom: 10px;
+  }
+  .lead {
+    font-size: 1.07rem;
+    color: var(--ink-soft);
+    max-width: 72ch;
+    margin: 16px 0 0 0;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.83rem;
+    color: var(--ink-soft);
+  }
+  .meta-strip span strong { color: var(--ink); font-weight: 600; }
+
+  /* Editorial KPI Strip */
+  .kpi-ribbon {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: 34px;
+  }
+  .kpi-cell {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 2.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 18px 18px 16px;
+  }
+  .kpi-cell.accent { border-top-color: var(--coral); }
+  .kpi-cell.good { border-top-color: var(--emerald); }
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kpi-num {
+    font-family: var(--serif);
+    font-variant-numeric: tabular-nums;
+    font-size: 2.05rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 6px 0 4px;
+    color: var(--ink);
+  }
+  .kpi-cell.accent .kpi-num { color: var(--coral); }
+  .kpi-cell.good .kpi-num { color: var(--emerald); }
+  .kpi-delta { font-size: 0.8rem; color: var(--ink-soft); }
+
+  /* Cards & Grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 22px 24px;
+  }
+  .panel.linen { background: var(--linen); }
+  .panel-title {
+    font-family: var(--serif);
+    font-size: 1.22rem;
+    font-weight: 600;
+    margin: 0 0 6px 0;
+  }
+  .panel-sub { font-size: 0.86rem; color: var(--ink-soft); margin: 0 0 16px 0; }
+
+  /* Interactive 5-Stage Pipeline Architecture */
+  .pipeline-wrap {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 22px;
+    margin-top: 22px;
+  }
+  .stage-nodes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 960px) {
+    .stage-nodes { grid-template-columns: 1fr; }
+  }
+  .stage-btn {
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .stage-btn:hover { border-color: var(--coral); background: var(--surface); }
+  .stage-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .stage-num {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    text-transform: uppercase;
+    color: var(--coral);
+    font-weight: 600;
+  }
+  .stage-btn.active .stage-num { color: #F59E7B; }
+  .stage-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 4px 0 3px;
+    line-height: 1.3;
+  }
+  .stage-stat { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+  .stage-btn.active .stage-stat { color: #D5CEC2; }
+
+  .stage-drawer {
+    margin-top: 16px;
+    padding: 18px 20px;
+    background: var(--linen);
+    border-left: 3px solid var(--coral);
+    border-radius: 0 8px 8px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 780px) { .stage-drawer { grid-template-columns: 1fr; } }
+  .drawer-tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .drawer-tag.bad { color: var(--crimson); }
+  .drawer-tag.fix { color: var(--emerald); }
+
+  /* Filter Pills & Subtabs */
+  .pill-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+  }
+  .filter-pill {
+    font-family: var(--sans);
+    font-size: 0.81rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .filter-pill:hover { border-color: var(--ink); color: var(--ink); }
+  .filter-pill.active {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: #fff;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  th {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 600;
+    background: var(--linen);
+  }
+  tr.row-proposed { background: rgba(200, 90, 50, 0.055); }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-ok { background: var(--emerald-soft); color: var(--emerald); }
+  .badge-bad { background: var(--crimson-soft); color: var(--crimson); }
+  .badge-coral { background: var(--coral-soft); color: var(--coral-dark); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+  /* Tradeoff Callout */
+  .tradeoff-box {
+    margin-top: 20px;
+    padding: 18px 22px;
+    background: var(--linen);
+    border: 1px solid var(--rule-strong);
+    border-left: 3.5px solid var(--amber);
+    border-radius: 6px;
+    font-size: 0.92rem;
+  }
+
+  /* Controls & Sliders (ROI + Sandbox) */
+  label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    margin: 10px 0 6px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--coral);
+    cursor: pointer;
+  }
+  .range-val {
+    float: right;
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--coral-dark);
+  }
+  .btn-primary {
+    margin-top: 12px;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--coral); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip-btn {
+    padding: 4px 10px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border-radius: 5px;
+    border: 1px solid var(--rule-strong);
+    background: var(--linen);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .chip-btn:hover { background: var(--ink); color: var(--bg); }
+
+  /* Meter bars inside Ad Sandbox */
+  .meter-wrap { margin: 10px 0 4px; }
+  .meter-row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.74rem; color: var(--ink-soft); margin-bottom: 4px; }
+  .meter-track { height: 7px; border-radius: 999px; background: var(--linen-2); overflow: hidden; }
+  .meter-fill { height: 100%; background: var(--emerald); transition: width 0.18s ease, background 0.18s ease; }
+  .meter-fill.over { background: var(--crimson); }
+
+  .result-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    font-size: 0.86rem;
+  }
+
+  /* Figure Gallery & Lightbox */
+  .fig-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .fig-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .fig-card:hover { transform: translateY(-2px); border-color: var(--coral); }
+  .fig-card img { width: 100%; height: 190px; object-fit: contain; background: #FFFFFF; padding: 8px; display: block; border-bottom: 1px solid var(--rule); }
+  .fig-meta { padding: 10px 12px; }
+  .fig-code { font-family: var(--mono); font-size: 0.71rem; color: var(--coral-dark); text-transform: uppercase; }
+  .fig-caption { font-size: 0.84rem; font-weight: 600; color: var(--ink); margin-top: 2px; }
+
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(23, 22, 20, 0.86);
+    padding: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-inner {
+    background: var(--surface);
+    max-width: 1040px;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+  }
+  .lightbox-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    background: var(--linen);
+    border-bottom: 1px solid var(--rule);
+  }
+  .lightbox-body { padding: 16px; text-align: center; background: #fff; }
+  .lightbox-body img { max-height: 74vh; max-width: 100%; }
+
+  footer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 28px 54px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>TalkHier AI Product Control &amp; Guardrail Explorer</h1>
-    <p>Matched Open-Weight Evaluation (<code>Qwen/Qwen2.5-7B-Instruct</code>) &middot; 4,269 Full Test Items &middot; Zero Test Leakage</p>
-  </div>
-  <div class="header-links">
-    <a href="https://github.com/MohithChandra07/Talkhier_BTP" target="_blank" rel="noopener">GitHub Repository</a>
-    <a href="https://github.com/MohithChandra07/Talkhier_BTP/blob/main/docs/PRODUCT_CASE_STUDY_AND_PRD.md" target="_blank" rel="noopener">Full Case Study &amp; PRD</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <span class="brand-title">TalkHier AI Product Control</span>
+      <span class="brand-badge">Case Study &amp; PRD v2.2</span>
+    </div>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a class="nav-pill active" href="#overview">Overview</a>
+      <a class="nav-pill" href="#architecture">Pipeline</a>
+      <a class="nav-pill" href="#benchmarks">Benchmarks</a>
+      <a class="nav-pill" href="#economics">ROI Simulator</a>
+      <a class="nav-pill" href="#reliability">Calibration &amp; RL</a>
+      <a class="nav-pill" href="#sandbox">Guardrail Lab</a>
+      <a class="nav-pill" href="#prd">PRD &amp; Figures</a>
+    </nav>
+    <div class="ext-links">
+      <a class="ext-btn" href="https://github.com/MohithChandra07/Talkhier_BTP/blob/main/docs/PRODUCT_CASE_STUDY_AND_PRD.md" target="_blank" rel="noopener">Full PRD (.md)</a>
+      <a class="ext-btn" href="https://github.com/MohithChandra07/Talkhier_BTP" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
   </div>
 </header>
 
-<nav>
-  <button class="tab-btn active" onclick="switchTab('overview', this)">Executive Overview &amp; ROI</button>
-  <button class="tab-btn" onclick="switchTab('ablations', this)">Ablations, RL &amp; Robustness</button>
-  <button class="tab-btn" onclick="switchTab('sandbox', this)">Live Guardrail Sandbox</button>
-  <button class="tab-btn" onclick="switchTab('prd', this)">Case Study, PRD &amp; Figures</button>
-</nav>
+<main class="container">
 
-<main>
-  <!-- TAB 1: OVERVIEW & ROI -->
-  <section id="tab-overview" class="tab-panel active">
-    <div class="kpis" id="kpiStrip"></div>
-
-    <div class="card">
-      <h2>Product Unit Economics &amp; Regression SLA Calculator</h2>
-      <p class="small">Simulate production token COGS, inference latency saved, and prevented harmful flips using measured per-query averages from <code>results/metrics/efficiency_summary.csv</code>.</p>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-        <div>
-          <label for="monthlyQueries">Monthly Query Volume</label>
-          <input id="monthlyQueries" type="number" value="1000000" min="1000" step="50000" />
-        </div>
-        <div>
-          <label for="tokenPrice">Blended Inference Cost ($ / 1M tokens)</label>
-          <input id="tokenPrice" type="number" value="0.80" min="0.05" step="0.05" />
-        </div>
-        <div>
-          <label for="baselineSelect">Compare Proposed Against</label>
-          <select id="baselineSelect" onchange="recalcROI()">
-            <option value="talkhier">TalkHier (Original Reproduced)</option>
-            <option value="agentverse">AgentVerse</option>
-            <option value="majority">Self-Consistency (5x)</option>
-            <option value="react">ReAct + Tools</option>
-            <option value="self_refine">Self-Refine</option>
-            <option value="single">Zero-Shot CoT (Single)</option>
-          </select>
-        </div>
-      </div>
-      <button class="action" onclick="recalcROI()">Update Product ROI Projection</button>
-      <div class="roi-grid" id="roiOutput"></div>
+  <!-- 01. EXECUTIVE EDITORIAL HERO -->
+  <section id="overview" class="chapter">
+    <div class="eyebrow">AI Product Case Study &middot; IIM Bodh Gaya DBM Portfolio</div>
+    <h1>Eliminating <em>174 silent regressions</em> while cutting multi-agent spend by 21.6%.</h1>
+    <p class="lead">
+      Multi-agent &ldquo;critique and revise&rdquo; pipelines frequently degrade accurate drafts when correlated peers talk each other out of valid answers. Across <b>4,269 unseen queries</b> spanning 9 benchmark splits on <code>Qwen/Qwen2.5-7B-Instruct</code>, our calibrated control plane eliminated every harmful flip while beating TalkHier by <b>+3.72 pp</b> (<code>p &lt; 1e-6</code>).
+    </p>
+    <div class="meta-strip">
+      <span><strong>Author:</strong> Mohith Chandra</span>
+      <span><strong>Matched Eval:</strong> 4,269 Queries / 7 Systems</span>
+      <span><strong>Split Protocol:</strong> Strict Disjoint Validation (N=267)</span>
+      <span><strong>Engineering Gate:</strong> Order-Invariant &amp; 91/91 Pytest Verified</span>
     </div>
+    <div class="kpi-ribbon" id="kpiRibbon"></div>
+  </section>
 
-    <div class="grid2">
-      <div class="card">
-        <h2>Accuracy vs. Token Cost Pareto Frontier</h2>
-        <canvas id="paretoChart" height="220"></canvas>
-      </div>
-      <div class="card">
-        <h2>Per-Benchmark Accuracy Across 9 Full Splits</h2>
-        <canvas id="domainChart" height="220"></canvas>
-      </div>
-    </div>
+  <!-- 02. INTERACTIVE 5-STAGE FAILURE-TO-FIX ARCHITECTURE -->
+  <section id="architecture" class="chapter">
+    <div class="eyebrow">System Design &amp; Failure Audit</div>
+    <h2 class="chapter-title">Why multi-agent debates regress&mdash;and the 5-stage control architecture that stops it.</h2>
+    <p class="panel-sub">Click any stage below to inspect the empirical production failure mode found in baseline frameworks and the PM/architectural mechanism shipped in v2.</p>
 
-    <div class="card">
-      <h2>7-Method Matched Efficiency &amp; Paired Significance Summary (N = 4,269)</h2>
-      <div style="overflow-x:auto;"><table id="effTable"></table></div>
+    <div class="pipeline-wrap">
+      <div class="stage-nodes" id="stageNodes"></div>
+      <div class="stage-drawer" id="stageDrawer"></div>
     </div>
   </section>
 
-  <!-- TAB 2: ABLATIONS, RL & ROBUSTNESS -->
-  <section id="tab-ablations" class="tab-panel">
-    <div class="grid2">
-      <div class="card">
-        <h2>Calibration &amp; Selective Risk-Coverage</h2>
-        <p class="small">Out-of-fold Stage-1 calibration (<code>N=267</code> disjoint): Platt ECE = <b>0.0157</b> vs. Raw 0.0454 (-65.4%).</p>
-        <table id="riskTable"></table>
+  <!-- 03. COMPETITIVE BENCHMARK MATRIX & CHARTS -->
+  <section id="benchmarks" class="chapter">
+    <div class="eyebrow">Controlled Experimentation (N = 4,269)</div>
+    <h2 class="chapter-title">Pareto Efficiency &amp; Paired Statistical Significance</h2>
+    <p class="panel-sub">Matched open-weight evaluation on 8&times; H100 GPUs. Paired McNemar significance and 10,000-resample bootstrap CIs computed cleanly over identical items.</p>
+
+    <div class="pill-bar" id="domainFilterBar">
+      <button class="filter-pill active" onclick="setDomainFilter('all', this)">All 9 Full Splits</button>
+      <button class="filter-pill" onclick="setDomainFilter('reasoning', this)">Formal Logic, Science &amp; Math</button>
+      <button class="filter-pill" onclick="setDomainFilter('product', this)">Ad-Tech Compliance &amp; QA</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3 class="panel-title">Accuracy vs. Token Cost Frontier</h3>
+        <p class="panel-sub">Top-left dominates: higher micro accuracy at lower token burn.</p>
+        <canvas id="paretoChart" height="230"></canvas>
       </div>
-      <div class="card">
-        <h2>Test-Time RL Action Distribution by Uncertainty</h2>
-        <p class="small">Learned <code>LinUCB</code> (&alpha;=0.0) policy routes routine queries cheaply and blocks blind flips.</p>
-        <table id="rlDistTable"></table>
+      <div class="panel">
+        <h3 class="panel-title">Split-Level Competitive Comparison</h3>
+        <p class="panel-sub">Proposed vs. TalkHier Repro., AgentVerse &amp; Single-Pass CoT.</p>
+        <canvas id="domainChart" height="230"></canvas>
       </div>
     </div>
 
-    <div class="grid2">
-      <div class="card">
-        <h2>Robustness: Permutation &amp; Bias Sway</h2>
-        <table id="robustPermBiasTable"></table>
-      </div>
-      <div class="card">
-        <h2>Robustness: Minority Recovery &amp; 80% Correlated Faults</h2>
-        <table id="robustMinTable"></table>
-      </div>
-    </div>
+    <div class="panel" style="margin-top:20px;">
+      <h3 class="panel-title">7-Method Matched Efficiency &amp; Regression Audit</h3>
+      <p class="panel-sub">Sorted by macro accuracy across all 9 splits. All baseline multi-agent frameworks suffered 155&ndash;261 harmful C&rarr;W flips; Proposed suffered zero.</p>
+      <div class="table-wrap"><table id="effTable"></table></div>
 
-    <div class="card">
-      <h2>Multi-Domain Component Ablations (4 Reasoning Domains)</h2>
-      <div style="overflow-x:auto;"><table id="ablationTable"></table></div>
+      <div class="tradeoff-box">
+        <b>Honest Product Trade-Off (Proposed vs. ReAct on Ad-Tech CAMERA):</b> On Japanese ad formatting (<code>N=861</code>), interactive tool-calling (<code>ReAct</code>) reached <code>80.60%</code> vs. Proposed <code>67.32%</code> because iterative feedback let the writer trim text length directly. However, <code>ReAct</code> timed out on <code>11</code> long prompts exceeding 4,096 tokens, caused <code>155</code> harmful regressions (<code>3.64%</code>), and trailed Proposed across 6 of 8 remaining tasks. <b>Product decision:</b> merge ReAct&rsquo;s iterative character trimmer into Proposed&rsquo;s <code>VERIFY_MORE</code> stage as <b>P0 for v3</b>.
+      </div>
     </div>
   </section>
 
-  <!-- TAB 3: LIVE GUARDRAILS SANDBOX -->
-  <section id="tab-sandbox" class="tab-panel">
-    <div class="grid2">
-      <div class="card">
-        <h2>Ad-Copy Policy Guardrail (English &amp; CAMERA Japanese)</h2>
-        <p class="small">Client-side execution of <code>verify_camera_constraints()</code> checking East Asian (width=2) + ASCII (width=1) weighted character limits and keyword grounding. <i>(TalkHier evaluates on Sony/CyberAgent's Japanese CAMERA dataset, so both English and Japanese copy work live.)</i></p>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-          <button type="button" class="action" style="margin-top:0; padding:6px 10px; font-size:0.78rem; background:#1e293b; color:#e2e8f0;" onclick="setAdPreset('en')">Preset: English Ad</button>
-          <button type="button" class="action" style="margin-top:0; padding:6px 10px; font-size:0.78rem; background:#1e293b; color:#e2e8f0;" onclick="setAdPreset('jp')">Preset: CAMERA Japanese</button>
-          <button type="button" class="action" style="margin-top:0; padding:6px 10px; font-size:0.78rem; background:#1e293b; color:#e2e8f0;" onclick="setAdPreset('fail')">Preset: Over-Limit Violation</button>
-        </div>
-        <label for="adHeadline">Ad Headline (Limit &le; 30 weighted chars)</label>
-        <input id="adHeadline" value="Flash Sale: AI Cloud GPUs" />
-        <label for="adDesc">Ad Description (Limit &le; 90 weighted chars)</label>
-        <textarea id="adDesc" rows="2">Spin up dedicated A100 instances in seconds with zero setup fee and reliable uptime.</textarea>
-        <label for="adKeyword">Required Keyword (optional)</label>
-        <input id="adKeyword" value="A100" />
-        <button class="action" onclick="runAdVerify()">Check Ad Policy Compliance</button>
-        <div id="adResult" style="margin-top:12px;"></div>
+  <!-- 04. INTERACTIVE PRODUCT UNIT ECONOMICS SIMULATOR -->
+  <section id="economics" class="chapter">
+    <div class="eyebrow">Commercial &amp; SLA Impact Model</div>
+    <h2 class="chapter-title">Interactive Unit Economics &amp; Regression SLA Calculator</h2>
+    <p class="panel-sub">Model monthly LLM token COGS, inference compute hours freed, and harmful customer answers avoided using exact per-query telemetry from <code>efficiency_summary.csv</code>.</p>
+
+    <div class="grid-2" style="align-items: start;">
+      <div class="panel linen">
+        <label for="volumeRange">Monthly Production Queries <span class="range-val" id="volumeLabel">1,000,000 / mo</span></label>
+        <input id="volumeRange" type="range" min="100000" max="20000000" step="100000" value="1000000" oninput="syncRoiInputs('range')" />
+        <input id="monthlyQueries" type="number" value="1000000" min="1000" step="50000" oninput="syncRoiInputs('num')" style="margin-top:8px;" />
+
+        <label for="priceRange">Blended Inference Rate <span class="range-val" id="priceLabel">$0.80 / 1M tok</span></label>
+        <input id="priceRange" type="range" min="0.10" max="5.00" step="0.05" value="0.80" oninput="syncRoiInputs('range')" />
+        <input id="tokenPrice" type="number" value="0.80" min="0.01" step="0.05" oninput="syncRoiInputs('num')" style="margin-top:8px;" />
+
+        <label for="baselineSelect">Incumbent Baseline Replaced</label>
+        <select id="baselineSelect" onchange="recalcROI()">
+          <option value="talkhier">TalkHier (Original Reproduced)</option>
+          <option value="agentverse">AgentVerse (Multi-Agent Roleplay)</option>
+          <option value="majority">Self-Consistency (5&times; Majority Vote)</option>
+          <option value="react">ReAct + Tool Calls</option>
+          <option value="self_refine">Self-Refine</option>
+          <option value="single">Zero-Shot CoT (Single Pass)</option>
+        </select>
       </div>
 
-      <div class="card">
-        <h2>Client-Side Arithmetic &amp; SAT Logic Verifiers</h2>
+      <div class="kpi-ribbon" id="roiOutput" style="margin-top:0; grid-template-columns: repeat(2, minmax(0, 1fr));"></div>
+    </div>
+  </section>
+
+  <!-- 05. CALIBRATION, RL & STRESS TESTS -->
+  <section id="reliability" class="chapter">
+    <div class="eyebrow">Generalizable Safety &amp; Statistical Guarantees</div>
+    <h2 class="chapter-title">Confidence Calibration, LinUCB Routing &amp; Adversarial Resilience</h2>
+    <p class="panel-sub">Select an evidence view below to inspect disjoint Platt calibration, frozen <code>LinUCB</code> escalation behavior, permutation invariance, and component ablations.</p>
+
+    <div class="pill-bar">
+      <button class="filter-pill active" onclick="switchEvidenceTab('cal', this)">Calibration &amp; Risk-Coverage</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('rl', this)">LinUCB Routing Behavior</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('robust', this)">Permutation, Bias &amp; 80% Faults</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('ablation', this)">Component Ablations</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('hw', this)">Hardware &amp; Reproducibility</button>
+    </div>
+
+    <div class="panel" id="evidencePanel"></div>
+  </section>
+
+  <!-- 06. INTERACTIVE GUARDRAIL SANDBOX -->
+  <section id="sandbox" class="chapter">
+    <div class="eyebrow">Live Zero-Token Guardrail Workbench</div>
+    <h2 class="chapter-title">Test the Deterministic Verification Layer</h2>
+    <p class="panel-sub">Deterministic guardrails block hallucinated revisions before invoking costly LLM re-writes. Test ad-copy constraints, equation evaluation, and SAT deductive proof checking live.</p>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3 class="panel-title">Ad-Copy Policy Guardrail (English &amp; CAMERA Japanese)</h3>
+        <p class="panel-sub">Checks East-Asian double-width (weight=2) + ASCII (weight=1) character budgets and required keyword grounding.</p>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" onclick="setAdPreset('en')">Preset: English SaaS Ad</button>
+          <button type="button" class="chip-btn" onclick="setAdPreset('jp')">Preset: CAMERA Japanese</button>
+          <button type="button" class="chip-btn" onclick="setAdPreset('fail')">Preset: Over-Limit Violation</button>
+        </div>
+        <label for="adHeadline">Headline (Max 30 weighted chars)</label>
+        <input id="adHeadline" type="text" value="Flash Sale: AI Cloud GPUs" oninput="runAdVerify()" />
+        <label for="adDesc">Description (Max 90 weighted chars)</label>
+        <textarea id="adDesc" rows="2" oninput="runAdVerify()">Spin up dedicated A100 instances in seconds with zero setup fee and reliable uptime.</textarea>
+        <label for="adKeyword">Required Grounding Keyword</label>
+        <input id="adKeyword" type="text" value="A100" oninput="runAdVerify()" />
+
+        <div class="meter-wrap">
+          <div class="meter-row"><span>Headline Character Budget</span><span id="hCountLabel">0 / 30</span></div>
+          <div class="meter-track"><div class="meter-fill" id="hMeter"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="meter-row"><span>Description Character Budget</span><span id="dCountLabel">0 / 90</span></div>
+          <div class="meter-track"><div class="meter-fill" id="dMeter"></div></div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="runAdVerify()">Run Compliance Check</button>
+        <div class="result-box" id="adResult"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Quantitative &amp; Formal Logic Verifiers</h3>
+        <p class="panel-sub">Catches arithmetic slips and invalid syllogisms via exact expression parsing &amp; countermodel search.</p>
+
+        <div class="chip-row">
+          <button type="button" class="chip-btn" onclick="setMathPreset('(16 - 3 - 4) * 2 = 18')">Valid GSM8K Eq</button>
+          <button type="button" class="chip-btn" onclick="setMathPreset('45 * 1.18 - 12 = 40.0')">Caught Calc Bug</button>
+        </div>
         <label for="mathExpr">Arithmetic / Equation Check</label>
-        <input id="mathExpr" value="(16 - 3 - 4) * 2 = 18" />
-        <button class="action" onclick="runMathVerify()">Verify Math Expression</button>
-        <div id="mathResult" style="margin-top:10px;"></div>
-        <hr style="border-color:var(--border); margin:16px 0;" />
-        <label for="logicPremises">Propositional Logic Premises (one per line, supports -&gt;, &lt;-&gt;, &amp;, |, ~, unicode)</label>
+        <input id="mathExpr" type="text" value="(16 - 3 - 4) * 2 = 18" />
+        <button type="button" class="btn-primary" onclick="runMathVerify()">Verify Math</button>
+        <div class="result-box" id="mathResult"></div>
+
+        <hr style="border:0; border-top:1px solid var(--rule); margin:18px 0;" />
+
+        <div class="chip-row">
+          <button type="button" class="chip-btn" onclick="setLogicPreset('P -> Q\n~Q', '~P')">Modus Tollens (Valid)</button>
+          <button type="button" class="chip-btn" onclick="setLogicPreset('P -> Q\nQ', 'P')">Affirming Consequent (Invalid)</button>
+        </div>
+        <label for="logicPremises">Propositional Premises (<code>-&gt;</code>, <code>&lt;-&gt;</code>, <code>&amp;</code>, <code>|</code>, <code>~</code>)</label>
         <textarea id="logicPremises" rows="2">P -> Q
 ~Q</textarea>
         <label for="logicConclusion">Candidate Conclusion</label>
-        <input id="logicConclusion" value="~P" />
-        <button class="action" onclick="runLogicVerify()">Verify Deductive Validity (Truth-Table SAT)</button>
-        <div id="logicResult" style="margin-top:10px;"></div>
+        <input id="logicConclusion" type="text" value="~P" />
+        <button type="button" class="btn-primary" onclick="runLogicVerify()">Verify Deductive Entailment</button>
+        <div class="result-box" id="logicResult"></div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 4: CASE STUDY, PRD & FIGURES -->
-  <section id="tab-prd" class="tab-panel">
-    <div class="grid2">
-      <div class="card">
-        <h2>Executive Case Study &amp; Condensed PRD</h2>
-        <div class="prd-box">
-          <p><b>Problem:</b> Multi-agent refinement teams frequently flip correct initial drafts into errors (TalkHier <code>174</code> regressions, AgentVerse <code>261</code>) and waste tokens on redundant correlated peers (<i>N</i><sub>eff</sub> = 1.08&ndash;1.43).</p>
-          <p><b>Solution:</b> Disjoint Platt calibration (-65.4% ECE), Ledoit-Wolf redundancy discounting, canonical order-robust set aggregation (0% flips), and conservative <code>LinUCB</code> gating separating deterministic constraint failures from probabilistic LLM checks.</p>
-          <p><b>Product Trade-Off Decision:</b> Iterative tool loops (<code>ReAct</code>) win on CAMERA formatting (<code>80.6%</code> vs <code>67.3%</code>) yet drop 11 long prompts and trigger <code>155</code> harmful flips. Combining our <code>0</code>-regression consensus gate with iterative character trimming in <code>VERIFY_MORE</code> is prioritized as <b>P0 for v3</b>.</p>
-          <p class="small">Full case study &amp; PRD: <a href="https://github.com/MohithChandra07/Talkhier_BTP/blob/main/docs/PRODUCT_CASE_STUDY_AND_PRD.md" target="_blank" rel="noopener" style="color:var(--accent);">docs/PRODUCT_CASE_STUDY_AND_PRD.md</a></p>
+  <!-- 07. CONDENSED PRD, ROADMAP & FIGURE ARCHIVE -->
+  <section id="prd" class="chapter">
+    <div class="eyebrow">Product Specification &amp; Visual Appendix</div>
+    <h2 class="chapter-title">Condensed PRD, RICE v3 Roadmap &amp; 18 Research Figures</h2>
+    <p class="panel-sub">Prioritized next-release initiatives derived directly from empirical error analysis, followed by the full clickable publication figure archive.</p>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3 class="panel-title">Condensed Product Spec</h3>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td><b>Feature</b></td><td>Adaptive Consensus &amp; Deterministic Guardrail Control Plane</td></tr>
+              <tr><td><b>Release Gate</b></td><td>0.00% C&rarr;W flips, &ge; 20% token cut vs. TalkHier, Platt ECE &le; 0.02, 91/91 unit tests green.</td></tr>
+              <tr><td><b>Fast-Path SLA</b></td><td><code>disagreement &lt; 0.18</code> &amp; calibrated score <code>&ge; 7.0</code> exits immediately on Stage 1.</td></tr>
+              <tr><td><b>Leakage Rule</b></td><td>Calibrators, shrinkage &Sigma;, and LinUCB frozen offline on strictly disjoint <code>N=267</code> validation split.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="card">
-        <h2>Hardware &amp; Reproducibility Telemetry</h2>
-        <table id="gpuTable"></table>
+      <div class="panel">
+        <h3 class="panel-title">Prioritized v3 Product Roadmap (RICE)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Prio</th><th>Initiative</th><th>Impact</th><th>Mechanism</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge badge-coral">P0</span></td><td><b>Iterative Trimmer in VERIFY_MORE</b></td><td>+10&ndash;13 pp Ad-Copy</td><td>Length-feedback loop bounded to 3 tries inside existing 0-regression gate.</td></tr>
+              <tr><td><span class="badge badge-ok">P1</span></td><td><b>Pre-Inference Prompt Compressor</b></td><td>100% completion</td><td>Compress &gt;3,200-token ad briefs to avoid 11 context-limit drops seen in ReAct.</td></tr>
+              <tr><td><span class="badge badge-amber">P2</span></td><td><b>Platt-Gated Human Escalation</b></td><td>98.1% Top-20% Acc</td><td>Route lowest-confidence 10&ndash;15% predictions via webhook to human QA.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <h2>Research Figure Gallery (18 Real-Data Figures)</h2>
-      <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
-        <select id="figSelect" onchange="updateFigPreview()" style="max-width:460px;"></select>
+    <div style="margin-top:34px;">
+      <h3 class="panel-title">Full Visual Appendix (18 Measured Charts &mdash; Click Any Figure to Enlarge)</h3>
+      <div class="pill-bar" id="figCatBar">
+        <button class="filter-pill active" onclick="filterFigures('all', this)">All Figures (18)</button>
+        <button class="filter-pill" onclick="filterFigures('perf', this)">Accuracy, Pareto &amp; Revisions</button>
+        <button class="filter-pill" onclick="filterFigures('cal', this)">Calibration &amp; Error Correlation</button>
+        <button class="filter-pill" onclick="filterFigures('robust', this)">Robustness &amp; Bias</button>
+        <button class="filter-pill" onclick="filterFigures('rl', this)">RL Policy &amp; Ablations</button>
       </div>
-      <div class="fig-grid" id="figPreview"></div>
+      <div class="fig-grid" id="figGrid"></div>
     </div>
   </section>
+
 </main>
 
 <footer>
-  TalkHier BTP Portfolio Site &middot; Powered strictly by measured CSV outputs from 4,269 unseen test queries &middot; Static GitHub Pages Edition
+  <span><b>TalkHier AI Product Control</b> &middot; IIM Bodh Gaya DBM Portfolio &middot; Mohith Chandra</span>
+  <span>All quantitative metrics sourced strictly from measured CSVs across 4,269 unseen test queries.</span>
 </footer>
 
+<div class="lightbox" id="lightbox" onclick="if (event.target === this) closeLightbox();">
+  <div class="lightbox-inner">
+    <div class="lightbox-top">
+      <strong id="lbTitle" style="font-size:0.92rem;"></strong>
+      <div style="display:flex; gap:8px;">
+        <button class="chip-btn" onclick="stepLightbox(-1)">Prev</button>
+        <button class="chip-btn" onclick="stepLightbox(1)">Next</button>
+        <button class="chip-btn" onclick="closeLightbox()">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-body">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </div>
+</div>
+
 <script>
+
+const IS_STATIC = true;
+const FIGURES_BASE = './figures/';
 const DATA = {"efficiency": [{"method": "agentverse", "n_datasets": "9", "total_items": "4269", "micro_accuracy": "70.02", "macro_accuracy": "67.72", "helpful_revisions": "312", "harmful_revisions": "261", "helpful_rate_pct": "7.31", "harmful_rate_pct": "6.11", "mean_tokens_per_item": "4140.0", "mean_llm_calls": "5.0", "mean_latency_s": "46.867"}, {"method": "majority", "n_datasets": "9", "total_items": "4269", "micro_accuracy": "69.57", "macro_accuracy": "70.01", "helpful_revisions": "118", "harmful_revisions": "88", "helpful_rate_pct": "2.76", "harmful_rate_pct": "2.06", "mean_tokens_per_item": "2527.4", "mean_llm_calls": "5.0", "mean_latency_s": "20.571"}, {"method": "proposed", "n_datasets": "9", "total_items": "4269", "micro_accuracy": "71.94", "macro_accuracy": "71.32", "helpful_revisions": "112", "harmful_revisions": "0", "helpful_rate_pct": "2.62", "harmful_rate_pct": "0.0", "mean_tokens_per_item": "3714.7", "mean_llm_calls": "5.83", "mean_latency_s": "19.206"}, {"method": "react", "n_datasets": "9", "total_items": "4258", "micro_accuracy": "73.74", "macro_accuracy": "69.79", "helpful_revisions": "321", "harmful_revisions": "155", "helpful_rate_pct": "7.54", "harmful_rate_pct": "3.64", "mean_tokens_per_item": "2419.0", "mean_llm_calls": "3.62", "mean_latency_s": "20.946"}, {"method": "self_refine", "n_datasets": "9", "total_items": "4269", "micro_accuracy": "69.13", "macro_accuracy": "70.44", "helpful_revisions": "12", "harmful_revisions": "12", "helpful_rate_pct": "0.28", "harmful_rate_pct": "0.28", "mean_tokens_per_item": "1217.3", "mean_llm_calls": "2.03", "mean_latency_s": "18.256"}, {"method": "single", "n_datasets": "9", "total_items": "4269", "micro_accuracy": "69.27", "macro_accuracy": "70.19", "helpful_revisions": "0", "harmful_revisions": "0", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_tokens_per_item": "501.2", "mean_llm_calls": "1.0", "mean_latency_s": "11.27"}, {"method": "talkhier", "n_datasets": "9", "total_items": "4269", "micro_accuracy": "68.21", "macro_accuracy": "68.51", "helpful_revisions": "133", "harmful_revisions": "174", "helpful_rate_pct": "3.12", "harmful_rate_pct": "4.08", "mean_tokens_per_item": "4739.7", "mean_llm_calls": "7.08", "mean_latency_s": "25.279"}], "summary_a0": [{"run_id": "camera_agentverse_A0_seed0", "dataset": "camera", "domain": "camera", "method": "agentverse", "ablation": "A0", "n_items": "872", "accuracy": "67.32", "a0_accuracy": "53.56", "helpful_revisions": "166", "harmful_revisions": "46", "retained_correct": "421", "retained_wrong": "239", "helpful_rate_pct": "19.04", "harmful_rate_pct": "5.28", "mean_raw_ece": "0.0978", "mean_cal_ece": "0.0161", "effective_voters_neff": "1.0", "mean_prompt_tokens": "3895.2", "mean_completion_tokens": "776.7", "mean_tokens_per_item": "4671.9", "mean_llm_calls": "5.0", "mean_latency_s": "22.014"}, {"run_id": "camera_majority_A0_seed0", "dataset": "camera", "domain": "camera", "method": "majority", "ablation": "A0", "n_items": "872", "accuracy": "55.5", "a0_accuracy": "54.47", "helpful_revisions": "27", "harmful_revisions": "18", "retained_correct": "457", "retained_wrong": "370", "helpful_rate_pct": "3.1", "harmful_rate_pct": "2.06", "mean_raw_ece": "0.1688", "mean_cal_ece": "0.022", "effective_voters_neff": "3.607", "mean_prompt_tokens": "2642.7", "mean_completion_tokens": "275.9", "mean_tokens_per_item": "2918.6", "mean_llm_calls": "5.0", "mean_latency_s": "5.955"}, {"run_id": "camera_proposed_A0_seed0", "dataset": "camera", "domain": "camera", "method": "proposed", "ablation": "A0", "n_items": "872", "accuracy": "67.32", "a0_accuracy": "54.59", "helpful_revisions": "111", "harmful_revisions": "0", "retained_correct": "476", "retained_wrong": "285", "helpful_rate_pct": "12.73", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1584", "mean_cal_ece": "0.0093", "effective_voters_neff": "1.158", "mean_prompt_tokens": "5415.8", "mean_completion_tokens": "635.3", "mean_tokens_per_item": "6051.1", "mean_llm_calls": "8.67", "mean_latency_s": "16.707"}, {"run_id": "camera_react_A0_seed0", "dataset": "camera", "domain": "camera", "method": "react", "ablation": "A0", "n_items": "861", "accuracy": "80.6", "a0_accuracy": "55.17", "helpful_revisions": "245", "harmful_revisions": "26", "retained_correct": "449", "retained_wrong": "141", "helpful_rate_pct": "28.46", "harmful_rate_pct": "3.02", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "3857.9", "mean_completion_tokens": "602.2", "mean_tokens_per_item": "4460.1", "mean_llm_calls": "4.47", "mean_latency_s": "21.831"}, {"run_id": "camera_self_refine_A0_seed0", "dataset": "camera", "domain": "camera", "method": "self_refine", "ablation": "A0", "n_items": "872", "accuracy": "54.24", "a0_accuracy": "54.13", "helpful_revisions": "11", "harmful_revisions": "10", "retained_correct": "462", "retained_wrong": "389", "helpful_rate_pct": "1.26", "harmful_rate_pct": "1.15", "mean_raw_ece": "0.295", "mean_cal_ece": "0.007", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1182.9", "mean_completion_tokens": "401.9", "mean_tokens_per_item": "1584.9", "mean_llm_calls": "2.14", "mean_latency_s": "13.748"}, {"run_id": "camera_single_A0_seed0", "dataset": "camera", "domain": "camera", "method": "single", "ablation": "A0", "n_items": "872", "accuracy": "55.16", "a0_accuracy": "55.16", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "481", "retained_wrong": "391", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "520.9", "mean_completion_tokens": "55.4", "mean_tokens_per_item": "576.4", "mean_llm_calls": "1.0", "mean_latency_s": "3.877"}, {"run_id": "camera_talkhier_A0_seed0", "dataset": "camera", "domain": "camera", "method": "talkhier", "ablation": "A0", "n_items": "872", "accuracy": "54.82", "a0_accuracy": "54.59", "helpful_revisions": "2", "harmful_revisions": "0", "retained_correct": "476", "retained_wrong": "394", "helpful_rate_pct": "0.23", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.2386", "mean_cal_ece": "0.012", "effective_voters_neff": "1.01", "mean_prompt_tokens": "3006.3", "mean_completion_tokens": "368.2", "mean_tokens_per_item": "3374.5", "mean_llm_calls": "5.15", "mean_latency_s": "8.548"}, {"run_id": "gsm8k_agentverse_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "method": "agentverse", "ablation": "A0", "n_items": "1319", "accuracy": "90.52", "a0_accuracy": "91.28", "helpful_revisions": "20", "harmful_revisions": "30", "retained_correct": "1174", "retained_wrong": "95", "helpful_rate_pct": "1.52", "harmful_rate_pct": "2.27", "mean_raw_ece": "0.2795", "mean_cal_ece": "0.0226", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2395.2", "mean_completion_tokens": "1712.0", "mean_tokens_per_item": "4107.2", "mean_llm_calls": "5.0", "mean_latency_s": "50.978"}, {"run_id": "gsm8k_majority_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "method": "majority", "ablation": "A0", "n_items": "1319", "accuracy": "91.89", "a0_accuracy": "91.66", "helpful_revisions": "13", "harmful_revisions": "10", "retained_correct": "1199", "retained_wrong": "97", "helpful_rate_pct": "0.99", "harmful_rate_pct": "0.76", "mean_raw_ece": "0.2192", "mean_cal_ece": "0.0141", "effective_voters_neff": "1.405", "mean_prompt_tokens": "689.5", "mean_completion_tokens": "1573.3", "mean_tokens_per_item": "2262.8", "mean_llm_calls": "5.0", "mean_latency_s": "22.117"}, {"run_id": "gsm8k_proposed_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "method": "proposed", "ablation": "A0", "n_items": "1319", "accuracy": "91.81", "a0_accuracy": "91.74", "helpful_revisions": "1", "harmful_revisions": "0", "retained_correct": "1210", "retained_wrong": "108", "helpful_rate_pct": "0.08", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0253", "mean_cal_ece": "0.0137", "effective_voters_neff": "1.204", "mean_prompt_tokens": "2220.2", "mean_completion_tokens": "505.3", "mean_tokens_per_item": "2725.6", "mean_llm_calls": "5.01", "mean_latency_s": "20.691"}, {"run_id": "gsm8k_react_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "method": "react", "ablation": "A0", "n_items": "1319", "accuracy": "91.36", "a0_accuracy": "91.58", "helpful_revisions": "12", "harmful_revisions": "15", "retained_correct": "1193", "retained_wrong": "99", "helpful_rate_pct": "0.91", "harmful_rate_pct": "1.14", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1334.5", "mean_completion_tokens": "660.0", "mean_tokens_per_item": "1994.5", "mean_llm_calls": "3.61", "mean_latency_s": "21.574"}, {"run_id": "gsm8k_self_refine_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "method": "self_refine", "ablation": "A0", "n_items": "1319", "accuracy": "91.21", "a0_accuracy": "91.21", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "1203", "retained_wrong": "116", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0621", "mean_cal_ece": "0.0181", "effective_voters_neff": "1.0", "mean_prompt_tokens": "578.0", "mean_completion_tokens": "477.3", "mean_tokens_per_item": "1055.3", "mean_llm_calls": "2.0", "mean_latency_s": "18.153"}, {"run_id": "gsm8k_single_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "method": "single", "ablation": "A0", "n_items": "1319", "accuracy": "91.13", "a0_accuracy": "91.13", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "1202", "retained_wrong": "117", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "130.3", "mean_completion_tokens": "315.0", "mean_tokens_per_item": "445.3", "mean_llm_calls": "1.0", "mean_latency_s": "13.775"}, {"run_id": "gsm8k_talkhier_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "method": "talkhier", "ablation": "A0", "n_items": "1319", "accuracy": "91.74", "a0_accuracy": "91.66", "helpful_revisions": "3", "harmful_revisions": "2", "retained_correct": "1207", "retained_wrong": "107", "helpful_rate_pct": "0.23", "harmful_rate_pct": "0.15", "mean_raw_ece": "0.0174", "mean_cal_ece": "0.0064", "effective_voters_neff": "1.05", "mean_prompt_tokens": "2460.2", "mean_completion_tokens": "552.1", "mean_tokens_per_item": "3012.3", "mean_llm_calls": "5.31", "mean_latency_s": "21.815"}, {"run_id": "math_agentverse_A0_seed0", "dataset": "math", "domain": "math", "method": "agentverse", "ablation": "A0", "n_items": "500", "accuracy": "72.4", "a0_accuracy": "73.6", "helpful_revisions": "25", "harmful_revisions": "31", "retained_correct": "337", "retained_wrong": "107", "helpful_rate_pct": "5.0", "harmful_rate_pct": "6.2", "mean_raw_ece": "0.1027", "mean_cal_ece": "0.024", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2689.2", "mean_completion_tokens": "2777.2", "mean_tokens_per_item": "5466.4", "mean_llm_calls": "5.0", "mean_latency_s": "94.124"}, {"run_id": "math_majority_A0_seed0", "dataset": "math", "domain": "math", "method": "majority", "ablation": "A0", "n_items": "500", "accuracy": "74.6", "a0_accuracy": "72.6", "helpful_revisions": "21", "harmful_revisions": "11", "retained_correct": "352", "retained_wrong": "116", "helpful_rate_pct": "4.2", "harmful_rate_pct": "2.2", "mean_raw_ece": "0.1096", "mean_cal_ece": "0.0144", "effective_voters_neff": "1.558", "mean_prompt_tokens": "737.7", "mean_completion_tokens": "2944.3", "mean_tokens_per_item": "3682.0", "mean_llm_calls": "5.0", "mean_latency_s": "54.582"}, {"run_id": "math_proposed_A0_seed0", "dataset": "math", "domain": "math", "method": "proposed", "ablation": "A0", "n_items": "500", "accuracy": "73.8", "a0_accuracy": "73.8", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "369", "retained_wrong": "131", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1467", "mean_cal_ece": "0.095", "effective_voters_neff": "1.079", "mean_prompt_tokens": "3408.2", "mean_completion_tokens": "856.5", "mean_tokens_per_item": "4264.7", "mean_llm_calls": "5.03", "mean_latency_s": "33.24"}, {"run_id": "math_react_A0_seed0", "dataset": "math", "domain": "math", "method": "react", "ablation": "A0", "n_items": "500", "accuracy": "72.2", "a0_accuracy": "74.6", "helpful_revisions": "14", "harmful_revisions": "26", "retained_correct": "347", "retained_wrong": "113", "helpful_rate_pct": "2.8", "harmful_rate_pct": "5.2", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1654.1", "mean_completion_tokens": "1317.3", "mean_tokens_per_item": "2971.4", "mean_llm_calls": "3.64", "mean_latency_s": "43.162"}, {"run_id": "math_self_refine_A0_seed0", "dataset": "math", "domain": "math", "method": "self_refine", "ablation": "A0", "n_items": "500", "accuracy": "74.0", "a0_accuracy": "74.2", "helpful_revisions": "0", "harmful_revisions": "1", "retained_correct": "370", "retained_wrong": "129", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.2", "mean_raw_ece": "0.1091", "mean_cal_ece": "0.0005", "effective_voters_neff": "1.0", "mean_prompt_tokens": "878.8", "mean_completion_tokens": "898.4", "mean_tokens_per_item": "1777.2", "mean_llm_calls": "2.0", "mean_latency_s": "36.726"}, {"run_id": "math_single_A0_seed0", "dataset": "math", "domain": "math", "method": "single", "ablation": "A0", "n_items": "500", "accuracy": "72.8", "a0_accuracy": "72.8", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "364", "retained_wrong": "136", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "139.9", "mean_completion_tokens": "595.2", "mean_tokens_per_item": "735.1", "mean_llm_calls": "1.0", "mean_latency_s": "29.605"}, {"run_id": "math_talkhier_A0_seed0", "dataset": "math", "domain": "math", "method": "talkhier", "ablation": "A0", "n_items": "500", "accuracy": "74.0", "a0_accuracy": "74.2", "helpful_revisions": "1", "harmful_revisions": "2", "retained_correct": "369", "retained_wrong": "128", "helpful_rate_pct": "0.2", "harmful_rate_pct": "0.4", "mean_raw_ece": "0.1058", "mean_cal_ece": "0.0722", "effective_voters_neff": "1.022", "mean_prompt_tokens": "4087.5", "mean_completion_tokens": "991.9", "mean_tokens_per_item": "5079.4", "mean_llm_calls": "5.58", "mean_latency_s": "44.123"}, {"run_id": "mmlu_college_physics_agentverse_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "method": "agentverse", "ablation": "A0", "n_items": "102", "accuracy": "65.69", "a0_accuracy": "77.45", "helpful_revisions": "3", "harmful_revisions": "15", "retained_correct": "64", "retained_wrong": "20", "helpful_rate_pct": "2.94", "harmful_rate_pct": "14.71", "mean_raw_ece": "0.1412", "mean_cal_ece": "0.0196", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2482.2", "mean_completion_tokens": "1918.7", "mean_tokens_per_item": "4400.9", "mean_llm_calls": "5.0", "mean_latency_s": "80.594"}, {"run_id": "mmlu_college_physics_majority_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "method": "majority", "ablation": "A0", "n_items": "102", "accuracy": "74.51", "a0_accuracy": "75.49", "helpful_revisions": "3", "harmful_revisions": "4", "retained_correct": "73", "retained_wrong": "22", "helpful_rate_pct": "2.94", "harmful_rate_pct": "3.92", "mean_raw_ece": "0.1176", "mean_cal_ece": "0.0275", "effective_voters_neff": "1.624", "mean_prompt_tokens": "949.3", "mean_completion_tokens": "2077.6", "mean_tokens_per_item": "3026.9", "mean_llm_calls": "5.0", "mean_latency_s": "30.981"}, {"run_id": "mmlu_college_physics_proposed_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "method": "proposed", "ablation": "A0", "n_items": "102", "accuracy": "78.43", "a0_accuracy": "78.43", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "80", "retained_wrong": "22", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1336", "mean_cal_ece": "0.0859", "effective_voters_neff": "1.275", "mean_prompt_tokens": "3121.4", "mean_completion_tokens": "712.4", "mean_tokens_per_item": "3833.8", "mean_llm_calls": "5.04", "mean_latency_s": "19.037"}, {"run_id": "mmlu_college_physics_react_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "method": "react", "ablation": "A0", "n_items": "102", "accuracy": "71.57", "a0_accuracy": "81.37", "helpful_revisions": "1", "harmful_revisions": "11", "retained_correct": "72", "retained_wrong": "18", "helpful_rate_pct": "0.98", "harmful_rate_pct": "10.78", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1650.8", "mean_completion_tokens": "674.7", "mean_tokens_per_item": "2325.5", "mean_llm_calls": "3.68", "mean_latency_s": "24.936"}, {"run_id": "mmlu_college_physics_self_refine_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "method": "self_refine", "ablation": "A0", "n_items": "102", "accuracy": "82.35", "a0_accuracy": "82.35", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "84", "retained_wrong": "18", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0265", "mean_cal_ece": "0.0392", "effective_voters_neff": "1.0", "mean_prompt_tokens": "782.5", "mean_completion_tokens": "603.8", "mean_tokens_per_item": "1386.2", "mean_llm_calls": "2.0", "mean_latency_s": "27.478"}, {"run_id": "mmlu_college_physics_single_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "method": "single", "ablation": "A0", "n_items": "102", "accuracy": "80.39", "a0_accuracy": "80.39", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "82", "retained_wrong": "20", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "183.3", "mean_completion_tokens": "414.2", "mean_tokens_per_item": "597.4", "mean_llm_calls": "1.0", "mean_latency_s": "13.364"}, {"run_id": "mmlu_college_physics_talkhier_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "method": "talkhier", "ablation": "A0", "n_items": "102", "accuracy": "77.45", "a0_accuracy": "77.45", "helpful_revisions": "4", "harmful_revisions": "4", "retained_correct": "75", "retained_wrong": "19", "helpful_rate_pct": "3.92", "harmful_rate_pct": "3.92", "mean_raw_ece": "0.1495", "mean_cal_ece": "0.0638", "effective_voters_neff": "1.051", "mean_prompt_tokens": "5333.1", "mean_completion_tokens": "1122.0", "mean_tokens_per_item": "6455.1", "mean_llm_calls": "8.04", "mean_latency_s": "29.981"}, {"run_id": "mmlu_formal_logic_agentverse_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "method": "agentverse", "ablation": "A0", "n_items": "126", "accuracy": "57.14", "a0_accuracy": "59.52", "helpful_revisions": "9", "harmful_revisions": "12", "retained_correct": "63", "retained_wrong": "42", "helpful_rate_pct": "7.14", "harmful_rate_pct": "9.52", "mean_raw_ece": "0.0381", "mean_cal_ece": "0.0476", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2559.9", "mean_completion_tokens": "1948.6", "mean_tokens_per_item": "4508.4", "mean_llm_calls": "5.0", "mean_latency_s": "106.058"}, {"run_id": "mmlu_formal_logic_majority_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "method": "majority", "ablation": "A0", "n_items": "126", "accuracy": "63.49", "a0_accuracy": "58.73", "helpful_revisions": "8", "harmful_revisions": "2", "retained_correct": "72", "retained_wrong": "44", "helpful_rate_pct": "6.35", "harmful_rate_pct": "1.59", "mean_raw_ece": "0.0368", "mean_cal_ece": "0.054", "effective_voters_neff": "1.659", "mean_prompt_tokens": "1044.0", "mean_completion_tokens": "2210.8", "mean_tokens_per_item": "3254.7", "mean_llm_calls": "5.0", "mean_latency_s": "32.383"}, {"run_id": "mmlu_formal_logic_proposed_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "method": "proposed", "ablation": "A0", "n_items": "126", "accuracy": "59.52", "a0_accuracy": "59.52", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "75", "retained_wrong": "51", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1737", "mean_cal_ece": "0.0806", "effective_voters_neff": "1.365", "mean_prompt_tokens": "4078.2", "mean_completion_tokens": "808.4", "mean_tokens_per_item": "4886.7", "mean_llm_calls": "6.02", "mean_latency_s": "26.367"}, {"run_id": "mmlu_formal_logic_react_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "method": "react", "ablation": "A0", "n_items": "126", "accuracy": "53.97", "a0_accuracy": "62.7", "helpful_revisions": "4", "harmful_revisions": "15", "retained_correct": "64", "retained_wrong": "43", "helpful_rate_pct": "3.17", "harmful_rate_pct": "11.9", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1237.7", "mean_completion_tokens": "731.4", "mean_tokens_per_item": "1969.1", "mean_llm_calls": "3.12", "mean_latency_s": "23.016"}, {"run_id": "mmlu_formal_logic_self_refine_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "method": "self_refine", "ablation": "A0", "n_items": "126", "accuracy": "60.32", "a0_accuracy": "60.32", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "76", "retained_wrong": "50", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.2468", "mean_cal_ece": "0.0635", "effective_voters_neff": "1.0", "mean_prompt_tokens": "838.2", "mean_completion_tokens": "583.5", "mean_tokens_per_item": "1421.7", "mean_llm_calls": "2.0", "mean_latency_s": "26.813"}, {"run_id": "mmlu_formal_logic_single_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "method": "single", "ablation": "A0", "n_items": "126", "accuracy": "60.32", "a0_accuracy": "60.32", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "76", "retained_wrong": "50", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "203.2", "mean_completion_tokens": "438.9", "mean_tokens_per_item": "642.1", "mean_llm_calls": "1.0", "mean_latency_s": "14.25"}, {"run_id": "mmlu_formal_logic_talkhier_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "method": "talkhier", "ablation": "A0", "n_items": "126", "accuracy": "60.32", "a0_accuracy": "59.52", "helpful_revisions": "3", "harmful_revisions": "2", "retained_correct": "73", "retained_wrong": "48", "helpful_rate_pct": "2.38", "harmful_rate_pct": "1.59", "mean_raw_ece": "0.1906", "mean_cal_ece": "0.0185", "effective_voters_neff": "1.0", "mean_prompt_tokens": "7894.7", "mean_completion_tokens": "1445.9", "mean_tokens_per_item": "9340.5", "mean_llm_calls": "11.52", "mean_latency_s": "36.345"}, {"run_id": "mmlu_machine_learning_agentverse_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "method": "agentverse", "ablation": "A0", "n_items": "112", "accuracy": "57.14", "a0_accuracy": "66.07", "helpful_revisions": "7", "harmful_revisions": "17", "retained_correct": "57", "retained_wrong": "31", "helpful_rate_pct": "6.25", "harmful_rate_pct": "15.18", "mean_raw_ece": "0.0536", "mean_cal_ece": "0.0714", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2238.0", "mean_completion_tokens": "1294.2", "mean_tokens_per_item": "3532.3", "mean_llm_calls": "5.0", "mean_latency_s": "60.288"}, {"run_id": "mmlu_machine_learning_majority_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "method": "majority", "ablation": "A0", "n_items": "112", "accuracy": "66.96", "a0_accuracy": "63.39", "helpful_revisions": "6", "harmful_revisions": "2", "retained_correct": "69", "retained_wrong": "35", "helpful_rate_pct": "5.36", "harmful_rate_pct": "1.79", "mean_raw_ece": "0.0239", "mean_cal_ece": "0.0464", "effective_voters_neff": "1.362", "mean_prompt_tokens": "910.5", "mean_completion_tokens": "1514.9", "mean_tokens_per_item": "2425.4", "mean_llm_calls": "5.0", "mean_latency_s": "21.589"}, {"run_id": "mmlu_machine_learning_proposed_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "method": "proposed", "ablation": "A0", "n_items": "112", "accuracy": "66.07", "a0_accuracy": "66.07", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "74", "retained_wrong": "38", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1338", "mean_cal_ece": "0.0866", "effective_voters_neff": "1.276", "mean_prompt_tokens": "2646.6", "mean_completion_tokens": "595.8", "mean_tokens_per_item": "3242.5", "mean_llm_calls": "5.03", "mean_latency_s": "14.726"}, {"run_id": "mmlu_machine_learning_react_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "method": "react", "ablation": "A0", "n_items": "112", "accuracy": "55.36", "a0_accuracy": "66.07", "helpful_revisions": "6", "harmful_revisions": "18", "retained_correct": "56", "retained_wrong": "32", "helpful_rate_pct": "5.36", "harmful_rate_pct": "16.07", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1116.0", "mean_completion_tokens": "448.7", "mean_tokens_per_item": "1564.8", "mean_llm_calls": "3.19", "mean_latency_s": "17.594"}, {"run_id": "mmlu_machine_learning_self_refine_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "method": "self_refine", "ablation": "A0", "n_items": "112", "accuracy": "67.86", "a0_accuracy": "67.86", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "76", "retained_wrong": "36", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1692", "mean_cal_ece": "0.128", "effective_voters_neff": "1.0", "mean_prompt_tokens": "657.9", "mean_completion_tokens": "422.0", "mean_tokens_per_item": "1079.9", "mean_llm_calls": "2.02", "mean_latency_s": "19.283"}, {"run_id": "mmlu_machine_learning_single_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "method": "single", "ablation": "A0", "n_items": "112", "accuracy": "66.07", "a0_accuracy": "66.07", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "74", "retained_wrong": "38", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "175.9", "mean_completion_tokens": "298.8", "mean_tokens_per_item": "474.7", "mean_llm_calls": "1.0", "mean_latency_s": "9.607"}, {"run_id": "mmlu_machine_learning_talkhier_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "method": "talkhier", "ablation": "A0", "n_items": "112", "accuracy": "63.39", "a0_accuracy": "66.96", "helpful_revisions": "4", "harmful_revisions": "8", "retained_correct": "67", "retained_wrong": "33", "helpful_rate_pct": "3.57", "harmful_rate_pct": "7.14", "mean_raw_ece": "0.0557", "mean_cal_ece": "0.0324", "effective_voters_neff": "1.0", "mean_prompt_tokens": "4893.0", "mean_completion_tokens": "1002.5", "mean_tokens_per_item": "5895.5", "mean_llm_calls": "8.84", "mean_latency_s": "24.029"}, {"run_id": "mmlu_moral_scenarios_agentverse_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "method": "agentverse", "ablation": "A0", "n_items": "895", "accuracy": "42.12", "a0_accuracy": "45.59", "helpful_revisions": "66", "harmful_revisions": "97", "retained_correct": "311", "retained_wrong": "421", "helpful_rate_pct": "7.37", "harmful_rate_pct": "10.84", "mean_raw_ece": "0.1775", "mean_cal_ece": "0.0169", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2288.7", "mean_completion_tokens": "983.4", "mean_tokens_per_item": "3272.1", "mean_llm_calls": "5.0", "mean_latency_s": "31.199"}, {"run_id": "mmlu_moral_scenarios_majority_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "method": "majority", "ablation": "A0", "n_items": "895", "accuracy": "44.58", "a0_accuracy": "45.59", "helpful_revisions": "29", "harmful_revisions": "38", "retained_correct": "370", "retained_wrong": "458", "helpful_rate_pct": "3.24", "harmful_rate_pct": "4.25", "mean_raw_ece": "0.2251", "mean_cal_ece": "0.0432", "effective_voters_neff": "1.309", "mean_prompt_tokens": "1057.5", "mean_completion_tokens": "901.5", "mean_tokens_per_item": "1958.9", "mean_llm_calls": "5.0", "mean_latency_s": "13.025"}, {"run_id": "mmlu_moral_scenarios_proposed_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "method": "proposed", "ablation": "A0", "n_items": "895", "accuracy": "45.14", "a0_accuracy": "45.14", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "404", "retained_wrong": "491", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.3046", "mean_cal_ece": "0.0207", "effective_voters_neff": "1.273", "mean_prompt_tokens": "2326.9", "mean_completion_tokens": "448.5", "mean_tokens_per_item": "2775.4", "mean_llm_calls": "5.17", "mean_latency_s": "12.332"}, {"run_id": "mmlu_moral_scenarios_react_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "method": "react", "ablation": "A0", "n_items": "895", "accuracy": "45.92", "a0_accuracy": "46.03", "helpful_revisions": "36", "harmful_revisions": "37", "retained_correct": "375", "retained_wrong": "447", "helpful_rate_pct": "4.02", "harmful_rate_pct": "4.13", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1076.6", "mean_completion_tokens": "259.1", "mean_tokens_per_item": "1335.7", "mean_llm_calls": "3.1", "mean_latency_s": "10.181"}, {"run_id": "mmlu_moral_scenarios_self_refine_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "method": "self_refine", "ablation": "A0", "n_items": "895", "accuracy": "44.58", "a0_accuracy": "44.58", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "399", "retained_wrong": "496", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.4042", "mean_cal_ece": "0.0549", "effective_voters_neff": "1.0", "mean_prompt_tokens": "588.7", "mean_completion_tokens": "277.0", "mean_tokens_per_item": "865.7", "mean_llm_calls": "2.0", "mean_latency_s": "12.66"}, {"run_id": "mmlu_moral_scenarios_single_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "method": "single", "ablation": "A0", "n_items": "895", "accuracy": "45.92", "a0_accuracy": "45.92", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "411", "retained_wrong": "484", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "204.5", "mean_completion_tokens": "178.2", "mean_tokens_per_item": "382.7", "mean_llm_calls": "1.0", "mean_latency_s": "5.795"}, {"run_id": "mmlu_moral_scenarios_talkhier_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "method": "talkhier", "ablation": "A0", "n_items": "895", "accuracy": "40.78", "a0_accuracy": "44.25", "helpful_revisions": "107", "harmful_revisions": "138", "retained_correct": "258", "retained_wrong": "392", "helpful_rate_pct": "11.96", "harmful_rate_pct": "15.42", "mean_raw_ece": "0.0952", "mean_cal_ece": "0.0233", "effective_voters_neff": "1.0", "mean_prompt_tokens": "6278.2", "mean_completion_tokens": "1143.0", "mean_tokens_per_item": "7421.2", "mean_llm_calls": "11.21", "mean_latency_s": "34.397"}, {"run_id": "mmlu_us_foreign_policy_agentverse_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "method": "agentverse", "ablation": "A0", "n_items": "100", "accuracy": "81.0", "a0_accuracy": "84.0", "helpful_revisions": "2", "harmful_revisions": "5", "retained_correct": "79", "retained_wrong": "14", "helpful_rate_pct": "2.0", "harmful_rate_pct": "5.0", "mean_raw_ece": "0.2067", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2018.2", "mean_completion_tokens": "1054.2", "mean_tokens_per_item": "3072.3", "mean_llm_calls": "5.0", "mean_latency_s": "44.962"}, {"run_id": "mmlu_us_foreign_policy_majority_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "method": "majority", "ablation": "A0", "n_items": "100", "accuracy": "80.0", "a0_accuracy": "81.0", "helpful_revisions": "1", "harmful_revisions": "2", "retained_correct": "79", "retained_wrong": "18", "helpful_rate_pct": "1.0", "harmful_rate_pct": "2.0", "mean_raw_ece": "0.132", "mean_cal_ece": "0.04", "effective_voters_neff": "1.313", "mean_prompt_tokens": "828.8", "mean_completion_tokens": "1271.7", "mean_tokens_per_item": "2100.4", "mean_llm_calls": "5.0", "mean_latency_s": "17.92"}, {"run_id": "mmlu_us_foreign_policy_proposed_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "method": "proposed", "ablation": "A0", "n_items": "100", "accuracy": "82.0", "a0_accuracy": "82.0", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "82", "retained_wrong": "18", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1593", "mean_cal_ece": "0.1132", "effective_voters_neff": "1.431", "mean_prompt_tokens": "2340.8", "mean_completion_tokens": "505.4", "mean_tokens_per_item": "2846.2", "mean_llm_calls": "5.0", "mean_latency_s": "12.285"}, {"run_id": "mmlu_us_foreign_policy_react_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "method": "react", "ablation": "A0", "n_items": "100", "accuracy": "81.0", "a0_accuracy": "86.0", "helpful_revisions": "0", "harmful_revisions": "5", "retained_correct": "81", "retained_wrong": "14", "helpful_rate_pct": "0.0", "harmful_rate_pct": "5.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "995.5", "mean_completion_tokens": "357.5", "mean_tokens_per_item": "1353.0", "mean_llm_calls": "3.21", "mean_latency_s": "14.717"}, {"run_id": "mmlu_us_foreign_policy_self_refine_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "method": "self_refine", "ablation": "A0", "n_items": "100", "accuracy": "82.0", "a0_accuracy": "82.0", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "82", "retained_wrong": "18", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.03", "mean_cal_ece": "0.04", "effective_voters_neff": "1.0", "mean_prompt_tokens": "571.1", "mean_completion_tokens": "326.2", "mean_tokens_per_item": "897.4", "mean_llm_calls": "2.0", "mean_latency_s": "15.111"}, {"run_id": "mmlu_us_foreign_policy_single_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "method": "single", "ablation": "A0", "n_items": "100", "accuracy": "85.0", "a0_accuracy": "85.0", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "85", "retained_wrong": "15", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "159.2", "mean_completion_tokens": "247.4", "mean_tokens_per_item": "406.5", "mean_llm_calls": "1.0", "mean_latency_s": "7.775"}, {"run_id": "mmlu_us_foreign_policy_talkhier_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "method": "talkhier", "ablation": "A0", "n_items": "100", "accuracy": "78.0", "a0_accuracy": "86.0", "helpful_revisions": "0", "harmful_revisions": "8", "retained_correct": "78", "retained_wrong": "14", "helpful_rate_pct": "0.0", "harmful_rate_pct": "8.0", "mean_raw_ece": "0.2032", "mean_cal_ece": "0.0011", "effective_voters_neff": "1.0", "mean_prompt_tokens": "3940.5", "mean_completion_tokens": "800.6", "mean_tokens_per_item": "4741.1", "mean_llm_calls": "7.75", "mean_latency_s": "19.768"}, {"run_id": "wikiqa_agentverse_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "method": "agentverse", "ablation": "A0", "n_items": "243", "accuracy": "76.13", "a0_accuracy": "73.66", "helpful_revisions": "14", "harmful_revisions": "8", "retained_correct": "171", "retained_wrong": "50", "helpful_rate_pct": "5.76", "harmful_rate_pct": "3.29", "mean_raw_ece": "0.1033", "mean_cal_ece": "0.0351", "effective_voters_neff": "1.0", "mean_prompt_tokens": "2439.6", "mean_completion_tokens": "856.2", "mean_tokens_per_item": "3295.9", "mean_llm_calls": "5.0", "mean_latency_s": "23.962"}, {"run_id": "wikiqa_majority_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "method": "majority", "ablation": "A0", "n_items": "243", "accuracy": "78.6", "a0_accuracy": "74.9", "helpful_revisions": "10", "harmful_revisions": "1", "retained_correct": "181", "retained_wrong": "51", "helpful_rate_pct": "4.12", "harmful_rate_pct": "0.41", "mean_raw_ece": "0.0909", "mean_cal_ece": "0.0228", "effective_voters_neff": "1.244", "mean_prompt_tokens": "1193.5", "mean_completion_tokens": "720.6", "mean_tokens_per_item": "1914.1", "mean_llm_calls": "5.0", "mean_latency_s": "12.565"}, {"run_id": "wikiqa_proposed_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "method": "proposed", "ablation": "A0", "n_items": "243", "accuracy": "77.78", "a0_accuracy": "77.78", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "189", "retained_wrong": "54", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.1124", "mean_cal_ece": "0.0377", "effective_voters_neff": "1.312", "mean_prompt_tokens": "2496.2", "mean_completion_tokens": "449.2", "mean_tokens_per_item": "2945.4", "mean_llm_calls": "5.07", "mean_latency_s": "17.823"}, {"run_id": "wikiqa_react_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "method": "react", "ablation": "A0", "n_items": "243", "accuracy": "76.13", "a0_accuracy": "75.72", "helpful_revisions": "3", "harmful_revisions": "2", "retained_correct": "182", "retained_wrong": "56", "helpful_rate_pct": "1.23", "harmful_rate_pct": "0.82", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "1176.0", "mean_completion_tokens": "273.1", "mean_tokens_per_item": "1449.1", "mean_llm_calls": "3.12", "mean_latency_s": "9.699"}, {"run_id": "wikiqa_self_refine_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "method": "self_refine", "ablation": "A0", "n_items": "243", "accuracy": "77.37", "a0_accuracy": "77.37", "helpful_revisions": "1", "harmful_revisions": "1", "retained_correct": "187", "retained_wrong": "54", "helpful_rate_pct": "0.41", "harmful_rate_pct": "0.41", "mean_raw_ece": "0.0722", "mean_cal_ece": "0.0255", "effective_voters_neff": "1.0", "mean_prompt_tokens": "674.4", "mean_completion_tokens": "263.5", "mean_tokens_per_item": "937.9", "mean_llm_calls": "2.03", "mean_latency_s": "10.119"}, {"run_id": "wikiqa_single_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "method": "single", "ablation": "A0", "n_items": "243", "accuracy": "74.9", "a0_accuracy": "74.9", "helpful_revisions": "0", "harmful_revisions": "0", "retained_correct": "182", "retained_wrong": "61", "helpful_rate_pct": "0.0", "harmful_rate_pct": "0.0", "mean_raw_ece": "0.0", "mean_cal_ece": "0.0", "effective_voters_neff": "1.0", "mean_prompt_tokens": "231.5", "mean_completion_tokens": "195.7", "mean_tokens_per_item": "427.2", "mean_llm_calls": "1.0", "mean_latency_s": "6.429"}, {"run_id": "wikiqa_talkhier_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "method": "talkhier", "ablation": "A0", "n_items": "243", "accuracy": "76.13", "a0_accuracy": "76.54", "helpful_revisions": "9", "harmful_revisions": "10", "retained_correct": "176", "retained_wrong": "48", "helpful_rate_pct": "3.7", "harmful_rate_pct": "4.12", "mean_raw_ece": "0.1071", "mean_cal_ece": "0.0237", "effective_voters_neff": "1.0", "mean_prompt_tokens": "4098.6", "mean_completion_tokens": "701.6", "mean_tokens_per_item": "4800.2", "mean_llm_calls": "7.67", "mean_latency_s": "26.895"}], "pooled_stats": [{"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "talkhier_A0_pooled", "comparison_tag": "talkhier_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "68.21", "delta_pp": "3.72", "ci95_low": "2.67", "ci95_high": "4.78", "discordant_b_prop_wins": "342", "discordant_c_base_wins": "183", "mcnemar_chi2": "47.5505", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "single_A0_pooled", "comparison_tag": "single_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "69.27", "delta_pp": "2.67", "ci95_low": "1.85", "ci95_high": "3.51", "discordant_b_prop_wins": "224", "discordant_c_base_wins": "110", "mcnemar_chi2": "38.2305", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "self_refine_A0_pooled", "comparison_tag": "self_refine_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "69.13", "delta_pp": "2.81", "ci95_low": "1.99", "ci95_high": "3.63", "discordant_b_prop_wins": "220", "discordant_c_base_wins": "100", "mcnemar_chi2": "44.2531", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "majority_A0_pooled", "comparison_tag": "majority_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "69.57", "delta_pp": "2.37", "ci95_low": "1.55", "ci95_high": "3.21", "discordant_b_prop_wins": "215", "discordant_c_base_wins": "114", "mcnemar_chi2": "30.3951", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "react_A0_pooled", "comparison_tag": "react_A0", "n_paired": "4258", "proposed_acc_pct": "71.91", "baseline_acc_pct": "73.74", "delta_pp": "-1.83", "ci95_low": "-2.84", "ci95_high": "-0.87", "discordant_b_prop_wins": "195", "discordant_c_base_wins": "273", "mcnemar_chi2": "12.6688", "mcnemar_p_value": "0.000361", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "agentverse_A0_pooled", "comparison_tag": "agentverse_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "70.02", "delta_pp": "1.92", "ci95_low": "0.8", "ci95_high": "3.02", "discordant_b_prop_wins": "324", "discordant_c_base_wins": "242", "mcnemar_chi2": "11.5919", "mcnemar_p_value": "0.00065", "significant_0_05": "True"}], "stats_all": [{"dataset_domain": "camera", "proposed_run": "camera_proposed_A0_seed0", "baseline_run": "camera_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "872", "proposed_acc_pct": "67.32", "baseline_acc_pct": "67.32", "delta_pp": "0.0", "ci95_low": "-3.21", "ci95_high": "3.1", "discordant_b_prop_wins": "97", "discordant_c_base_wins": "97", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "camera", "proposed_run": "camera_proposed_A0_seed0", "baseline_run": "camera_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "872", "proposed_acc_pct": "67.32", "baseline_acc_pct": "55.5", "delta_pp": "11.81", "ci95_low": "9.29", "ci95_high": "14.45", "discordant_b_prop_wins": "123", "discordant_c_base_wins": "20", "mcnemar_chi2": "72.7552", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "camera", "proposed_run": "camera_proposed_A0_seed0", "baseline_run": "camera_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "861", "proposed_acc_pct": "67.13", "baseline_acc_pct": "80.6", "delta_pp": "-13.47", "ci95_low": "-16.61", "ci95_high": "-10.34", "discordant_b_prop_wins": "46", "discordant_c_base_wins": "162", "mcnemar_chi2": "63.5817", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "camera", "proposed_run": "camera_proposed_A0_seed0", "baseline_run": "camera_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "872", "proposed_acc_pct": "67.32", "baseline_acc_pct": "54.24", "delta_pp": "13.07", "ci95_low": "10.44", "ci95_high": "15.83", "discordant_b_prop_wins": "140", "discordant_c_base_wins": "26", "mcnemar_chi2": "76.9217", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "camera", "proposed_run": "camera_proposed_A0_seed0", "baseline_run": "camera_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "872", "proposed_acc_pct": "67.32", "baseline_acc_pct": "55.16", "delta_pp": "12.16", "ci95_low": "9.63", "ci95_high": "14.79", "discordant_b_prop_wins": "129", "discordant_c_base_wins": "23", "mcnemar_chi2": "72.5329", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "camera", "proposed_run": "camera_proposed_A0_seed0", "baseline_run": "camera_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "872", "proposed_acc_pct": "67.32", "baseline_acc_pct": "54.82", "delta_pp": "12.5", "ci95_low": "10.09", "ci95_high": "15.02", "discordant_b_prop_wins": "124", "discordant_c_base_wins": "15", "mcnemar_chi2": "83.9137", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "1319", "proposed_acc_pct": "91.81", "baseline_acc_pct": "90.52", "delta_pp": "1.29", "ci95_low": "0.23", "ci95_high": "2.35", "discordant_b_prop_wins": "35", "discordant_c_base_wins": "18", "mcnemar_chi2": "4.8302", "mcnemar_p_value": "0.027008", "significant_0_05": "True"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "1319", "proposed_acc_pct": "91.81", "baseline_acc_pct": "91.89", "delta_pp": "-0.08", "ci95_low": "-0.83", "ci95_high": "0.68", "discordant_b_prop_wins": "13", "discordant_c_base_wins": "14", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_proposed_A10_seed0", "comparison_tag": "proposed_A10", "n_paired": "250", "proposed_acc_pct": "93.2", "baseline_acc_pct": "93.2", "delta_pp": "0.0", "ci95_low": "-1.6", "ci95_high": "1.6", "discordant_b_prop_wins": "2", "discordant_c_base_wins": "2", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_proposed_A1_seed0", "comparison_tag": "proposed_A1", "n_paired": "250", "proposed_acc_pct": "93.2", "baseline_acc_pct": "92.4", "delta_pp": "0.8", "ci95_low": "-0.8", "ci95_high": "2.4", "discordant_b_prop_wins": "3", "discordant_c_base_wins": "1", "mcnemar_chi2": "0.25", "mcnemar_p_value": "0.625", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_proposed_A3_seed0", "comparison_tag": "proposed_A3", "n_paired": "250", "proposed_acc_pct": "93.2", "baseline_acc_pct": "92.8", "delta_pp": "0.4", "ci95_low": "-0.8", "ci95_high": "2.0", "discordant_b_prop_wins": "2", "discordant_c_base_wins": "1", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_proposed_A5_seed0", "comparison_tag": "proposed_A5", "n_paired": "250", "proposed_acc_pct": "93.2", "baseline_acc_pct": "93.6", "delta_pp": "-0.4", "ci95_low": "-2.0", "ci95_high": "1.2", "discordant_b_prop_wins": "2", "discordant_c_base_wins": "3", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_proposed_A7_seed0", "comparison_tag": "proposed_A7", "n_paired": "250", "proposed_acc_pct": "93.2", "baseline_acc_pct": "94.0", "delta_pp": "-0.8", "ci95_low": "-2.4", "ci95_high": "0.8", "discordant_b_prop_wins": "1", "discordant_c_base_wins": "3", "mcnemar_chi2": "0.25", "mcnemar_p_value": "0.625", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_proposed_A8_seed0", "comparison_tag": "proposed_A8", "n_paired": "250", "proposed_acc_pct": "93.2", "baseline_acc_pct": "92.8", "delta_pp": "0.4", "ci95_low": "-1.2", "ci95_high": "2.4", "discordant_b_prop_wins": "3", "discordant_c_base_wins": "2", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_proposed_A9_seed0", "comparison_tag": "proposed_A9", "n_paired": "250", "proposed_acc_pct": "93.2", "baseline_acc_pct": "93.2", "delta_pp": "0.0", "ci95_low": "-1.6", "ci95_high": "1.6", "discordant_b_prop_wins": "2", "discordant_c_base_wins": "2", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "1319", "proposed_acc_pct": "91.81", "baseline_acc_pct": "91.36", "delta_pp": "0.45", "ci95_low": "-0.45", "ci95_high": "1.36", "discordant_b_prop_wins": "22", "discordant_c_base_wins": "16", "mcnemar_chi2": "0.6579", "mcnemar_p_value": "0.417692", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "1319", "proposed_acc_pct": "91.81", "baseline_acc_pct": "91.21", "delta_pp": "0.61", "ci95_low": "-0.08", "ci95_high": "1.29", "discordant_b_prop_wins": "14", "discordant_c_base_wins": "6", "mcnemar_chi2": "2.45", "mcnemar_p_value": "0.115318", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "1319", "proposed_acc_pct": "91.81", "baseline_acc_pct": "91.13", "delta_pp": "0.68", "ci95_low": "0.0", "ci95_high": "1.44", "discordant_b_prop_wins": "17", "discordant_c_base_wins": "8", "mcnemar_chi2": "2.56", "mcnemar_p_value": "0.107752", "significant_0_05": "False"}, {"dataset_domain": "gsm8k", "proposed_run": "gsm8k_proposed_A0_seed0", "baseline_run": "gsm8k_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "1319", "proposed_acc_pct": "91.81", "baseline_acc_pct": "91.74", "delta_pp": "0.08", "ci95_low": "-0.68", "ci95_high": "0.83", "discordant_b_prop_wins": "13", "discordant_c_base_wins": "12", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "math", "proposed_run": "math_proposed_A0_seed0", "baseline_run": "math_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "500", "proposed_acc_pct": "73.8", "baseline_acc_pct": "72.4", "delta_pp": "1.4", "ci95_low": "-1.6", "ci95_high": "4.4", "discordant_b_prop_wins": "31", "discordant_c_base_wins": "24", "mcnemar_chi2": "0.6545", "mcnemar_p_value": "0.418754", "significant_0_05": "False"}, {"dataset_domain": "math", "proposed_run": "math_proposed_A0_seed0", "baseline_run": "math_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "500", "proposed_acc_pct": "73.8", "baseline_acc_pct": "74.6", "delta_pp": "-0.8", "ci95_low": "-3.2", "ci95_high": "1.6", "discordant_b_prop_wins": "16", "discordant_c_base_wins": "20", "mcnemar_chi2": "0.25", "mcnemar_p_value": "0.617719", "significant_0_05": "False"}, {"dataset_domain": "math", "proposed_run": "math_proposed_A0_seed0", "baseline_run": "math_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "500", "proposed_acc_pct": "73.8", "baseline_acc_pct": "72.2", "delta_pp": "1.6", "ci95_low": "-1.0", "ci95_high": "4.4", "discordant_b_prop_wins": "28", "discordant_c_base_wins": "20", "mcnemar_chi2": "1.0208", "mcnemar_p_value": "0.312327", "significant_0_05": "False"}, {"dataset_domain": "math", "proposed_run": "math_proposed_A0_seed0", "baseline_run": "math_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "500", "proposed_acc_pct": "73.8", "baseline_acc_pct": "74.0", "delta_pp": "-0.2", "ci95_low": "-2.0", "ci95_high": "1.6", "discordant_b_prop_wins": "10", "discordant_c_base_wins": "11", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "math", "proposed_run": "math_proposed_A0_seed0", "baseline_run": "math_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "500", "proposed_acc_pct": "73.8", "baseline_acc_pct": "72.8", "delta_pp": "1.0", "ci95_low": "-1.2", "ci95_high": "3.2", "discordant_b_prop_wins": "17", "discordant_c_base_wins": "12", "mcnemar_chi2": "0.5517", "mcnemar_p_value": "0.458258", "significant_0_05": "False"}, {"dataset_domain": "math", "proposed_run": "math_proposed_A0_seed0", "baseline_run": "math_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "500", "proposed_acc_pct": "73.8", "baseline_acc_pct": "74.0", "delta_pp": "-0.2", "ci95_low": "-2.0", "ci95_high": "1.6", "discordant_b_prop_wins": "10", "discordant_c_base_wins": "11", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "65.69", "delta_pp": "12.75", "ci95_low": "4.88", "ci95_high": "21.57", "discordant_b_prop_wins": "17", "discordant_c_base_wins": "4", "mcnemar_chi2": "6.8571", "mcnemar_p_value": "0.007197", "significant_0_05": "True"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "74.51", "delta_pp": "3.92", "ci95_low": "-1.96", "ci95_high": "9.8", "discordant_b_prop_wins": "7", "discordant_c_base_wins": "3", "mcnemar_chi2": "0.9", "mcnemar_p_value": "0.34375", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_proposed_A10_seed0", "comparison_tag": "proposed_A10", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "79.41", "delta_pp": "-0.98", "ci95_low": "-6.86", "ci95_high": "4.9", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "5", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_proposed_A1_seed0", "comparison_tag": "proposed_A1", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "78.43", "delta_pp": "0.0", "ci95_low": "-5.88", "ci95_high": "5.88", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_proposed_A3_seed0", "comparison_tag": "proposed_A3", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "79.41", "delta_pp": "-0.98", "ci95_low": "-6.86", "ci95_high": "4.9", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "6", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_proposed_A5_seed0", "comparison_tag": "proposed_A5", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "78.43", "delta_pp": "0.0", "ci95_low": "-5.88", "ci95_high": "5.88", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "5", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_proposed_A7_seed0", "comparison_tag": "proposed_A7", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "76.47", "delta_pp": "1.96", "ci95_low": "-4.9", "ci95_high": "8.82", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "6", "mcnemar_chi2": "0.0714", "mcnemar_p_value": "0.790527", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_proposed_A8_seed0", "comparison_tag": "proposed_A8", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "74.51", "delta_pp": "3.92", "ci95_low": "-2.94", "ci95_high": "10.78", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.75", "mcnemar_p_value": "0.387695", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_proposed_A9_seed0", "comparison_tag": "proposed_A9", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "80.39", "delta_pp": "-1.96", "ci95_low": "-6.86", "ci95_high": "2.94", "discordant_b_prop_wins": "2", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.1667", "mcnemar_p_value": "0.6875", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "71.57", "delta_pp": "6.86", "ci95_low": "0.0", "ci95_high": "13.73", "discordant_b_prop_wins": "10", "discordant_c_base_wins": "3", "mcnemar_chi2": "2.7692", "mcnemar_p_value": "0.092285", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "82.35", "delta_pp": "-3.92", "ci95_low": "-8.82", "ci95_high": "0.0", "discordant_b_prop_wins": "1", "discordant_c_base_wins": "5", "mcnemar_chi2": "1.5", "mcnemar_p_value": "0.21875", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "80.39", "delta_pp": "-1.96", "ci95_low": "-8.82", "ci95_high": "4.9", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "7", "mcnemar_chi2": "0.0833", "mcnemar_p_value": "0.774414", "significant_0_05": "False"}, {"dataset_domain": "mmlu_college_physics", "proposed_run": "mmlu_college_physics_proposed_A0_seed0", "baseline_run": "mmlu_college_physics_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "102", "proposed_acc_pct": "78.43", "baseline_acc_pct": "77.45", "delta_pp": "0.98", "ci95_low": "-5.88", "ci95_high": "7.84", "discordant_b_prop_wins": "7", "discordant_c_base_wins": "6", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "57.14", "delta_pp": "2.38", "ci95_low": "-4.76", "ci95_high": "9.52", "discordant_b_prop_wins": "13", "discordant_c_base_wins": "10", "mcnemar_chi2": "0.1739", "mcnemar_p_value": "0.677639", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "63.49", "delta_pp": "-3.97", "ci95_low": "-9.52", "ci95_high": "1.59", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "9", "mcnemar_chi2": "1.2308", "mcnemar_p_value": "0.266846", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_proposed_A10_seed0", "comparison_tag": "proposed_A10", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "62.7", "delta_pp": "-3.17", "ci95_low": "-8.73", "ci95_high": "2.38", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "8", "mcnemar_chi2": "0.75", "mcnemar_p_value": "0.387695", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_proposed_A1_seed0", "comparison_tag": "proposed_A1", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "57.94", "delta_pp": "1.59", "ci95_low": "-4.76", "ci95_high": "7.94", "discordant_b_prop_wins": "9", "discordant_c_base_wins": "7", "mcnemar_chi2": "0.0625", "mcnemar_p_value": "0.803619", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_proposed_A3_seed0", "comparison_tag": "proposed_A3", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "61.11", "delta_pp": "-1.59", "ci95_low": "-7.14", "ci95_high": "3.97", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "7", "mcnemar_chi2": "0.0833", "mcnemar_p_value": "0.774414", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_proposed_A5_seed0", "comparison_tag": "proposed_A5", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "61.9", "delta_pp": "-2.38", "ci95_low": "-8.73", "ci95_high": "3.17", "discordant_b_prop_wins": "6", "discordant_c_base_wins": "9", "mcnemar_chi2": "0.2667", "mcnemar_p_value": "0.607239", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_proposed_A7_seed0", "comparison_tag": "proposed_A7", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "56.35", "delta_pp": "3.17", "ci95_low": "-2.38", "ci95_high": "8.73", "discordant_b_prop_wins": "9", "discordant_c_base_wins": "5", "mcnemar_chi2": "0.6429", "mcnemar_p_value": "0.42395", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_proposed_A8_seed0", "comparison_tag": "proposed_A8", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "61.11", "delta_pp": "-1.59", "ci95_low": "-7.94", "ci95_high": "4.76", "discordant_b_prop_wins": "7", "discordant_c_base_wins": "9", "mcnemar_chi2": "0.0625", "mcnemar_p_value": "0.803619", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_proposed_A9_seed0", "comparison_tag": "proposed_A9", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "62.7", "delta_pp": "-3.17", "ci95_low": "-7.94", "ci95_high": "1.59", "discordant_b_prop_wins": "3", "discordant_c_base_wins": "7", "mcnemar_chi2": "0.9", "mcnemar_p_value": "0.34375", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "53.97", "delta_pp": "5.56", "ci95_low": "-1.59", "ci95_high": "12.7", "discordant_b_prop_wins": "15", "discordant_c_base_wins": "8", "mcnemar_chi2": "1.5652", "mcnemar_p_value": "0.21004", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "60.32", "delta_pp": "-0.79", "ci95_low": "-6.35", "ci95_high": "4.76", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "6", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "60.32", "delta_pp": "-0.79", "ci95_low": "-5.56", "ci95_high": "3.97", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "5", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_formal_logic", "proposed_run": "mmlu_formal_logic_proposed_A0_seed0", "baseline_run": "mmlu_formal_logic_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "126", "proposed_acc_pct": "59.52", "baseline_acc_pct": "60.32", "delta_pp": "-0.79", "ci95_low": "-7.14", "ci95_high": "5.56", "discordant_b_prop_wins": "7", "discordant_c_base_wins": "8", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_machine_learning", "proposed_run": "mmlu_machine_learning_proposed_A0_seed0", "baseline_run": "mmlu_machine_learning_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "112", "proposed_acc_pct": "66.07", "baseline_acc_pct": "57.14", "delta_pp": "8.93", "ci95_low": "0.0", "ci95_high": "17.86", "discordant_b_prop_wins": "19", "discordant_c_base_wins": "9", "mcnemar_chi2": "2.8929", "mcnemar_p_value": "0.087159", "significant_0_05": "False"}, {"dataset_domain": "mmlu_machine_learning", "proposed_run": "mmlu_machine_learning_proposed_A0_seed0", "baseline_run": "mmlu_machine_learning_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "112", "proposed_acc_pct": "66.07", "baseline_acc_pct": "66.96", "delta_pp": "-0.89", "ci95_low": "-7.14", "ci95_high": "5.36", "discordant_b_prop_wins": "6", "discordant_c_base_wins": "7", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_machine_learning", "proposed_run": "mmlu_machine_learning_proposed_A0_seed0", "baseline_run": "mmlu_machine_learning_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "112", "proposed_acc_pct": "66.07", "baseline_acc_pct": "55.36", "delta_pp": "10.71", "ci95_low": "2.68", "ci95_high": "18.75", "discordant_b_prop_wins": "17", "discordant_c_base_wins": "5", "mcnemar_chi2": "5.5", "mcnemar_p_value": "0.016901", "significant_0_05": "True"}, {"dataset_domain": "mmlu_machine_learning", "proposed_run": "mmlu_machine_learning_proposed_A0_seed0", "baseline_run": "mmlu_machine_learning_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "112", "proposed_acc_pct": "66.07", "baseline_acc_pct": "67.86", "delta_pp": "-1.79", "ci95_low": "-8.04", "ci95_high": "4.46", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "7", "mcnemar_chi2": "0.0833", "mcnemar_p_value": "0.774414", "significant_0_05": "False"}, {"dataset_domain": "mmlu_machine_learning", "proposed_run": "mmlu_machine_learning_proposed_A0_seed0", "baseline_run": "mmlu_machine_learning_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "112", "proposed_acc_pct": "66.07", "baseline_acc_pct": "66.07", "delta_pp": "0.0", "ci95_low": "-5.36", "ci95_high": "4.46", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_machine_learning", "proposed_run": "mmlu_machine_learning_proposed_A0_seed0", "baseline_run": "mmlu_machine_learning_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "112", "proposed_acc_pct": "66.07", "baseline_acc_pct": "63.39", "delta_pp": "2.68", "ci95_low": "-5.36", "ci95_high": "10.71", "discordant_b_prop_wins": "12", "discordant_c_base_wins": "9", "mcnemar_chi2": "0.1905", "mcnemar_p_value": "0.663624", "significant_0_05": "False"}, {"dataset_domain": "mmlu_moral_scenarios", "proposed_run": "mmlu_moral_scenarios_proposed_A0_seed0", "baseline_run": "mmlu_moral_scenarios_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "895", "proposed_acc_pct": "45.14", "baseline_acc_pct": "42.12", "delta_pp": "3.02", "ci95_low": "0.34", "ci95_high": "5.81", "discordant_b_prop_wins": "96", "discordant_c_base_wins": "69", "mcnemar_chi2": "4.097", "mcnemar_p_value": "0.042633", "significant_0_05": "True"}, {"dataset_domain": "mmlu_moral_scenarios", "proposed_run": "mmlu_moral_scenarios_proposed_A0_seed0", "baseline_run": "mmlu_moral_scenarios_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "895", "proposed_acc_pct": "45.14", "baseline_acc_pct": "44.58", "delta_pp": "0.56", "ci95_low": "-1.23", "ci95_high": "2.35", "discordant_b_prop_wins": "37", "discordant_c_base_wins": "32", "mcnemar_chi2": "0.2319", "mcnemar_p_value": "0.630456", "significant_0_05": "False"}, {"dataset_domain": "mmlu_moral_scenarios", "proposed_run": "mmlu_moral_scenarios_proposed_A0_seed0", "baseline_run": "mmlu_moral_scenarios_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "895", "proposed_acc_pct": "45.14", "baseline_acc_pct": "45.92", "delta_pp": "-0.78", "ci95_low": "-2.91", "ci95_high": "1.34", "discordant_b_prop_wins": "45", "discordant_c_base_wins": "52", "mcnemar_chi2": "0.3711", "mcnemar_p_value": "0.54261", "significant_0_05": "False"}, {"dataset_domain": "mmlu_moral_scenarios", "proposed_run": "mmlu_moral_scenarios_proposed_A0_seed0", "baseline_run": "mmlu_moral_scenarios_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "895", "proposed_acc_pct": "45.14", "baseline_acc_pct": "44.58", "delta_pp": "0.56", "ci95_low": "-1.34", "ci95_high": "2.35", "discordant_b_prop_wins": "37", "discordant_c_base_wins": "32", "mcnemar_chi2": "0.2319", "mcnemar_p_value": "0.630456", "significant_0_05": "False"}, {"dataset_domain": "mmlu_moral_scenarios", "proposed_run": "mmlu_moral_scenarios_proposed_A0_seed0", "baseline_run": "mmlu_moral_scenarios_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "895", "proposed_acc_pct": "45.14", "baseline_acc_pct": "45.92", "delta_pp": "-0.78", "ci95_low": "-2.79", "ci95_high": "1.23", "discordant_b_prop_wins": "37", "discordant_c_base_wins": "44", "mcnemar_chi2": "0.4444", "mcnemar_p_value": "0.505236", "significant_0_05": "False"}, {"dataset_domain": "mmlu_moral_scenarios", "proposed_run": "mmlu_moral_scenarios_proposed_A0_seed0", "baseline_run": "mmlu_moral_scenarios_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "895", "proposed_acc_pct": "45.14", "baseline_acc_pct": "40.78", "delta_pp": "4.36", "ci95_low": "0.89", "ci95_high": "7.82", "discordant_b_prop_wins": "150", "discordant_c_base_wins": "111", "mcnemar_chi2": "5.5326", "mcnemar_p_value": "0.018494", "significant_0_05": "True"}, {"dataset_domain": "mmlu_us_foreign_policy", "proposed_run": "mmlu_us_foreign_policy_proposed_A0_seed0", "baseline_run": "mmlu_us_foreign_policy_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "100", "proposed_acc_pct": "82.0", "baseline_acc_pct": "81.0", "delta_pp": "1.0", "ci95_low": "-4.0", "ci95_high": "6.0", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "3", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_us_foreign_policy", "proposed_run": "mmlu_us_foreign_policy_proposed_A0_seed0", "baseline_run": "mmlu_us_foreign_policy_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "100", "proposed_acc_pct": "82.0", "baseline_acc_pct": "80.0", "delta_pp": "2.0", "ci95_low": "-3.0", "ci95_high": "7.0", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "2", "mcnemar_chi2": "0.1667", "mcnemar_p_value": "0.6875", "significant_0_05": "False"}, {"dataset_domain": "mmlu_us_foreign_policy", "proposed_run": "mmlu_us_foreign_policy_proposed_A0_seed0", "baseline_run": "mmlu_us_foreign_policy_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "100", "proposed_acc_pct": "82.0", "baseline_acc_pct": "81.0", "delta_pp": "1.0", "ci95_low": "-4.0", "ci95_high": "6.0", "discordant_b_prop_wins": "4", "discordant_c_base_wins": "3", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_us_foreign_policy", "proposed_run": "mmlu_us_foreign_policy_proposed_A0_seed0", "baseline_run": "mmlu_us_foreign_policy_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "100", "proposed_acc_pct": "82.0", "baseline_acc_pct": "82.0", "delta_pp": "0.0", "ci95_low": "-5.0", "ci95_high": "5.0", "discordant_b_prop_wins": "3", "discordant_c_base_wins": "3", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "mmlu_us_foreign_policy", "proposed_run": "mmlu_us_foreign_policy_proposed_A0_seed0", "baseline_run": "mmlu_us_foreign_policy_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "100", "proposed_acc_pct": "82.0", "baseline_acc_pct": "85.0", "delta_pp": "-3.0", "ci95_low": "-8.0", "ci95_high": "1.0", "discordant_b_prop_wins": "1", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.8", "mcnemar_p_value": "0.375", "significant_0_05": "False"}, {"dataset_domain": "mmlu_us_foreign_policy", "proposed_run": "mmlu_us_foreign_policy_proposed_A0_seed0", "baseline_run": "mmlu_us_foreign_policy_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "100", "proposed_acc_pct": "82.0", "baseline_acc_pct": "78.0", "delta_pp": "4.0", "ci95_low": "-2.0", "ci95_high": "10.0", "discordant_b_prop_wins": "7", "discordant_c_base_wins": "3", "mcnemar_chi2": "0.9", "mcnemar_p_value": "0.34375", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_agentverse_A0_seed0", "comparison_tag": "agentverse_A0", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "76.13", "delta_pp": "1.65", "ci95_low": "-1.65", "ci95_high": "5.35", "discordant_b_prop_wins": "12", "discordant_c_base_wins": "8", "mcnemar_chi2": "0.45", "mcnemar_p_value": "0.503445", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_majority_A0_seed0", "comparison_tag": "majority_A0", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "78.6", "delta_pp": "-0.82", "ci95_low": "-3.7", "ci95_high": "2.06", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "7", "mcnemar_chi2": "0.0833", "mcnemar_p_value": "0.774414", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_proposed_A10_seed0", "comparison_tag": "proposed_A10", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "74.07", "delta_pp": "3.7", "ci95_low": "1.23", "ci95_high": "6.58", "discordant_b_prop_wins": "10", "discordant_c_base_wins": "1", "mcnemar_chi2": "5.8182", "mcnemar_p_value": "0.011719", "significant_0_05": "True"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_proposed_A1_seed0", "comparison_tag": "proposed_A1", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "75.31", "delta_pp": "2.47", "ci95_low": "0.0", "ci95_high": "4.94", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "2", "mcnemar_chi2": "2.5", "mcnemar_p_value": "0.109375", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_proposed_A3_seed0", "comparison_tag": "proposed_A3", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "74.49", "delta_pp": "3.29", "ci95_low": "0.82", "ci95_high": "6.17", "discordant_b_prop_wins": "10", "discordant_c_base_wins": "2", "mcnemar_chi2": "4.0833", "mcnemar_p_value": "0.038574", "significant_0_05": "True"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_proposed_A5_seed0", "comparison_tag": "proposed_A5", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "76.13", "delta_pp": "1.65", "ci95_low": "-1.23", "ci95_high": "4.53", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.75", "mcnemar_p_value": "0.387695", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_proposed_A7_seed0", "comparison_tag": "proposed_A7", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "76.13", "delta_pp": "1.65", "ci95_low": "-1.23", "ci95_high": "4.53", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.75", "mcnemar_p_value": "0.387695", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_proposed_A8_seed0", "comparison_tag": "proposed_A8", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "76.13", "delta_pp": "1.65", "ci95_low": "-1.23", "ci95_high": "4.53", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.75", "mcnemar_p_value": "0.387695", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_proposed_A9_seed0", "comparison_tag": "proposed_A9", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "74.9", "delta_pp": "2.88", "ci95_low": "0.82", "ci95_high": "5.35", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "1", "mcnemar_chi2": "4.0", "mcnemar_p_value": "0.039062", "significant_0_05": "True"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_react_A0_seed0", "comparison_tag": "react_A0", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "76.13", "delta_pp": "1.65", "ci95_low": "-1.23", "ci95_high": "4.53", "discordant_b_prop_wins": "8", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.75", "mcnemar_p_value": "0.387695", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_self_refine_A0_seed0", "comparison_tag": "self_refine_A0", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "77.37", "delta_pp": "0.41", "ci95_low": "-2.06", "ci95_high": "2.88", "discordant_b_prop_wins": "5", "discordant_c_base_wins": "4", "mcnemar_chi2": "0.0", "mcnemar_p_value": "1.0", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_single_A0_seed0", "comparison_tag": "single_A0", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "74.9", "delta_pp": "2.88", "ci95_low": "0.0", "ci95_high": "5.76", "discordant_b_prop_wins": "10", "discordant_c_base_wins": "3", "mcnemar_chi2": "2.7692", "mcnemar_p_value": "0.092285", "significant_0_05": "False"}, {"dataset_domain": "wikiqa", "proposed_run": "wikiqa_proposed_A0_seed0", "baseline_run": "wikiqa_talkhier_A0_seed0", "comparison_tag": "talkhier_A0", "n_paired": "243", "proposed_acc_pct": "77.78", "baseline_acc_pct": "76.13", "delta_pp": "1.65", "ci95_low": "-2.06", "ci95_high": "5.35", "discordant_b_prop_wins": "12", "discordant_c_base_wins": "8", "mcnemar_chi2": "0.45", "mcnemar_p_value": "0.503445", "significant_0_05": "False"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "talkhier_A0_pooled", "comparison_tag": "talkhier_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "68.21", "delta_pp": "3.72", "ci95_low": "2.67", "ci95_high": "4.78", "discordant_b_prop_wins": "342", "discordant_c_base_wins": "183", "mcnemar_chi2": "47.5505", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "single_A0_pooled", "comparison_tag": "single_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "69.27", "delta_pp": "2.67", "ci95_low": "1.85", "ci95_high": "3.51", "discordant_b_prop_wins": "224", "discordant_c_base_wins": "110", "mcnemar_chi2": "38.2305", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "self_refine_A0_pooled", "comparison_tag": "self_refine_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "69.13", "delta_pp": "2.81", "ci95_low": "1.99", "ci95_high": "3.63", "discordant_b_prop_wins": "220", "discordant_c_base_wins": "100", "mcnemar_chi2": "44.2531", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "majority_A0_pooled", "comparison_tag": "majority_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "69.57", "delta_pp": "2.37", "ci95_low": "1.55", "ci95_high": "3.21", "discordant_b_prop_wins": "215", "discordant_c_base_wins": "114", "mcnemar_chi2": "30.3951", "mcnemar_p_value": "0.0", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "react_A0_pooled", "comparison_tag": "react_A0", "n_paired": "4258", "proposed_acc_pct": "71.91", "baseline_acc_pct": "73.74", "delta_pp": "-1.83", "ci95_low": "-2.84", "ci95_high": "-0.87", "discordant_b_prop_wins": "195", "discordant_c_base_wins": "273", "mcnemar_chi2": "12.6688", "mcnemar_p_value": "0.000361", "significant_0_05": "True"}, {"dataset_domain": "OVERALL_POOLED", "proposed_run": "proposed_A0_pooled", "baseline_run": "agentverse_A0_pooled", "comparison_tag": "agentverse_A0", "n_paired": "4269", "proposed_acc_pct": "71.94", "baseline_acc_pct": "70.02", "delta_pp": "1.92", "ci95_low": "0.8", "ci95_high": "3.02", "discordant_b_prop_wins": "324", "discordant_c_base_wins": "242", "mcnemar_chi2": "11.5919", "mcnemar_p_value": "0.00065", "significant_0_05": "True"}], "ablations": [{"run_id": "camera_proposed_A0_seed0", "dataset": "camera", "domain": "camera", "ablation": "A0", "n_items": "872", "accuracy": "67.32", "a0_accuracy": "54.59", "helpful_revisions": "111", "harmful_revisions": "0", "mean_raw_ece": "0.1584", "mean_cal_ece": "0.0093", "mean_tokens_per_item": "6051.1", "mean_latency_s": "16.707"}, {"run_id": "gsm8k_proposed_A0_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A0", "n_items": "1319", "accuracy": "91.81", "a0_accuracy": "91.74", "helpful_revisions": "1", "harmful_revisions": "0", "mean_raw_ece": "0.0253", "mean_cal_ece": "0.0137", "mean_tokens_per_item": "2725.6", "mean_latency_s": "20.691"}, {"run_id": "gsm8k_proposed_A10_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A10", "n_items": "250", "accuracy": "93.2", "a0_accuracy": "93.2", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.017", "mean_cal_ece": "0.039", "mean_tokens_per_item": "2695.5", "mean_latency_s": "12.649"}, {"run_id": "gsm8k_proposed_A1_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A1", "n_items": "250", "accuracy": "92.4", "a0_accuracy": "92.4", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.0206", "mean_cal_ece": "0.0264", "mean_tokens_per_item": "2691.5", "mean_latency_s": "12.625"}, {"run_id": "gsm8k_proposed_A3_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A3", "n_items": "250", "accuracy": "92.8", "a0_accuracy": "92.8", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.0167", "mean_cal_ece": "0.0319", "mean_tokens_per_item": "2703.5", "mean_latency_s": "13.921"}, {"run_id": "gsm8k_proposed_A5_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A5", "n_items": "250", "accuracy": "93.6", "a0_accuracy": "93.6", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.0243", "mean_cal_ece": "0.0391", "mean_tokens_per_item": "2699.7", "mean_latency_s": "14.876"}, {"run_id": "gsm8k_proposed_A7_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A7", "n_items": "250", "accuracy": "94.0", "a0_accuracy": "94.0", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.0182", "mean_cal_ece": "0.0412", "mean_tokens_per_item": "2908.3", "mean_latency_s": "13.642"}, {"run_id": "gsm8k_proposed_A8_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A8", "n_items": "250", "accuracy": "92.8", "a0_accuracy": "93.2", "helpful_revisions": "1", "harmful_revisions": "2", "mean_raw_ece": "0.0216", "mean_cal_ece": "0.0451", "mean_tokens_per_item": "4866.2", "mean_latency_s": "21.762"}, {"run_id": "gsm8k_proposed_A9_seed0", "dataset": "gsm8k", "domain": "gsm8k", "ablation": "A9", "n_items": "250", "accuracy": "93.2", "a0_accuracy": "93.2", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.0185", "mean_cal_ece": "0.0431", "mean_tokens_per_item": "2690.8", "mean_latency_s": "12.874"}, {"run_id": "math_proposed_A0_seed0", "dataset": "math", "domain": "math", "ablation": "A0", "n_items": "500", "accuracy": "73.8", "a0_accuracy": "73.8", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1467", "mean_cal_ece": "0.095", "mean_tokens_per_item": "4264.7", "mean_latency_s": "33.24"}, {"run_id": "mmlu_college_physics_proposed_A0_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A0", "n_items": "102", "accuracy": "78.43", "a0_accuracy": "78.43", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1336", "mean_cal_ece": "0.0859", "mean_tokens_per_item": "3833.8", "mean_latency_s": "19.037"}, {"run_id": "mmlu_college_physics_proposed_A10_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A10", "n_items": "102", "accuracy": "79.41", "a0_accuracy": "79.41", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1063", "mean_cal_ece": "0.0654", "mean_tokens_per_item": "3880.2", "mean_latency_s": "17.708"}, {"run_id": "mmlu_college_physics_proposed_A1_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A1", "n_items": "102", "accuracy": "78.43", "a0_accuracy": "78.43", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1484", "mean_cal_ece": "0.1082", "mean_tokens_per_item": "3949.4", "mean_latency_s": "14.839"}, {"run_id": "mmlu_college_physics_proposed_A3_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A3", "n_items": "102", "accuracy": "79.41", "a0_accuracy": "79.41", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1518", "mean_cal_ece": "0.1204", "mean_tokens_per_item": "3849.3", "mean_latency_s": "17.519"}, {"run_id": "mmlu_college_physics_proposed_A5_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A5", "n_items": "102", "accuracy": "78.43", "a0_accuracy": "78.43", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.136", "mean_cal_ece": "0.1085", "mean_tokens_per_item": "3854.7", "mean_latency_s": "20.312"}, {"run_id": "mmlu_college_physics_proposed_A7_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A7", "n_items": "102", "accuracy": "76.47", "a0_accuracy": "79.41", "helpful_revisions": "2", "harmful_revisions": "5", "mean_raw_ece": "0.1186", "mean_cal_ece": "0.129", "mean_tokens_per_item": "5658.1", "mean_latency_s": "21.524"}, {"run_id": "mmlu_college_physics_proposed_A8_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A8", "n_items": "102", "accuracy": "74.51", "a0_accuracy": "80.39", "helpful_revisions": "0", "harmful_revisions": "6", "mean_raw_ece": "0.136", "mean_cal_ece": "0.1629", "mean_tokens_per_item": "5293.1", "mean_latency_s": "22.129"}, {"run_id": "mmlu_college_physics_proposed_A9_seed0", "dataset": "mmlu", "domain": "college_physics", "ablation": "A9", "n_items": "102", "accuracy": "80.39", "a0_accuracy": "80.39", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1294", "mean_cal_ece": "0.0554", "mean_tokens_per_item": "3868.2", "mean_latency_s": "17.705"}, {"run_id": "mmlu_formal_logic_proposed_A0_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A0", "n_items": "126", "accuracy": "59.52", "a0_accuracy": "59.52", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1737", "mean_cal_ece": "0.0806", "mean_tokens_per_item": "4886.7", "mean_latency_s": "26.367"}, {"run_id": "mmlu_formal_logic_proposed_A10_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A10", "n_items": "126", "accuracy": "62.7", "a0_accuracy": "62.7", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1506", "mean_cal_ece": "0.0864", "mean_tokens_per_item": "4890.7", "mean_latency_s": "18.672"}, {"run_id": "mmlu_formal_logic_proposed_A1_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A1", "n_items": "126", "accuracy": "57.94", "a0_accuracy": "57.94", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1448", "mean_cal_ece": "0.0709", "mean_tokens_per_item": "4956.3", "mean_latency_s": "15.491"}, {"run_id": "mmlu_formal_logic_proposed_A3_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A3", "n_items": "126", "accuracy": "61.11", "a0_accuracy": "61.11", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1392", "mean_cal_ece": "0.0591", "mean_tokens_per_item": "4921.6", "mean_latency_s": "18.394"}, {"run_id": "mmlu_formal_logic_proposed_A5_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A5", "n_items": "126", "accuracy": "61.9", "a0_accuracy": "61.9", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.134", "mean_cal_ece": "0.0864", "mean_tokens_per_item": "4898.0", "mean_latency_s": "21.636"}, {"run_id": "mmlu_formal_logic_proposed_A7_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A7", "n_items": "126", "accuracy": "56.35", "a0_accuracy": "60.32", "helpful_revisions": "3", "harmful_revisions": "8", "mean_raw_ece": "0.1831", "mean_cal_ece": "0.0683", "mean_tokens_per_item": "7816.7", "mean_latency_s": "26.187"}, {"run_id": "mmlu_formal_logic_proposed_A8_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A8", "n_items": "126", "accuracy": "61.11", "a0_accuracy": "61.9", "helpful_revisions": "3", "harmful_revisions": "4", "mean_raw_ece": "0.123", "mean_cal_ece": "0.103", "mean_tokens_per_item": "7182.6", "mean_latency_s": "24.079"}, {"run_id": "mmlu_formal_logic_proposed_A9_seed0", "dataset": "mmlu", "domain": "formal_logic", "ablation": "A9", "n_items": "126", "accuracy": "62.7", "a0_accuracy": "62.7", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1504", "mean_cal_ece": "0.0929", "mean_tokens_per_item": "5017.7", "mean_latency_s": "19.337"}, {"run_id": "mmlu_machine_learning_proposed_A0_seed0", "dataset": "mmlu", "domain": "machine_learning", "ablation": "A0", "n_items": "112", "accuracy": "66.07", "a0_accuracy": "66.07", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1338", "mean_cal_ece": "0.0866", "mean_tokens_per_item": "3242.5", "mean_latency_s": "14.726"}, {"run_id": "mmlu_moral_scenarios_proposed_A0_seed0", "dataset": "mmlu", "domain": "moral_scenarios", "ablation": "A0", "n_items": "895", "accuracy": "45.14", "a0_accuracy": "45.14", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.3046", "mean_cal_ece": "0.0207", "mean_tokens_per_item": "2775.4", "mean_latency_s": "12.332"}, {"run_id": "mmlu_us_foreign_policy_proposed_A0_seed0", "dataset": "mmlu", "domain": "us_foreign_policy", "ablation": "A0", "n_items": "100", "accuracy": "82.0", "a0_accuracy": "82.0", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1593", "mean_cal_ece": "0.1132", "mean_tokens_per_item": "2846.2", "mean_latency_s": "12.285"}, {"run_id": "wikiqa_proposed_A0_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A0", "n_items": "243", "accuracy": "77.78", "a0_accuracy": "77.78", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1124", "mean_cal_ece": "0.0377", "mean_tokens_per_item": "2945.4", "mean_latency_s": "17.823"}, {"run_id": "wikiqa_proposed_A10_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A10", "n_items": "243", "accuracy": "74.07", "a0_accuracy": "74.07", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1048", "mean_cal_ece": "0.0468", "mean_tokens_per_item": "2945.9", "mean_latency_s": "10.23"}, {"run_id": "wikiqa_proposed_A1_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A1", "n_items": "243", "accuracy": "75.31", "a0_accuracy": "75.31", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1002", "mean_cal_ece": "0.0344", "mean_tokens_per_item": "3033.2", "mean_latency_s": "10.603"}, {"run_id": "wikiqa_proposed_A3_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A3", "n_items": "243", "accuracy": "74.49", "a0_accuracy": "74.49", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.0895", "mean_cal_ece": "0.0324", "mean_tokens_per_item": "2954.4", "mean_latency_s": "9.969"}, {"run_id": "wikiqa_proposed_A5_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A5", "n_items": "243", "accuracy": "76.13", "a0_accuracy": "76.13", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.0801", "mean_cal_ece": "0.0906", "mean_tokens_per_item": "2963.8", "mean_latency_s": "11.837"}, {"run_id": "wikiqa_proposed_A7_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A7", "n_items": "243", "accuracy": "76.13", "a0_accuracy": "75.31", "helpful_revisions": "4", "harmful_revisions": "2", "mean_raw_ece": "0.088", "mean_cal_ece": "0.038", "mean_tokens_per_item": "3893.5", "mean_latency_s": "12.09"}, {"run_id": "wikiqa_proposed_A8_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A8", "n_items": "243", "accuracy": "76.13", "a0_accuracy": "74.49", "helpful_revisions": "4", "harmful_revisions": "0", "mean_raw_ece": "0.0874", "mean_cal_ece": "0.0281", "mean_tokens_per_item": "4410.5", "mean_latency_s": "12.865"}, {"run_id": "wikiqa_proposed_A9_seed0", "dataset": "wikiqa", "domain": "wikiqa", "ablation": "A9", "n_items": "243", "accuracy": "74.9", "a0_accuracy": "74.9", "helpful_revisions": "0", "harmful_revisions": "0", "mean_raw_ece": "0.1011", "mean_cal_ece": "0.0501", "mean_tokens_per_item": "2973.4", "mean_latency_s": "10.134"}], "camera": [{"run_id": "camera_agentverse_A0_seed0", "method": "agentverse", "n_items": "872", "pass_rate_pct": "67.32", "bleu4": "0.2561", "rouge1": "0.3916", "rougeL": "0.3689", "ccv_pct": "31.88", "kw_pct": "75.66", "mean_tokens_per_item": "4671.9"}, {"run_id": "camera_majority_A0_seed0", "method": "majority", "n_items": "872", "pass_rate_pct": "55.5", "bleu4": "0.2641", "rouge1": "0.3951", "rougeL": "0.3738", "ccv_pct": "43.12", "kw_pct": "71.67", "mean_tokens_per_item": "2918.6"}, {"run_id": "camera_proposed_A0_seed0", "method": "proposed", "n_items": "872", "pass_rate_pct": "67.32", "bleu4": "0.2661", "rouge1": "0.3947", "rougeL": "0.3725", "ccv_pct": "31.08", "kw_pct": "70.8", "mean_tokens_per_item": "6051.1"}, {"run_id": "camera_react_A0_seed0", "method": "react", "n_items": "861", "pass_rate_pct": "80.6", "bleu4": "0.2526", "rouge1": "0.386", "rougeL": "0.3636", "ccv_pct": "17.77", "kw_pct": "74.72", "mean_tokens_per_item": "4460.1"}, {"run_id": "camera_self_refine_A0_seed0", "method": "self_refine", "n_items": "872", "pass_rate_pct": "54.24", "bleu4": "0.2647", "rouge1": "0.3965", "rougeL": "0.3744", "ccv_pct": "44.84", "kw_pct": "72.0", "mean_tokens_per_item": "1584.9"}, {"run_id": "camera_single_A0_seed0", "method": "single", "n_items": "872", "pass_rate_pct": "55.16", "bleu4": "0.2647", "rouge1": "0.3957", "rougeL": "0.374", "ccv_pct": "43.81", "kw_pct": "71.91", "mean_tokens_per_item": "576.4"}, {"run_id": "camera_talkhier_A0_seed0", "method": "talkhier", "n_items": "872", "pass_rate_pct": "54.82", "bleu4": "0.2661", "rouge1": "0.3964", "rougeL": "0.3744", "ccv_pct": "44.04", "kw_pct": "71.83", "mean_tokens_per_item": "3374.5"}], "wikiqa": [{"run_id": "wikiqa_agentverse_A0_seed0", "method": "agentverse", "n_items": "243", "accuracy": "76.13", "rouge1": "0.8188", "rouge2": "0.7732", "rougeL": "0.8049", "mean_tokens_per_item": "3295.9"}, {"run_id": "wikiqa_majority_A0_seed0", "method": "majority", "n_items": "243", "accuracy": "78.6", "rouge1": "0.8383", "rouge2": "0.7966", "rougeL": "0.8251", "mean_tokens_per_item": "1914.1"}, {"run_id": "wikiqa_proposed_A0_seed0", "method": "proposed", "n_items": "243", "accuracy": "77.78", "rouge1": "0.8312", "rouge2": "0.7887", "rougeL": "0.8178", "mean_tokens_per_item": "2945.4"}, {"run_id": "wikiqa_react_A0_seed0", "method": "react", "n_items": "243", "accuracy": "76.13", "rouge1": "0.8224", "rouge2": "0.7745", "rougeL": "0.8065", "mean_tokens_per_item": "1449.1"}, {"run_id": "wikiqa_self_refine_A0_seed0", "method": "self_refine", "n_items": "243", "accuracy": "77.37", "rouge1": "0.8272", "rouge2": "0.7851", "rougeL": "0.8143", "mean_tokens_per_item": "937.9"}, {"run_id": "wikiqa_single_A0_seed0", "method": "single", "n_items": "243", "accuracy": "74.9", "rouge1": "0.8088", "rouge2": "0.7604", "rougeL": "0.7934", "mean_tokens_per_item": "427.2"}, {"run_id": "wikiqa_talkhier_A0_seed0", "method": "talkhier", "n_items": "243", "accuracy": "76.13", "rouge1": "0.8172", "rouge2": "0.7726", "rougeL": "0.8035", "mean_tokens_per_item": "4800.2"}], "rl_action_distribution": [{"uncertainty_bin": "Low (u < 0.30)", "count": "4365", "ACCEPT_pct": "64.51", "REVISE_pct": "6.37", "VERIFY_MORE_pct": "18.51", "SUPPRESS_pct": "10.61"}, {"uncertainty_bin": "Medium (0.30 <= u < 0.55)", "count": "396", "ACCEPT_pct": "75.25", "REVISE_pct": "0.0", "VERIFY_MORE_pct": "24.24", "SUPPRESS_pct": "0.51"}, {"uncertainty_bin": "High (u >= 0.55)", "count": "800", "ACCEPT_pct": "89.38", "REVISE_pct": "0.0", "VERIFY_MORE_pct": "10.62", "SUPPRESS_pct": "0.0"}], "calibration_bins": [{"bin_center": "0.1", "raw_conf": "0.0", "raw_acc": "0.0", "platt_conf": "", "platt_acc": "", "iso_conf": "0.04999999999999998", "iso_acc": "0.35714285714285715", "raw_ece": "0.0454", "platt_ece": "0.0157", "iso_ece": "0.1177"}, {"bin_center": "0.3", "raw_conf": "0.20833333333333337", "raw_acc": "0.3333333333333333", "platt_conf": "0.29452764754487537", "platt_acc": "0.0", "iso_conf": "0.33769448516198863", "iso_acc": "0.5463917525773195", "raw_ece": "0.0454", "platt_ece": "0.0157", "iso_ece": "0.1177"}, {"bin_center": "0.5", "raw_conf": "0.488235294117647", "raw_acc": "0.38235294117647056", "platt_conf": "0.46837117422131314", "platt_acc": "0.4523809523809524", "iso_conf": "0.5296703296703297", "iso_acc": "0.6373626373626373", "raw_ece": "0.0454", "platt_ece": "0.0157", "iso_ece": "0.1177"}, {"bin_center": "0.7", "raw_conf": "0.7000000000000002", "raw_acc": "0.5485714285714286", "platt_conf": "0.740049861089965", "platt_acc": "0.738498789346247", "iso_conf": "0.7314941529512572", "iso_acc": "0.8325991189427313", "raw_ece": "0.0454", "platt_ece": "0.0157", "iso_ece": "0.1177"}, {"bin_center": "0.9", "raw_conf": "0.876173285198556", "raw_acc": "0.8592057761732852", "platt_conf": "0.889344753195336", "platt_acc": "0.9143426294820717", "iso_conf": "0.9442313840560053", "iso_acc": "0.8554817275747508", "raw_ece": "0.0454", "platt_ece": "0.0157", "iso_ece": "0.1177"}], "risk_coverage": [{"coverage_pct": "20.0", "cal_accuracy_pct": "98.11", "raw_accuracy_pct": "92.45"}, {"coverage_pct": "30.0", "cal_accuracy_pct": "95.0", "raw_accuracy_pct": "92.5"}, {"coverage_pct": "40.0", "cal_accuracy_pct": "94.39", "raw_accuracy_pct": "90.65"}, {"coverage_pct": "50.0", "cal_accuracy_pct": "90.3", "raw_accuracy_pct": "91.04"}, {"coverage_pct": "60.0", "cal_accuracy_pct": "90.62", "raw_accuracy_pct": "89.38"}, {"coverage_pct": "70.0", "cal_accuracy_pct": "89.3", "raw_accuracy_pct": "88.24"}, {"coverage_pct": "80.0", "cal_accuracy_pct": "85.98", "raw_accuracy_pct": "85.05"}, {"coverage_pct": "90.0", "cal_accuracy_pct": "83.33", "raw_accuracy_pct": "81.25"}, {"coverage_pct": "100.0", "cal_accuracy_pct": "79.4", "raw_accuracy_pct": "79.4"}], "correlation_by_domain": [{"domain": "camera", "k_evaluators": "4", "mean_rho": "0.8177", "n_eff": "1.158"}, {"domain": "gsm8k", "k_evaluators": "4", "mean_rho": "0.7741", "n_eff": "1.204"}, {"domain": "math", "k_evaluators": "4", "mean_rho": "0.9025", "n_eff": "1.079"}, {"domain": "college_physics", "k_evaluators": "4", "mean_rho": "0.7128", "n_eff": "1.275"}, {"domain": "formal_logic", "k_evaluators": "5", "mean_rho": "0.6656", "n_eff": "1.365"}, {"domain": "machine_learning", "k_evaluators": "4", "mean_rho": "0.7117", "n_eff": "1.276"}, {"domain": "moral_scenarios", "k_evaluators": "4", "mean_rho": "0.714", "n_eff": "1.273"}, {"domain": "us_foreign_policy", "k_evaluators": "4", "mean_rho": "0.5984", "n_eff": "1.431"}, {"domain": "wikiqa", "k_evaluators": "4", "mean_rho": "0.6829", "n_eff": "1.312"}], "robustness": {"permutation": [{"method": "Unconstrained Serialized LLM Supervisor", "flips": "5", "trials": "75", "flip_rate_pct": "6.67"}, {"method": "Position-Biased Serialized Heuristic", "flips": "17", "trials": "3600", "flip_rate_pct": "0.47"}, {"method": "Order-Robust Set Aggregator (Proposed)", "flips": "0", "trials": "3600", "flip_rate_pct": "0.0"}], "bias": [{"experiment": "position", "condition": "First", "serialized_sway_pct": "30.0", "proposed_sway_pct": "0.0"}, {"experiment": "position", "condition": "Middle", "serialized_sway_pct": "40.0", "proposed_sway_pct": "0.0"}, {"experiment": "position", "condition": "Last", "serialized_sway_pct": "30.0", "proposed_sway_pct": "0.0"}, {"experiment": "verbosity", "condition": "1.0", "serialized_sway_pct": "30.0", "proposed_sway_pct": "0.0"}, {"experiment": "verbosity", "condition": "2.0", "serialized_sway_pct": "50.0", "proposed_sway_pct": "0.0"}, {"experiment": "verbosity", "condition": "4.0", "serialized_sway_pct": "65.0", "proposed_sway_pct": "0.0"}], "faults": [{"fault_rate_pct": "0.0", "proposed_acc_pct": "100.0", "naive_acc_pct": "100.0"}, {"fault_rate_pct": "10.0", "proposed_acc_pct": "100.0", "naive_acc_pct": "95.0"}, {"fault_rate_pct": "20.0", "proposed_acc_pct": "100.0", "naive_acc_pct": "81.11"}, {"fault_rate_pct": "30.0", "proposed_acc_pct": "99.44", "naive_acc_pct": "66.11"}, {"fault_rate_pct": "40.0", "proposed_acc_pct": "100.0", "naive_acc_pct": "59.44"}, {"fault_rate_pct": "50.0", "proposed_acc_pct": "100.0", "naive_acc_pct": "48.33"}, {"fault_rate_pct": "60.0", "proposed_acc_pct": "100.0", "naive_acc_pct": "43.89"}, {"fault_rate_pct": "70.0", "proposed_acc_pct": "99.44", "naive_acc_pct": "30.56"}, {"fault_rate_pct": "80.0", "proposed_acc_pct": "99.44", "naive_acc_pct": "20.0"}], "minority": [{"setup": "Naive Majority", "recovery_rate_pct": "0.0", "recovered": "0", "total": "179"}, {"setup": "TalkHier Prompt / Score Avg", "recovery_rate_pct": "0.0", "recovered": "0", "total": "179"}, {"setup": "Proposed w/o Correlation", "recovery_rate_pct": "0.0", "recovered": "0", "total": "179"}, {"setup": "Proposed w/o Calibration", "recovery_rate_pct": "0.0", "recovered": "0", "total": "179"}, {"setup": "Proposed Full", "recovery_rate_pct": "100.0", "recovered": "179", "total": "179"}]}, "gpu_spec": [{"gpu_index": "0", "gpu_name": "NVIDIA A100-PCIE-40GB", "memory_total_mib": "40960", "memory_used_mib": "26672", "memory_free_mib": "13771", "driver_version": "595.99.02"}, {"gpu_index": "1", "gpu_name": "NVIDIA A100-PCIE-40GB", "memory_total_mib": "40960", "memory_used_mib": "26996", "memory_free_mib": "13446", "driver_version": "595.99.02"}, {"gpu_index": "2", "gpu_name": "NVIDIA A100-PCIE-40GB", "memory_total_mib": "40960", "memory_used_mib": "39310", "memory_free_mib": "1132", "driver_version": "595.99.02"}, {"gpu_index": "3", "gpu_name": "NVIDIA A100-PCIE-40GB", "memory_total_mib": "40960", "memory_used_mib": "36604", "memory_free_mib": "3838", "driver_version": "595.99.02"}, {"gpu_index": "4", "gpu_name": "NVIDIA A100-PCIE-40GB", "memory_total_mib": "40960", "memory_used_mib": "27449", "memory_free_mib": "12993", "driver_version": "595.99.02"}], "figures": ["fig01_mmlu_domain_accuracy.png", "fig02_paired_accuracy_forest.png", "fig03_wikiqa_metric_panels.png", "fig04_accuracy_token_pareto.png", "fig05_revision_transition.png", "fig06_revision_harm_help.png", "fig07_calibration_reliability.png", "fig08_calibration_by_domain.png", "fig09_risk_coverage.png", "fig10_error_correlation_heatmap.png", "fig11_effective_vote_count.png", "fig12_correlated_fault_robustness.png", "fig13_correct_minority_recovery.png", "fig14_permutation_flip_rate.png", "fig15_position_verbosity_bias.png", "fig16_policy_learning_curve.png", "fig17_policy_action_by_uncertainty.png", "fig18_component_ablation.png"]};
-let paretoChartInst = null;
-let domainChartInst = null;
 
-function switchTab(id, btn) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  if (btn) btn.classList.add('active');
+async function loadInitialData() {
+  return DATA;
 }
 
-function init() {
-  renderKPIs();
-  renderEffTable();
-  renderCharts();
-  renderAblationAndRobustness();
-  initGallery();
-  recalcROI();
-  runAdVerify();
-  runMathVerify();
-  runLogicVerify();
-}
-
-function renderKPIs() {
-  const prop = DATA.efficiency.find(r => r.method === 'proposed') || {};
-  const th = DATA.efficiency.find(r => r.method === 'talkhier') || {};
-  const camP = DATA.camera.find(r => r.method === 'proposed') || {};
-  const camT = DATA.camera.find(r => r.method === 'talkhier') || {};
-  const delta = (parseFloat(prop.micro_accuracy || 0) - parseFloat(th.micro_accuracy || 0)).toFixed(2);
-  const kpis = [
-    { t: 'Pooled Micro Accuracy', v: (prop.micro_accuracy || '--') + '%', s: '+' + delta + ' pp vs TalkHier (p < 1e-6)' },
-    { t: 'Harmful Regressions (C -> W)', v: (prop.harmful_revisions || '0') + ' / ' + (prop.total_items || '4269'), s: 'Down from ' + (th.harmful_revisions || '174') + ' in TalkHier' },
-    { t: 'Token Savings vs TalkHier', v: '-21.6%', s: (prop.mean_tokens_per_item || '--') + ' vs ' + (th.mean_tokens_per_item || '--') + ' tok/item' },
-    { t: 'CAMERA Ad Compliance Pass', v: (camP.pass_rate_pct || '--') + '%', s: 'Up from ' + (camT.pass_rate_pct || '--') + '% (+12.50 pp)' },
-    { t: 'Stage-1 Platt Calibration ECE', v: '0.0157', s: '-65.4% error vs raw (0.0454)' },
-  ];
-  document.getElementById('kpiStrip').innerHTML = kpis.map(k =>
-    `<div class="card"><div class="kpi-title">${k.t}</div><div class="kpi-val">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`
-  ).join('');
-}
-
-function recalcROI() {
-  const monthlyQueries = Math.max(1000, parseInt(document.getElementById('monthlyQueries').value || '1000000', 10));
-  const pricePerM = Math.max(0.01, parseFloat(document.getElementById('tokenPrice').value || '0.80'));
-  const baseMeth = document.getElementById('baselineSelect').value;
-
+async function computeROIMode(monthlyQueries, pricePerM, baseMeth) {
   const prop = DATA.efficiency.find(r => r.method === 'proposed');
   const base = DATA.efficiency.find(r => r.method === baseMeth);
-  if (!prop || !base) return;
-
+  if (!prop || !base) return null;
   const pTok = parseFloat(prop.mean_tokens_per_item), bTok = parseFloat(base.mean_tokens_per_item);
   const pAcc = parseFloat(prop.micro_accuracy), bAcc = parseFloat(base.micro_accuracy);
   const pHarm = parseFloat(prop.harmful_rate_pct), bHarm = parseFloat(base.harmful_rate_pct);
   const pLat = parseFloat(prop.mean_latency_s), bLat = parseFloat(base.mean_latency_s);
-
   const pCost = (monthlyQueries * pTok / 1e6) * pricePerM;
   const bCost = (monthlyQueries * bTok / 1e6) * pricePerM;
-  const savings = bCost - pCost;
-  const tokRedPct = bTok > 0 ? (100 * (bTok - pTok) / bTok) : 0;
-  const pReg = monthlyQueries * (pHarm / 100);
   const bReg = monthlyQueries * (bHarm / 100);
-  const latHrs = (monthlyQueries * (bLat - pLat)) / 3600;
-
-  document.getElementById('roiOutput').innerHTML = [
-    ['Accuracy Delta', `${(pAcc - bAcc) >= 0 ? '+' : ''}${(pAcc - bAcc).toFixed(2)} pp`, `${pAcc}% vs ${bAcc}%`],
-    ['Monthly Spend Savings', `$${savings.toLocaleString(undefined, {maximumFractionDigits:2})}`, `${tokRedPct.toFixed(1)}% token delta`],
-    ['Regressions Prevented / Mo', `${Math.round(bReg - pReg).toLocaleString()}`, `${pReg.toFixed(0)} vs ${bReg.toFixed(0)}`],
-    ['Latency Saved / Mo', `${latHrs.toLocaleString(undefined, {maximumFractionDigits:1})} hrs`, 'Across monthly volume'],
-  ].map(([t,v,s]) => `<div class="roi-box"><div class="kpi-title">${t}</div><div style="font-size:1.3rem;font-weight:700;margin:4px 0;">${v}</div><div class="small">${s}</div></div>`).join('');
-}
-
-function renderEffTable() {
-  const pooled = {};
-  (DATA.pooled_stats || []).forEach(r => { pooled[r.comparison_tag.replace('_A0', '')] = r; });
-  const rows = [...DATA.efficiency].sort((a, b) => parseFloat(b.macro_accuracy) - parseFloat(a.macro_accuracy));
-  let html = `<thead><tr><th>Method</th><th>Items</th><th>Micro Acc</th><th>Macro Acc</th><th>Helpful (W-&gt;C)</th><th>Harmful (C-&gt;W)</th><th>Tokens/Item</th><th>Calls</th><th>Latency</th><th>Pooled Delta (Proposed - Method)</th></tr></thead><tbody>`;
-  for (const r of rows) {
-    const p = pooled[r.method];
-    const pTxt = r.method === 'proposed' ? '<span class="pill-ok">Reference System</span>' : (p ? `${parseFloat(p.delta_pp) >= 0 ? '+' : ''}${p.delta_pp} pp [${p.ci95_low}, ${p.ci95_high}] (p=${p.mcnemar_p_value})` : '--');
-    const hBadge = parseInt(r.harmful_revisions, 10) === 0 ? `<span class="pill-ok">0 (0.00%)</span>` : `<span class="pill-bad">${r.harmful_revisions} (${r.harmful_rate_pct}%)</span>`;
-    html += `<tr><td><strong>${r.method}</strong></td><td>${r.total_items}</td><td>${r.micro_accuracy}%</td><td>${r.macro_accuracy}%</td><td>${r.helpful_revisions}</td><td>${hBadge}</td><td>${r.mean_tokens_per_item}</td><td>${r.mean_llm_calls}</td><td>${r.mean_latency_s}s</td><td>${pTxt}</td></tr>`;
-  }
-  document.getElementById('effTable').innerHTML = html + '</tbody>';
-}
-
-function renderCharts() {
-  if (typeof Chart === 'undefined') return;
-  const pts = DATA.efficiency.map(r => ({ label: r.method, x: parseFloat(r.mean_tokens_per_item), y: parseFloat(r.micro_accuracy) }));
-  if (paretoChartInst) paretoChartInst.destroy();
-  paretoChartInst = new Chart(document.getElementById('paretoChart'), {
-    type: 'scatter',
-    data: {
-      datasets: pts.map(p => ({
-        label: p.label,
-        data: [{ x: p.x, y: p.y }],
-        pointRadius: p.label === 'proposed' ? 10 : 7,
-        backgroundColor: p.label === 'proposed' ? '#38bdf8' : (p.label === 'talkhier' ? '#f59e0b' : '#94a3b8'),
-      })),
-    },
-    options: {
-      plugins: { legend: { labels: { color: '#eaf0ff' } } },
-      scales: {
-        x: { title: { display: true, text: 'Mean Tokens / Item', color: '#95a7c8' }, ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
-        y: { title: { display: true, text: 'Pooled Micro Accuracy (%)', color: '#95a7c8' }, ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
-      },
-    },
-  });
-
-  const domOrder = ['formal_logic','college_physics','machine_learning','us_foreign_policy','moral_scenarios','wikiqa','camera','gsm8k','math'];
-  const getAcc = (dom, meth) => {
-    const f = DATA.summary_a0.find(r => (r.dataset === 'mmlu' ? r.domain : r.dataset) === dom && r.method === meth);
-    return f ? parseFloat(f.accuracy) : 0;
+  const pReg = monthlyQueries * (pHarm / 100);
+  return {
+    proposed_accuracy_pct: pAcc,
+    baseline_accuracy_pct: bAcc,
+    accuracy_delta_pp: Number((pAcc - bAcc).toFixed(2)),
+    monthly_savings_usd: Number((bCost - pCost).toFixed(2)),
+    proposed_monthly_cost_usd: Number(pCost.toFixed(2)),
+    baseline_monthly_cost_usd: Number(bCost.toFixed(2)),
+    token_reduction_pct: Number((bTok > 0 ? (100 * (bTok - pTok) / bTok) : 0).toFixed(2)),
+    proposed_harmful_regressions: Number(pReg.toFixed(1)),
+    baseline_harmful_regressions: Number(bReg.toFixed(1)),
+    regressions_prevented: Number((bReg - pReg).toFixed(1)),
+    latency_saved_hours_per_month: Number(((monthlyQueries * (bLat - pLat)) / 3600).toFixed(1)),
   };
-  if (domainChartInst) domainChartInst.destroy();
-  domainChartInst = new Chart(document.getElementById('domainChart'), {
-    type: 'bar',
-    data: {
-      labels: domOrder,
-      datasets: [
-        { label: 'Proposed', data: domOrder.map(d => getAcc(d, 'proposed')), backgroundColor: '#38bdf8' },
-        { label: 'TalkHier (Repro.)', data: domOrder.map(d => getAcc(d, 'talkhier')), backgroundColor: '#f59e0b' },
-        { label: 'Single CoT', data: domOrder.map(d => getAcc(d, 'single')), backgroundColor: '#64748b' },
-      ],
-    },
-    options: {
-      plugins: { legend: { labels: { color: '#eaf0ff' } } },
-      scales: {
-        x: { ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
-        y: { max: 100, ticks: { color: '#95a7c8' }, grid: { color: '#1e293b' } },
-      },
-    },
-  });
-}
-
-function renderAblationAndRobustness() {
-  document.getElementById('riskTable').innerHTML =
-    '<thead><tr><th>Coverage</th><th>Platt Selective Acc</th><th>Raw Score Acc</th></tr></thead><tbody>' +
-    (DATA.risk_coverage || []).map(r => `<tr><td>${r.coverage_pct}%</td><td><b>${r.cal_accuracy_pct}%</b></td><td>${r.raw_accuracy_pct}%</td></tr>`).join('') + '</tbody>';
-
-  document.getElementById('rlDistTable').innerHTML =
-    '<thead><tr><th>Uncertainty Bin</th><th>Count</th><th>ACCEPT</th><th>VERIFY_MORE</th><th>SUPPRESS</th><th>REVISE</th></tr></thead><tbody>' +
-    (DATA.rl_action_distribution || []).map(r => `<tr><td>${r.uncertainty_bin}</td><td>${r.count}</td><td>${r.ACCEPT_pct}%</td><td>${r.VERIFY_MORE_pct}%</td><td>${r.SUPPRESS_pct}%</td><td>${r.REVISE_pct}%</td></tr>`).join('') + '</tbody>';
-
-  const permRows = (DATA.robustness.permutation || []).map(r => `<tr><td>Perm: ${r.method}</td><td><b>${r.flip_rate_pct}%</b> (${r.flips}/${r.trials})</td></tr>`).join('');
-  const biasRows = (DATA.robustness.bias || []).map(r => `<tr><td>Bias (${r.experiment}: ${r.condition})</td><td>Serialized <b>${r.serialized_sway_pct}%</b> vs Proposed <b>${r.proposed_sway_pct}%</b></td></tr>`).join('');
-  document.getElementById('robustPermBiasTable').innerHTML = '<thead><tr><th>Stress Condition</th><th>Result</th></tr></thead><tbody>' + permRows + biasRows + '</tbody>';
-
-  const minRows = (DATA.robustness.minority || []).map(r => `<tr><td>Minority (${r.setup})</td><td><b>${r.recovery_rate_pct}%</b> (${r.recovered}/${r.total})</td></tr>`).join('');
-  const cfRows = (DATA.robustness.faults || []).filter(r => ['0.0','40.0','80.0'].includes(String(r.fault_rate_pct))).map(r => `<tr><td>Fault Rate ${r.fault_rate_pct}%</td><td>Proposed <b>${r.proposed_acc_pct}%</b> vs Naive <b>${r.naive_acc_pct}%</b></td></tr>`).join('');
-  document.getElementById('robustMinTable').innerHTML = '<thead><tr><th>Adversarial Scenario</th><th>Accuracy / Recovery</th></tr></thead><tbody>' + minRows + cfRows + '</tbody>';
-
-  const ablRows = (DATA.ablations || []).filter(r => ['mmlu','wikiqa','gsm8k'].includes(r.dataset) && ['formal_logic','college_physics','wikiqa','gsm8k'].includes(r.domain));
-  document.getElementById('ablationTable').innerHTML =
-    '<thead><tr><th>Domain</th><th>Ablation</th><th>N</th><th>Acc</th><th>Help</th><th>Harm</th><th>Tokens</th><th>Cal ECE</th></tr></thead><tbody>' +
-    ablRows.map(r => `<tr><td>${r.domain}</td><td><b>${r.ablation}</b></td><td>${r.n_items}</td><td>${r.accuracy}%</td><td>${r.helpful_revisions}</td><td>${parseInt(r.harmful_revisions,10) === 0 ? '<span class="pill-ok">0</span>' : '<span class="pill-bad">'+r.harmful_revisions+'</span>'}</td><td>${r.mean_tokens_per_item}</td><td>${r.mean_cal_ece}</td></tr>`).join('') + '</tbody>';
-
-  document.getElementById('gpuTable').innerHTML =
-    '<thead><tr><th>GPU</th><th>Device</th><th>VRAM Total</th><th>Used</th><th>Driver</th></tr></thead><tbody>' +
-    (DATA.gpu_spec || []).map(r => `<tr><td>GPU ${r.gpu_index}</td><td>${r.gpu_name}</td><td>${r.memory_total_mib} MiB</td><td>${r.memory_used_mib} MiB</td><td>${r.driver_version}</td></tr>`).join('') + '</tbody>';
 }
 
 function countWeightedChars(str) {
@@ -392,40 +842,30 @@ function countWeightedChars(str) {
   return cnt;
 }
 
-function setAdPreset(kind) {
-  const presets = {
-    en: { h: 'Flash Sale: AI Cloud GPUs', d: 'Spin up dedicated A100 instances in seconds with zero setup fee and reliable uptime.', k: 'A100' },
-    jp: { h: '公式オンライン限定キャンペーン', d: '人気アイテムが今だけ特別価格。送料無料でお届けします。', k: '送料無料' },
-    fail: { h: 'Enterprise Cloud AI Platform With Extra Long Promotional Headline Exceeding Limit', d: 'Too long headline fails deterministic CCV character guardrail cleanly before release.', k: 'MissingToken' },
-  };
-  const p = presets[kind] || presets.en;
-  document.getElementById('adHeadline').value = p.h;
-  document.getElementById('adDesc').value = p.d;
-  document.getElementById('adKeyword').value = p.k;
-  runAdVerify();
-}
-
-function runAdVerify() {
-  const h = document.getElementById('adHeadline').value;
-  const d = document.getElementById('adDesc').value;
-  const kw = document.getElementById('adKeyword').value.trim();
-  const hW = countWeightedChars(h), dW = countWeightedChars(d);
+async function verifyAdMode(headline, description, keyword) {
+  const hW = countWeightedChars(headline), dW = countWeightedChars(description);
   const violations = [];
   if (hW === 0 || hW > 30) violations.push(`Headline has ${hW} weighted chars (limit <= 30).`);
   if (dW === 0 || dW > 90) violations.push(`Description has ${dW} weighted chars (limit <= 90).`);
-  const kwTokens = kw ? kw.split(/\s+/).filter(w => w.length >= 2) : [];
-  const combined = `${h} ${d}`;
+  const kwTrim = keyword.trim();
+  const kwTokens = kwTrim ? kwTrim.split(/\s+/).filter(w => w.length >= 2) : [];
+  const combined = `${headline} ${description}`;
   const kwMatched = kwTokens.filter(w => combined.includes(w)).length;
   const kwOverlap = kwTokens.length ? (kwMatched / kwTokens.length) : 1.0;
   const ok = violations.length === 0;
-  const badge = ok ? '<span class="pill-ok">PASS (CCV=0)</span>' : '<span class="pill-bad">REVISE REQUIRED</span>';
-  const msg = ok ? 'All character constraints satisfied (CCV=0).' : 'Constraint violations detected: ' + violations.join('; ');
-  document.getElementById('adResult').innerHTML = `${badge} &nbsp; Headline: <b>${hW}/30</b> chars | Desc: <b>${dW}/90</b> chars | Keyword Match: <b>${(kwOverlap*100).toFixed(0)}%</b><div class="small" style="margin-top:6px;">${msg}</div>`;
+  return {
+    is_valid: ok,
+    headline_weighted_chars: hW,
+    description_weighted_chars: dW,
+    kw_overlap: kwOverlap,
+    report: ok ? 'All character constraints satisfied (CCV=0).' : 'Constraint violations detected: ' + violations.join('; '),
+  };
 }
 
 function evalArithSafe(exprStr) {
-  const tokens = exprStr.replace(/\s+/g, '').match(/\d+(?:\.\d+)?|[()+\-*/^]/g);
-  if (!tokens || tokens.join('') !== exprStr.replace(/\s+/g, '')) throw new Error('Invalid math characters');
+  const clean = exprStr.replace(/\s+/g, '');
+  const tokens = clean.match(/\d+(?:\.\d+)?|[()+\-*/^]/g);
+  if (!tokens || tokens.join('') !== clean) throw new Error('Invalid math characters');
   let pos = 0;
   function parseExpr() {
     let val = parseTerm();
@@ -467,32 +907,25 @@ function evalArithSafe(exprStr) {
   return res;
 }
 
-function runMathVerify() {
-  const raw = document.getElementById('mathExpr').value.trim();
-  let ok = false, msg = '';
+async function verifyMathMode(expr) {
+  const raw = expr.trim();
   try {
     if (raw.includes('==') || raw.includes('=')) {
       const parts = raw.split(/==|=/);
       if (parts.length !== 2) throw new Error('Expected LHS = RHS');
       const l = evalArithSafe(parts[0]), r = evalArithSafe(parts[1]);
       const eq = Math.abs(l - r) < 1e-9;
-      ok = eq;
-      msg = `Equation holds: ${eq ? 'True' : 'False'} (${l} vs ${r})`;
-    } else {
-      const val = evalArithSafe(raw);
-      ok = true;
-      msg = `Simplified=${val}`;
+      return { valid: eq, evaluation: `Equation holds: ${eq ? 'True' : 'False'} (${l} vs ${r})` };
     }
+    const val = evalArithSafe(raw);
+    return { valid: true, evaluation: `Simplified=${val}` };
   } catch (e) {
-    ok = false;
-    msg = `Eval error: ${e.message}`;
+    return { valid: false, evaluation: `Eval error: ${e.message}` };
   }
-  const badge = ok ? '<span class="pill-ok">VERIFIED</span>' : '<span class="pill-bad">ERROR / DISCREPANCY</span>';
-  document.getElementById('mathResult').innerHTML = `${badge} <span class="small">${msg}</span>`;
 }
 
 function parseBoolAST(formula) {
-  let s = formula
+  const s = formula
     .replace(/\u2194|\u2261|<->/g, '<->')
     .replace(/\u2192|\u2283|->/g, '->')
     .replace(/\u2227|\u2022|\u00b7|&&/g, '&')
@@ -508,7 +941,7 @@ function parseBoolAST(formula) {
     return left;
   }
   function pImp() {
-    let left = pOr();
+    const left = pOr();
     if (toks[i] === '->') { i++; return { op:'IMP', left, right:pImp() }; }
     return left;
   }
@@ -543,10 +976,10 @@ function evalBoolAST(ast, env) {
   return false;
 }
 
-function runLogicVerify() {
+async function verifyLogicMode(premises, conclusion) {
   try {
-    const premLines = document.getElementById('logicPremises').value.replace(/;/g, '\n').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-    const concl = document.getElementById('logicConclusion').value.trim();
+    const premLines = premises.replace(/;/g, '\n').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const concl = conclusion.trim();
     if (!premLines.length || !concl) throw new Error('Enter at least 1 premise and conclusion');
     const premASTs = premLines.map(parseBoolAST);
     const conclAST = parseBoolAST(concl);
@@ -563,28 +996,405 @@ function runLogicVerify() {
       }
     }
     if (counterexample === null) {
-      document.getElementById('logicResult').innerHTML = `<span class="pill-ok">DEDUCTIVELY VALID</span> <span class="small">All ${total} truth assignments satisfy entailment (Premises &amp; ~Conclusion is UNSAT).</span>`;
-    } else {
-      document.getElementById('logicResult').innerHTML = `<span class="pill-bad">INVALID</span> <span class="small">Counterexample falsifies conclusion: <code>${JSON.stringify(counterexample)}</code></span>`;
+      return {
+        is_valid: true,
+        status: 'DEDUCTIVELY VALID',
+        reason: `All ${total} truth assignments satisfy entailment (Premises & ~Conclusion is UNSAT).`,
+        counterexample: null,
+      };
     }
+    return {
+      is_valid: false,
+      status: 'INVALID',
+      reason: 'Counterexample satisfies premises while falsifying conclusion.',
+      counterexample,
+    };
   } catch (e) {
-    document.getElementById('logicResult').innerHTML = `<span class="pill-bad">PARSE_FAILURE</span> <span class="small">${e.message}</span>`;
+    return { is_valid: null, status: 'PARSE_FAILURE', reason: e.message, counterexample: null };
   }
 }
 
-function initGallery() {
-  const sel = document.getElementById('figSelect');
-  sel.innerHTML = DATA.figures.map(f => `<option value="${f}">${f}</option>`).join('');
-  updateFigPreview();
+
+const PIPELINE_STAGES = [
+  {
+    n: 'Stage 01',
+    title: 'Multi-Agent Drafts & Critiques',
+    stat: 'Neff = 1.08–1.43',
+    problem: 'Paying for 4–5 peer critics looks diverse, but pairwise error correlation rho-bar in [0.60, 0.90] collapses 5 judges into barely 1.08–1.43 independent votes while burning ~4,740 tokens/query.',
+    solution: 'Retain compact 120-token structured JSON critiques and apply Ledoit-Wolf covariance shrinkage matrices to discount redundant peer echoes cleanly.',
+  },
+  {
+    n: 'Stage 02',
+    title: 'Disjoint Platt Calibration',
+    stat: 'ECE 0.0454 -> 0.0157',
+    problem: 'Raw 0–10 LLM confidence scores cannot drive production SLAs (raw Moral Scenarios ECE = 0.3046), and non-parametric Isotonic regression overfits finite samples (ECE = 0.1177).',
+    solution: 'Fit parametric Platt scaling strictly on N=267 out-of-fold validation items and freeze weights offline, cutting Stage-1 calibration error by 65.4% with zero leakage.',
+  },
+  {
+    n: 'Stage 03',
+    title: 'Order-Invariant Set Voting',
+    stat: '0.00% Perm Flips',
+    problem: 'Serializing critiques as prose induces 6.67% answer flips under agent shuffling and 30%–65% framing sway under position and verbosity attacks.',
+    solution: 'Sort canonical structured evidence tuples deterministically prior to redundancy-weighted aggregation, achieving 0/3,600 permutation flips and 0.0% framing sway.',
+  },
+  {
+    n: 'Stage 04',
+    title: 'Frozen LinUCB SLA Triage',
+    stat: '94% Fast-Path Low Unc',
+    problem: 'Fixed heuristic thresholds (A7) and naive round-robin/random escalation (A8) caused 4–8 harmful regressions on logic and physics; neural DQN (A9) dropped WikiQA -2.88 pp.',
+    solution: 'Contextual LinUCB bandit (alpha=0.0 at test) routes routine unanimous items directly to ACCEPT in 1 round while flagging genuine conflicts conservatively.',
+  },
+  {
+    n: 'Stage 05',
+    title: 'Asymmetric Verification Gate',
+    stat: '0 / 4,269 Harm',
+    problem: 'Unchecked Revisor stages frequently trust hallucinated peer objections over accurate initial drafts (TalkHier: 174 C->W regressions; AgentVerse: 261).',
+    solution: 'Deterministic failures (CAMERA CCV / SymPy / SAT) trigger targeted Revisor repair (+111 CAMERA fixes, 0 breaks); noisy LLM critiques never overwrite Consensus without strong calibrated margin.',
+  },
+];
+
+const FIGURE_CATALOG = {
+  fig01_mmlu_domain_accuracy.png: { cat: 'perf', title: 'MMLU 5-Domain Accuracy Breakdown' },
+  fig02_paired_accuracy_forest.png: { cat: 'perf', title: 'Paired Accuracy Forest Plot & 95% Bootstrap CIs' },
+  fig03_wikiqa_metric_panels.png: { cat: 'perf', title: 'WikiQA Multi-Metric Breakdown' },
+  fig04_accuracy_token_pareto.png: { cat: 'perf', title: 'Pooled Accuracy vs. Token Spend Pareto Frontier' },
+  fig05_revision_transition.png: { cat: 'perf', title: 'Correct-to-Wrong & Wrong-to-Correct Transition Rates' },
+  fig06_revision_harm_help.png: { cat: 'perf', title: 'Helpful Repairs vs. Harmful Regressions Across 7 Methods' },
+  fig07_calibration_reliability.png: { cat: 'cal', title: 'Platt Scaling vs. Isotonic Reliability Curves' },
+  fig08_calibration_by_domain.png: { cat: 'cal', title: 'Expected Calibration Error (ECE) Across Domains' },
+  fig09_risk_coverage.png: { cat: 'cal', title: 'Selective Accuracy vs. Risk Coverage Curve' },
+  fig10_error_correlation_heatmap.png: { cat: 'cal', title: 'Inter-Agent Error Correlation Matrix' },
+  fig11_effective_vote_count.png: { cat: 'cal', title: 'Nominal Judges vs. Effective Independent Votes (Neff)' },
+  fig12_correlated_fault_robustness.png: { cat: 'robust', title: 'Accuracy Under 0%–80% Correlated Peer Faults' },
+  fig13_correct_minority_recovery.png: { cat: 'robust', title: 'Correct Minority Recovery (179/179)' },
+  fig14_permutation_flip_rate.png: { cat: 'robust', title: 'Permutation Order Flip Stress Test (0/3,600)' },
+  fig15_position_verbosity_bias.png: { cat: 'robust', title: 'Position & Verbosity Sway Susceptibility' },
+  fig16_policy_learning_curve.png: { cat: 'rl', title: 'LinUCB Offline Validation Reward Convergence' },
+  fig17_policy_action_by_uncertainty.png: { cat: 'rl', title: 'Test-Time Routing Decisions by Uncertainty Quantile' },
+  fig18_component_ablation.png: { cat: 'rl', title: 'A0–A9 Multi-Domain Component Ablation Grid' },
+};
+
+let paretoChartInst = null;
+let domainChartInst = null;
+let currentDomainFilter = 'all';
+let currentFigList = [];
+let lightboxIdx = 0;
+
+async function initApp() {
+  await loadInitialData();
+  renderKPIs();
+  renderStage(0);
+  renderEffTable();
+  renderCharts();
+  syncRoiInputs('init');
+  switchEvidenceTab('cal', document.querySelector('#reliability .filter-pill'));
+  runAdVerify();
+  runMathVerify();
+  runLogicVerify();
+  filterFigures('all', document.querySelector('#figCatBar .filter-pill'));
+  setupScrollSpy();
 }
 
-function updateFigPreview() {
-  const chosen = document.getElementById('figSelect').value;
-  const highlights = [chosen, 'fig01_mmlu_domain_accuracy.png', 'fig04_accuracy_token_pareto.png', 'fig18_component_ablation.png'].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 3);
-  document.getElementById('figPreview').innerHTML = highlights.map(f => `<div><div class="small" style="margin-bottom:4px;">${f}</div><img src="./figures/${f}" alt="${f}" /></div>`).join('');
+function setupScrollSpy() {
+  const pills = Array.from(document.querySelectorAll('.nav-pill'));
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        pills.forEach(p => p.classList.toggle('active', p.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  document.querySelectorAll('section.chapter').forEach(s => obs.observe(s));
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowRight') stepLightbox(1);
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+  });
 }
 
-init();
+function renderKPIs() {
+  const prop = DATA.efficiency.find(r => r.method === 'proposed') || {};
+  const th = DATA.efficiency.find(r => r.method === 'talkhier') || {};
+  const camP = DATA.camera.find(r => r.method === 'proposed') || {};
+  const camT = DATA.camera.find(r => r.method === 'talkhier') || {};
+  const delta = (parseFloat(prop.micro_accuracy || 0) - parseFloat(th.micro_accuracy || 0)).toFixed(2);
+  const cards = [
+    { cls: 'accent', lbl: 'Pooled Micro Accuracy', val: `${prop.micro_accuracy || '--'}%`, sub: `+${delta} pp vs TalkHier (p < 1e-6)` },
+    { cls: 'good', lbl: 'Harmful Regressions', val: `${prop.harmful_revisions || '0'} / ${prop.total_items || '4269'}`, sub: `Eliminated from ${th.harmful_revisions || '174'} in TalkHier` },
+    { cls: '', lbl: 'Inference COGS Burn', val: `${Math.round(parseFloat(prop.mean_tokens_per_item || 0)).toLocaleString()} tok`, sub: `-21.6% vs ${Math.round(parseFloat(th.mean_tokens_per_item || 0)).toLocaleString()} tok/item` },
+    { cls: '', lbl: 'CAMERA Ad Compliance', val: `${camP.pass_rate_pct || '--'}%`, sub: `Up from ${camT.pass_rate_pct || '--'}% (+12.50 pp)` },
+    { cls: 'good', lbl: 'Platt Calibration ECE', val: '0.0157', sub: '-65.4% error vs raw (0.0454)' },
+  ];
+  document.getElementById('kpiRibbon').innerHTML = cards.map(c =>
+    `<div class="kpi-cell ${c.cls}"><div class="kpi-label">${c.lbl}</div><div class="kpi-num">${c.val}</div><div class="kpi-delta">${c.sub}</div></div>`
+  ).join('');
+}
+
+function renderStage(idx) {
+  document.getElementById('stageNodes').innerHTML = PIPELINE_STAGES.map((s, i) => `
+    <button type="button" class="stage-btn ${i === idx ? 'active' : ''}" onclick="renderStage(${i})">
+      <div class="stage-num">${s.n}</div>
+      <div class="stage-name">${s.title}</div>
+      <div class="stage-stat">${s.stat}</div>
+    </button>
+  `).join('');
+  const cur = PIPELINE_STAGES[idx];
+  document.getElementById('stageDrawer').innerHTML = `
+    <div>
+      <div class="drawer-tag bad">Baseline Failure Audit (${cur.n})</div>
+      <div style="font-size:0.9rem;">${cur.problem}</div>
+    </div>
+    <div>
+      <div class="drawer-tag fix">Shipped Control Mechanism</div>
+      <div style="font-size:0.9rem;">${cur.solution}</div>
+    </div>
+  `;
+}
+
+function setDomainFilter(kind, btn) {
+  currentDomainFilter = kind;
+  document.querySelectorAll('#domainFilterBar .filter-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderCharts();
+}
+
+function renderCharts() {
+  if (typeof Chart === 'undefined') return;
+  const pts = DATA.efficiency.map(r => ({ label: r.method, x: parseFloat(r.mean_tokens_per_item), y: parseFloat(r.micro_accuracy) }));
+  if (paretoChartInst) paretoChartInst.destroy();
+  paretoChartInst = new Chart(document.getElementById('paretoChart'), {
+    type: 'scatter',
+    data: {
+      datasets: pts.map(p => ({
+        label: p.label,
+        data: [{ x: p.x, y: p.y }],
+        pointRadius: p.label === 'proposed' ? 10 : 7,
+        pointHoverRadius: 11,
+        backgroundColor: p.label === 'proposed' ? '#C85A32' : (p.label === 'talkhier' ? '#B45309' : '#7C7469'),
+      })),
+    },
+    options: {
+      plugins: { legend: { position: 'bottom', labels: { color: '#4B463F', font: { family: 'Plus Jakarta Sans', size: 11 } } } },
+      scales: {
+        x: { title: { display: true, text: 'Mean Tokens / Query', color: '#4B463F' }, ticks: { color: '#57524C' }, grid: { color: '#EFEAE0' } },
+        y: { title: { display: true, text: 'Pooled Micro Accuracy (%)', color: '#4B463F' }, ticks: { color: '#57524C' }, grid: { color: '#EFEAE0' } },
+      },
+    },
+  });
+
+  const filterSets = {
+    all: ['formal_logic','college_physics','machine_learning','us_foreign_policy','moral_scenarios','wikiqa','camera','gsm8k','math'],
+    reasoning: ['formal_logic','college_physics','machine_learning','us_foreign_policy','moral_scenarios','gsm8k','math'],
+    product: ['camera','wikiqa'],
+  };
+  const domOrder = filterSets[currentDomainFilter] || filterSets.all;
+  const getAcc = (dom, meth) => {
+    const f = DATA.summary_a0.find(r => (r.dataset === 'mmlu' ? r.domain : r.dataset) === dom && r.method === meth);
+    return f ? parseFloat(f.accuracy) : 0;
+  };
+  if (domainChartInst) domainChartInst.destroy();
+  domainChartInst = new Chart(document.getElementById('domainChart'), {
+    type: 'bar',
+    data: {
+      labels: domOrder,
+      datasets: [
+        { label: 'Proposed', data: domOrder.map(d => getAcc(d, 'proposed')), backgroundColor: '#C85A32' },
+        { label: 'TalkHier Repro.', data: domOrder.map(d => getAcc(d, 'talkhier')), backgroundColor: '#B45309' },
+        { label: 'AgentVerse', data: domOrder.map(d => getAcc(d, 'agentverse')), backgroundColor: '#1B6B46' },
+        { label: 'Single CoT', data: domOrder.map(d => getAcc(d, 'single')), backgroundColor: '#A8A095' },
+      ],
+    },
+    options: {
+      plugins: { legend: { position: 'bottom', labels: { color: '#4B463F', font: { family: 'Plus Jakarta Sans', size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#57524C' }, grid: { display: false } },
+        y: { max: 100, ticks: { color: '#57524C' }, grid: { color: '#EFEAE0' } },
+      },
+    },
+  });
+}
+
+function renderEffTable() {
+  const pooled = {};
+  (DATA.pooled_stats || []).forEach(r => { pooled[r.comparison_tag.replace('_A0', '')] = r; });
+  const rows = [...DATA.efficiency].sort((a, b) => parseFloat(b.macro_accuracy) - parseFloat(a.macro_accuracy));
+  let html = `<thead><tr><th>Method</th><th>Items</th><th>Micro Acc</th><th>Macro Acc</th><th>Helpful (W&rarr;C)</th><th>Harmful (C&rarr;W)</th><th>Tok/Query</th><th>Latency</th><th>Paired Delta (Proposed &minus; Row)</th></tr></thead><tbody>`;
+  for (const r of rows) {
+    const p = pooled[r.method];
+    const pTxt = r.method === 'proposed'
+      ? '<span class="badge badge-coral">Reference System</span>'
+      : (p ? `${parseFloat(p.delta_pp) >= 0 ? '+' : ''}${p.delta_pp} pp [${p.ci95_low}, ${p.ci95_high}] (p=${p.mcnemar_p_value})` : '--');
+    const hBadge = parseInt(r.harmful_revisions, 10) === 0
+      ? '<span class="badge badge-ok">0 (0.00%)</span>'
+      : `<span class="badge badge-bad">${r.harmful_revisions} (${r.harmful_rate_pct}%)</span>`;
+    html += `<tr class="${r.method === 'proposed' ? 'row-proposed' : ''}"><td><strong>${r.method}</strong></td><td>${r.total_items}</td><td><b>${r.micro_accuracy}%</b></td><td>${r.macro_accuracy}%</td><td>${r.helpful_revisions}</td><td>${hBadge}</td><td>${r.mean_tokens_per_item}</td><td>${r.mean_latency_s}s</td><td>${pTxt}</td></tr>`;
+  }
+  document.getElementById('effTable').innerHTML = html + '</tbody>';
+}
+
+function syncRoiInputs(src) {
+  const vRange = document.getElementById('volumeRange'), vNum = document.getElementById('monthlyQueries');
+  const pRange = document.getElementById('priceRange'), pNum = document.getElementById('tokenPrice');
+  if (src === 'range') { vNum.value = vRange.value; pNum.value = pRange.value; }
+  else if (src === 'num') {
+    vRange.value = Math.min(20000000, Math.max(100000, parseInt(vNum.value || '1000000', 10)));
+    pRange.value = Math.min(5.0, Math.max(0.10, parseFloat(pNum.value || '0.80')));
+  }
+  const q = Math.max(1000, parseInt(vNum.value || '1000000', 10));
+  const p = Math.max(0.01, parseFloat(pNum.value || '0.80'));
+  document.getElementById('volumeLabel').textContent = `${q.toLocaleString()} / mo`;
+  document.getElementById('priceLabel').textContent = `$${p.toFixed(2)} / 1M tok`;
+  recalcROI();
+}
+
+async function recalcROI() {
+  const q = Math.max(1000, parseInt(document.getElementById('monthlyQueries').value || '1000000', 10));
+  const p = Math.max(0.01, parseFloat(document.getElementById('tokenPrice').value || '0.80'));
+  const baseMeth = document.getElementById('baselineSelect').value;
+  const r = await computeROIMode(q, p, baseMeth);
+  if (!r) return;
+  const cards = [
+    { cls: r.accuracy_delta_pp >= 0 ? 'good' : '', lbl: 'Quality Uplift', val: `${r.accuracy_delta_pp >= 0 ? '+' : ''}${r.accuracy_delta_pp.toFixed(2)} pp`, sub: `${r.proposed_accuracy_pct}% vs ${r.baseline_accuracy_pct}%` },
+    { cls: 'accent', lbl: 'Monthly Token Savings', val: `${r.monthly_savings_usd >= 0 ? '+' : ''}$${Number(r.monthly_savings_usd).toLocaleString(undefined,{maximumFractionDigits:2})}`, sub: `${r.token_reduction_pct}% token delta` },
+    { cls: 'good', lbl: 'Broken Replies Prevented', val: `${Math.round(r.regressions_prevented).toLocaleString()}`, sub: `${r.proposed_harmful_regressions} vs ${r.baseline_harmful_regressions}/mo` },
+    { cls: '', lbl: 'Compute Time Saved / Mo', val: `${Number(r.latency_saved_hours_per_month).toLocaleString(undefined,{maximumFractionDigits:1})} hrs`, sub: 'Across selected query volume' },
+  ];
+  document.getElementById('roiOutput').innerHTML = cards.map(c =>
+    `<div class="kpi-cell ${c.cls}"><div class="kpi-label">${c.lbl}</div><div class="kpi-num" style="font-size:1.65rem;">${c.val}</div><div class="kpi-delta">${c.sub}</div></div>`
+  ).join('');
+}
+
+function switchEvidenceTab(kind, btn) {
+  document.querySelectorAll('#reliability .filter-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const box = document.getElementById('evidencePanel');
+
+  if (kind === 'cal') {
+    box.innerHTML = `<h3 class="panel-title">Out-of-Fold Platt Calibration &amp; Selective Risk-Coverage</h3>
+      <p class="panel-sub">Stage-1 Platt ECE = <b>0.0157</b> vs. uncalibrated 0.0454 (-65.4%), avoiding Isotonic overfitting (0.1177) on finite validation data (N=267).</p>
+      <div class="table-wrap"><table><thead><tr><th>Coverage SLA</th><th>Platt Selective Accuracy</th><th>Raw Score Accuracy</th></tr></thead><tbody>` +
+      (DATA.risk_coverage || []).map(r => `<tr><td>${r.coverage_pct}%</td><td><b>${r.cal_accuracy_pct}%</b></td><td>${r.raw_accuracy_pct}%</td></tr>`).join('') + '</tbody></table></div>';
+  } else if (kind === 'rl') {
+    box.innerHTML = `<h3 class="panel-title">Frozen LinUCB Policy Routing by Uncertainty Quantile</h3>
+      <p class="panel-sub">Deterministic inference policy (<code>alpha = 0.0</code>) accepts unambiguous Consensus cheaply and routes uncertain items selectively.</p>
+      <div class="table-wrap"><table><thead><tr><th>Uncertainty Bin</th><th>Count</th><th>ACCEPT</th><th>VERIFY_MORE</th><th>SUPPRESS</th><th>REVISE</th></tr></thead><tbody>` +
+      (DATA.rl_action_distribution || []).map(r => `<tr><td><b>${r.uncertainty_bin}</b></td><td>${r.count}</td><td>${r.ACCEPT_pct}%</td><td>${r.VERIFY_MORE_pct}%</td><td>${r.SUPPRESS_pct}%</td><td>${r.REVISE_pct}%</td></tr>`).join('') + '</tbody></table></div>';
+  } else if (kind === 'robust') {
+    const perm = (DATA.robustness.permutation || []).map(r => `<tr><td>Permutation (${r.method})</td><td><b>${r.flip_rate_pct}%</b> (${r.flips}/${r.trials})</td></tr>`).join('');
+    const bias = (DATA.robustness.bias || []).map(r => `<tr><td>Bias: ${r.experiment} (${r.condition})</td><td>Serialized <b>${r.serialized_sway_pct}%</b> vs Proposed <b>${r.proposed_sway_pct}%</b></td></tr>`).join('');
+    const min = (DATA.robustness.minority || []).map(r => `<tr><td>Minority Recovery (${r.setup})</td><td><b>${r.recovery_rate_pct}%</b> (${r.recovered}/${r.total})</td></tr>`).join('');
+    const fault = (DATA.robustness.faults || []).filter(r => ['0.0','40.0','80.0'].includes(String(r.fault_rate_pct))).map(r => `<tr><td>Correlated Fault Rate ${r.fault_rate_pct}%</td><td>Proposed <b>${r.proposed_acc_pct}%</b> vs Naive <b>${r.naive_acc_pct}%</b></td></tr>`).join('');
+    box.innerHTML = `<h3 class="panel-title">Adversarial Stress-Testing Summary</h3>
+      <p class="panel-sub">Canonical sorting eliminates ordering and framing flips; shrinkage weighting isolates correlated failure cascades.</p>
+      <div class="table-wrap"><table><thead><tr><th>Stress Test</th><th>Measured Outcome</th></tr></thead><tbody>${perm}${bias}${min}${fault}</tbody></table></div>`;
+  } else if (kind === 'ablation') {
+    const abl = (DATA.ablations || []).filter(r => ['mmlu','wikiqa','gsm8k'].includes(r.dataset) && ['formal_logic','college_physics','wikiqa','gsm8k'].includes(r.domain));
+    box.innerHTML = `<h3 class="panel-title">Component Ablations (A0&ndash;A9 Across Reasoning &amp; QA)</h3>
+      <p class="panel-sub">Shows exact contribution of calibration, redundancy discounting, LinUCB routing, and verification vs. heuristic alternatives.</p>
+      <div class="table-wrap"><table><thead><tr><th>Domain</th><th>Ablation</th><th>N</th><th>Acc</th><th>Helpful</th><th>Harmful</th><th>Tok/Query</th><th>Cal ECE</th></tr></thead><tbody>` +
+      abl.map(r => `<tr><td>${r.domain}</td><td><b>${r.ablation}</b></td><td>${r.n_items}</td><td>${r.accuracy}%</td><td>${r.helpful_revisions}</td><td>${parseInt(r.harmful_revisions,10) === 0 ? '<span class="badge badge-ok">0</span>' : '<span class="badge badge-bad">'+r.harmful_revisions+'</span>'}</td><td>${r.mean_tokens_per_item}</td><td>${r.mean_cal_ece}</td></tr>`).join('') + '</tbody></table></div>';
+  } else {
+    box.innerHTML = `<h3 class="panel-title">Matched Cluster Hardware &amp; Reproducibility Log</h3>
+      <p class="panel-sub">All 7 comparators evaluated on identical hardware without prompt or weight leakage.</p>
+      <div class="table-wrap"><table><thead><tr><th>GPU</th><th>Device</th><th>VRAM Total</th><th>VRAM Used</th><th>Driver</th></tr></thead><tbody>` +
+      (DATA.gpu_spec || []).map(r => `<tr><td>GPU ${r.gpu_index}</td><td>${r.gpu_name}</td><td>${r.memory_total_mib} MiB</td><td>${r.memory_used_mib} MiB</td><td>${r.driver_version}</td></tr>`).join('') + '</tbody></table></div>';
+  }
+}
+
+async function setAdPreset(kind) {
+  const presets = {
+    en: { h: 'Flash Sale: AI Cloud GPUs', d: 'Spin up dedicated A100 instances in seconds with zero setup fee and reliable uptime.', k: 'A100' },
+    jp: { h: '\u516c\u5f0f\u30aa\u30f3\u30e9\u30a4\u30f3\u9650\u5b9a\u30ad\u30e3\u30f3\u30da\u30fc\u30f3', d: '\u4eba\u6c17\u30a2\u30a4\u30c6\u30e0\u304c\u4eca\u3060\u3051\u7279\u5225\u4fa1\u683c\u3002\u9001\u6599\u7121\u6599\u3067\u304a\u5c4a\u3051\u3057\u307e\u3059\u3002', k: '\u9001\u6599\u7121\u6599' },
+    fail: { h: 'Enterprise Cloud AI Platform With Extra Long Promotional Headline Exceeding Limit', d: 'Too long headline fails deterministic CCV character guardrail cleanly before release.', k: 'MissingToken' },
+  };
+  const p = presets[kind] || presets.en;
+  document.getElementById('adHeadline').value = p.h;
+  document.getElementById('adDesc').value = p.d;
+  document.getElementById('adKeyword').value = p.k;
+  await runAdVerify();
+}
+
+async function runAdVerify() {
+  const h = document.getElementById('adHeadline').value;
+  const d = document.getElementById('adDesc').value;
+  const k = document.getElementById('adKeyword').value;
+  const r = await verifyAdMode(h, d, k);
+
+  document.getElementById('hCountLabel').textContent = `${r.headline_weighted_chars} / 30`;
+  document.getElementById('dCountLabel').textContent = `${r.description_weighted_chars} / 90`;
+  const hFill = document.getElementById('hMeter'), dFill = document.getElementById('dMeter');
+  hFill.style.width = `${Math.min(100, (r.headline_weighted_chars / 30) * 100)}%`;
+  dFill.style.width = `${Math.min(100, (r.description_weighted_chars / 90) * 100)}%`;
+  hFill.classList.toggle('over', r.headline_weighted_chars > 30 || r.headline_weighted_chars === 0);
+  dFill.classList.toggle('over', r.description_weighted_chars > 90 || r.description_weighted_chars === 0);
+
+  const badge = r.is_valid ? '<span class="badge badge-ok">PASS (CCV=0)</span>' : '<span class="badge badge-bad">REVISE REQUIRED</span>';
+  document.getElementById('adResult').innerHTML = `${badge} &nbsp; Keyword Grounding: <b>${(r.kw_overlap * 100).toFixed(0)}%</b><div style="margin-top:5px; color:var(--ink-soft);">${r.report}</div>`;
+}
+
+function setMathPreset(expr) {
+  document.getElementById('mathExpr').value = expr;
+  runMathVerify();
+}
+
+async function runMathVerify() {
+  const expr = document.getElementById('mathExpr').value;
+  const r = await verifyMathMode(expr);
+  const badge = r.valid ? '<span class="badge badge-ok">VERIFIED</span>' : '<span class="badge badge-bad">ERROR / DISCREPANCY</span>';
+  document.getElementById('mathResult').innerHTML = `${badge} <span style="margin-left:8px; color:var(--ink-soft);">${r.evaluation}</span>`;
+}
+
+function setLogicPreset(prem, concl) {
+  document.getElementById('logicPremises').value = prem;
+  document.getElementById('logicConclusion').value = concl;
+  runLogicVerify();
+}
+
+async function runLogicVerify() {
+  const prem = document.getElementById('logicPremises').value;
+  const concl = document.getElementById('logicConclusion').value;
+  const r = await verifyLogicMode(prem, concl);
+  const badge = r.is_valid === true ? '<span class="badge badge-ok">DEDUCTIVELY VALID</span>' : `<span class="badge badge-bad">${r.status || 'INVALID'}</span>`;
+  const ce = r.counterexample ? ` | Countermodel: <code>${JSON.stringify(r.counterexample)}</code>` : '';
+  document.getElementById('logicResult').innerHTML = `${badge} <span style="margin-left:8px; color:var(--ink-soft);">${r.reason || ''}${ce}</span>`;
+}
+
+function filterFigures(cat, btn) {
+  document.querySelectorAll('#figCatBar .filter-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  currentFigList = (DATA.figures || []).filter(f => cat === 'all' || (FIGURE_CATALOG[f] && FIGURE_CATALOG[f].cat === cat));
+  document.getElementById('figGrid').innerHTML = currentFigList.map((f, i) => {
+    const info = FIGURE_CATALOG[f] || { title: f };
+    return `<div class="fig-card" onclick="openLightbox(${i})">
+      <img src="${FIGURES_BASE}${f}" alt="${info.title}" loading="lazy" />
+      <div class="fig-meta">
+        <div class="fig-code">${f.slice(0, 5).toUpperCase()}</div>
+        <div class="fig-caption">${info.title}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openLightbox(idx) {
+  lightboxIdx = idx;
+  const f = currentFigList[idx];
+  const info = FIGURE_CATALOG[f] || { title: f };
+  document.getElementById('lbTitle').textContent = `${f} — ${info.title}`;
+  document.getElementById('lbImg').src = `${FIGURES_BASE}${f}`;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function stepLightbox(dir) {
+  if (!currentFigList.length) return;
+  openLightbox((lightboxIdx + dir + currentFigList.length) % currentFigList.length);
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+initApp();
 </script>
 </body>
 </html>

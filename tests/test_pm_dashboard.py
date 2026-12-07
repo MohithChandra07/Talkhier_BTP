@@ -24,6 +24,9 @@ def test_dashboard_health_and_home():
     r_home = client.get("/")
     assert r_home.status_code == 200
     assert "TalkHier AI Product Control" in r_home.text
+    assert "__TRANSPORT_JS__" not in r_home.text
+    assert "__PAYLOAD_JSON__" not in r_home.text
+    assert "stageNodes" in r_home.text
 
 
 def test_metrics_and_static_figure_serving():
@@ -99,8 +102,11 @@ def test_build_static_github_pages_site():
 
     html = open(out_html, encoding="utf-8").read()
     assert "__PAYLOAD_JSON__" not in html
+    assert "__TRANSPORT_JS__" not in html
     assert "/api/" not in html
     assert "./figures/" in html
+    assert "stageNodes" in html
+    assert "lightbox" in html
 
     m = re.search(r"const DATA = (\{.*?\});\n", html, flags=re.DOTALL)
     assert m is not None
