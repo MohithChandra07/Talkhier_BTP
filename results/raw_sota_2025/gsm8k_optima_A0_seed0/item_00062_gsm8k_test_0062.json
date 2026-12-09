@@ -1,0 +1,63 @@
+{
+  "run_id": "gsm8k_optima_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0062",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "optima",
+  "ablation": "A0",
+  "prompt": "If Marcy works for the same company for 40 years, she gets an annual pension of $50,000/year. Starting after 20 years, she becomes entitled to 5% of the value of the pension per year. If she quits after 30 years, what will her annual pension be?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "52500",
+      "raw_text": "To determine Marcy's annual pension after 30 years, we need to follow these steps:\n\n1. **Identify the initial annual pension:**\n   Marcy receives an annual pension of $50,000 for the first 20 years.\n\n2. **Determine the additional pension after 20 years:**\n   After 20 years, Marcy becomes entitled to an additional 5% of the value of the pension per year.\n\n3. **Calculate the total pension after 30 years:**\n   - For the first 20 years, she receives $50,000 annually.\n   - For the next 10 years (from year 21 to year 30), she receives an additional 5% of the $50,000 annual pension.\n\n4. **Calculate the additional pension for each of the last 10 years:**\n   \\[\n   \\text{Additional pension per year} = 0.05 \\times 50,000 = 2,500\n   \\]\n\n5. **Calculate the total annual pension for the last 10 years:**\n   \\[\n   \\text{Total annual pension} = 50,000 + 2,500 = 52,500\n   \\]\n\nThus, if Marcy quits after 30 years, her annual pension will be:\n\\[\n\\boxed{52500}\n\\]\nFinal Answer: 52500",
+      "timestamp": 1796803758.8912086
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Verdict: Correctness Score: 7/10. OK for the first 20 years, but the additional 5% should be applied to the initial $50,000. Suggested Choice: $52,500."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 5,
+      "raw_text": "Correctness Score: 7/10. The candidate answer is incorrect. Key bug: The calculation for the additional 5% pension should be applied to the initial $50,000, resulting in $50,000 + ($50,000 * 5%) = $52,500. Suggested Choice: 52500."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 5,
+      "raw_text": "Correctness Score: 7/10. Bug: The candidate forgot to calculate the 5% increase. Suggested Choice: 52,500."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT"
+    }
+  ],
+  "final_answer": "52500",
+  "ground_truth": "25000",
+  "prompt_tokens": 1838,
+  "completion_tokens": 787,
+  "n_llm_calls": 6,
+  "latency_s": 40.466
+}

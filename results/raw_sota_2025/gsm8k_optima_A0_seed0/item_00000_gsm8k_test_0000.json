@@ -1,0 +1,63 @@
+{
+  "run_id": "gsm8k_optima_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0000",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "optima",
+  "ablation": "A0",
+  "prompt": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "18",
+      "raw_text": "To determine how much Janet makes from selling the remaining duck eggs at the farmers' market each day, we need to follow these steps:\n\n1. **Calculate the total number of eggs laid per day:**\n   Janet's ducks lay 16 eggs per day.\n\n2. **Determine the number of eggs used for breakfast:**\n   Janet eats 3 eggs for breakfast every morning.\n\n3. **Determine the number of eggs used for baking muffins:**\n   Janet uses 4 eggs to bake muffins for her friends every day.\n\n4. **Calculate the total number of eggs used:**\n   \\[\n   \\text{Total eggs used} = \\text{Eggs for breakfast} + \\text{Eggs for muffins} = 3 + 4 = 7\n   \\]\n\n5. **Calculate the number of eggs remaining after use:**\n   \\[\n   \\text{Remaining eggs} = \\text{Total eggs laid} - \\text{Total eggs used} = 16 - 7 = 9\n   \\]\n\n6. **Determine the revenue from selling the remaining eggs:**\n   Janet sells the remaining 9 eggs at $2 per egg.\n   \\[\n   \\text{Revenue} = \\text{Number of remaining eggs} \\times \\text{Price per egg} = 9 \\times 2 = 18\n   \\]\n\nThus, Janet makes \\(\\boxed{18}\\) dollars every day at the farmers' market.",
+      "timestamp": 1796803642.9961689
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 2.0,
+      "verdict": "REVISE",
+      "suggested_choice": 9,
+      "raw_text": "Correctness Score: 2/10. Bug: Incorrect subtraction. Suggested Choice: 9. Janet uses 7 eggs (3+4), leaving 9 to sell. At $2 each, she makes $18."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 5.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 5/10. Bug: The calculation for remaining eggs is missing. Suggested Choice: Calculate remaining eggs (16 - 3 - 4 = 9) then multiply by price ($2), so 9 * $2 = $18."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 9,
+      "raw_text": "Correctness Score: 7/10. Bug: Incorrect subtraction. Suggested Choice: 9. Janet has 16 - 3 - 4 = 9 eggs left, so she makes 9 * $2 = $18."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT"
+    }
+  ],
+  "final_answer": "18",
+  "ground_truth": "18",
+  "prompt_tokens": 1719,
+  "completion_tokens": 779,
+  "n_llm_calls": 6,
+  "latency_s": 36.421
+}

@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0027",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Cynthia eats one serving of ice cream every night.  She buys cartons of ice cream with 15 servings of ice cream per carton at a cost of $4.00 per carton.  After 60 days, how much will she spend on ice cream?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "$240.00",
+      "parsed": {},
+      "raw_text": "To find the total amount Cynthia will spend on ice cream, we need to calculate the number of cartons she will buy and multiply it by the cost per carton.\n\nSince Cynthia eats one serving of ice cream every night, she will need 60 cartons of ice cream (one carton per day for 60 days).\n\nEach carton contains 15 servings of ice cream. So, the total number of cartons needed is 60 days / 1 carton per day = 60 cartons.\n\nThe cost per carton is $4.00. Therefore, the total cost will be the number of cartons multiplied by the cost per carton:\n\nTotal cost = Number of cartons * Cost per carton\nTotal cost = 60 cartons * $4.00 per carton\nTotal cost = $240.00\n\nFinal Answer: $240.00",
+      "timestamp": 1796822477.3034244
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that Cynthia needs 60 cartons of ice cream. Since each carton contains 15 servings, Cynthia will need 60 days / 15 servings per carton = 4 cartons."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nSuggested Answer: $240.00\nCritique: The candidate correctly identified the number of cartons needed (60 cartons) but failed to account for the fact that each carton contains 15 servings. This results in Cynthia needing 60 cartons / 15 servings per carton = 4 cartons, not 60 cartons."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: $240.00\nCritique: The candidate's derivation is clear and concise, and they correctly calculated the total cost of ice cream for Cynthia."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that Cynthia needs 60 cartons of ice cream, which is incorrect because 60 cartons would last 900 days (60 cartons * 15 servings per carton)."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 4.2846,
+      "mean_reliability": 0.5216,
+      "disagreement_index": 0.866,
+      "recommended_choice": null,
+      "timestamp": 1796822481.0742779
+    }
+  ],
+  "final_answer": "$240.00",
+  "ground_truth": "16",
+  "prompt_tokens": 1749,
+  "completion_tokens": 413,
+  "n_llm_calls": 5,
+  "latency_s": 11.596
+}

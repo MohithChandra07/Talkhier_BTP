@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0014",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "In a dance class of 20 students, 20% enrolled in contemporary dance, 25% of the remaining enrolled in jazz dance, and the rest enrolled in hip-hop dance. What percentage of the entire students enrolled in hip-hop dance?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "60%",
+      "parsed": {},
+      "raw_text": "To find the percentage of students who enrolled in hip-hop dance, we need to first find the number of students who enrolled in contemporary and jazz dance.\n\nNumber of students who enrolled in contemporary dance = 20 * 0.20 = 4\n\nNumber of students who enrolled in contemporary dance = 20 - 4 = 16\n\nNumber of students who enrolled in jazz dance = 16 * 0.25 = 4\n\nNumber of students who enrolled in jazz and contemporary dance = 4 + 4 = 8\n\nNumber of students who enrolled in hip-hop dance = 20 - 8 = 12\n\nPercentage of students who enrolled in hip-hop dance = (12 / 20) * 100 = 60%\n\nFinal Answer: \\boxed{60%}",
+      "timestamp": 1796822451.7392988
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that the 20% who enrolled in contemporary dance were subtracted from the total, when in fact they should be subtracted from the remaining students after contemporary dance enrollment."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nSuggested Answer: SAME\nCritique: The candidate's derivation is mostly accurate, but they incorrectly calculated the number of students who enrolled in jazz dance. The correct calculation should be 16 * 0.25 = 4, but this 4 is the number of students who enrolled in jazz dance out of the remaining 16, not the total number of students. The correct number of students who enrolled in jazz dance is 16 * 0.25 = 4, and the correct"
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: \\boxed{55%}\nCritique: The candidate correctly identified the number of students who enrolled in hip-hop dance as 12, but incorrectly calculated the percentage as 60% instead of 55%."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that the 20% who enrolled in contemporary dance were subtracted from the total, when in fact they should be subtracted from the remaining students after contemporary dance enrollment."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 6.9416,
+      "mean_reliability": 0.5836,
+      "disagreement_index": 0.9526,
+      "recommended_choice": null,
+      "timestamp": 1796822458.9177766
+    }
+  ],
+  "final_answer": "60%",
+  "ground_truth": "60",
+  "prompt_tokens": 1626,
+  "completion_tokens": 450,
+  "n_llm_calls": 5,
+  "latency_s": 14.944
+}

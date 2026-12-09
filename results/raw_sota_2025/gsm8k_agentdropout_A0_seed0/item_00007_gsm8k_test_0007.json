@@ -1,0 +1,64 @@
+{
+  "run_id": "gsm8k_agentdropout_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0007",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "agentdropout",
+  "ablation": "A0",
+  "prompt": "Carla is downloading a 200 GB file. Normally she can download 2 GB/minute, but 40% of the way through the download, Windows forces a restart to install updates, which takes 20 minutes. Then Carla has to restart the download from the beginning. How load does it take to download the file?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "120",
+      "raw_text": "To determine the total time it takes for Carla to download the 200 GB file, we need to break down the process into several steps and calculate the time taken for each part.\n\n1. **Calculate the amount of data downloaded before the restart:**\n   - The file size is 200 GB.\n   - 40% of the file is \\( 0.4 \\times 200 = 80 \\) GB.\n   - At a rate of 2 GB per minute, the time to download 80 GB is \\( \\frac{80}{2} = 40 \\) minutes.\n\n2. **Account for the restart and update installation:**\n   - The restart and update installation take 20 minutes.\n\n3. **Calculate the amount of data remaining after the restart:**\n   - After downloading 80 GB, the remaining data is \\( 200 - 80 = 120 \\) GB.\n   - Since the download needs to start from the beginning, the entire 120 GB must be redownloaded.\n\n4. **Calculate the time to redownload the remaining data:**\n   - At a rate of 2 GB per minute, the time to download 120 GB is \\( \\frac{120}{2} = 60 \\) minutes.\n\n5. **Sum up all the times:**\n   - Time to download the first 80 GB: 40 minutes.\n   - Time for the restart and update installation: 20 minutes.\n   - Time to redownload the remaining 120 GB: 60 minutes.\n   - Total time: \\( 40 + 20 + 60 = 120 \\) minutes.\n\nThus, the total time it takes for Carla to download the file is \\(\\boxed{120}\\) minutes. Final Answer: 120.",
+      "timestamp": 1796801423.272202
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Let's audit the candidate's derivation step-by-step to ensure all quantities, rates, time spans, and constraints from the word problem are accurately modeled.\n\n### Step-by-Step Audit:\n\n1. **Calculate the amount of data downloaded before the restart:**\n   - File size: 200 GB\n   - 40% of the file: \\( 0.4 \\times 200 = 80 \\) GB\n   - Download rate: 2 GB"
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Let's audit the candidate's solution step-by-step:\n\n1. **Calculate the amount of data downloaded before the restart:**\n   - Correct calculation: \\( 0.4 \\times 200 = 80 \\) GB.\n   - Time to download 80 GB at 2 GB/minute: \\( \\frac{80}{2} = 40 \\) minutes.\n\n2. **Account for the restart and update installation:**\n   - Correctly noted that the restart and"
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Let's audit the candidate's derivation step-by-step to ensure the calculations are correct and reasonable.\n\n1. **Calculate the amount of data downloaded before the restart:**\n   - The file size is 200 GB.\n   - 40% of the file is \\( 0.4 \\times 200 = 80 \\) GB.\n   - At a rate of 2 GB per minute, the time to download 80 GB is \\( \\frac{80}{2} = 40 \\) mi"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "dropped": 1
+    }
+  ],
+  "final_answer": "120",
+  "ground_truth": "160",
+  "prompt_tokens": 1238,
+  "completion_tokens": 941,
+  "n_llm_calls": 4,
+  "latency_s": 17.176
+}

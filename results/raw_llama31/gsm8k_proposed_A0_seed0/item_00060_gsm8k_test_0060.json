@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0060",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "A basket contains 25 oranges among which 1 is bad, 20% are unripe, 2 are sour and the rest are good. How many oranges are good?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "17",
+      "parsed": {},
+      "raw_text": "To find the number of good oranges, we need to first find the total number of oranges that are not good.\n\nWe know that there are 25 oranges in total. Among them, 1 is bad, 20% are unripe, and 2 are sour. \n\nFirst, let's find the number of unripe oranges. 20% of 25 oranges are unripe. To find 20% of 25, we multiply 25 by 0.2 (since 20% = 20/100 = 0.2).\n\nNumber of unripe oranges = 25 * 0.2 = 5\n\nNow, we know that there are 1 bad, 5 unripe, and 2 sour oranges. So, the total number of oranges that are not good is 1 + 5 + 2 = 8.\n\nSince there are 25 oranges in total, the number of good oranges is 25 - 8 = 17.\n\nTherefore, the number of good oranges is 17.\n\nFinal Answer: \\boxed{17}",
+      "timestamp": 1796822575.0102594
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate correctly identified the number of unripe oranges as 5, but failed to account for the fact that the 20% unripe oranges include the 1 bad orange. This results in an overcount of 1. The correct calculation for the number of unripe oranges should be 20% of 24 (since 1 orange is bad), which is 0.2 * 24 = 4.8, rounded to 5. However, since we are counting whole oranges, we should round down to 5 unripe or"
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate's derivation is mostly accurate, but they incorrectly assumed that the 20% unripe oranges are in addition to the 1 bad and 2 sour oranges. In reality, the 20% unripe oranges should be subtracted from the total number of oranges to find the number of good oranges."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate correctly calculated the number of unripe oranges, but incorrectly added the bad, unripe, and sour oranges to find the total number of oranges that are not good. They should have added only the bad and sour oranges to the unripe oranges, since the unripe oranges are already included in the total number of oranges."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate's derivation is mostly correct, but they incorrectly assumed that the 20% unripe oranges are in addition to the bad and sour oranges. However, the problem statement clearly states that 20% of the oranges are unripe, implying that these unripe oranges are a subset of the total oranges, not an additional category."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 9.0,
+      "mean_reliability": 0.826,
+      "disagreement_index": 0.0,
+      "recommended_choice": 17,
+      "timestamp": 1796822587.0065403
+    }
+  ],
+  "final_answer": "17",
+  "ground_truth": "17",
+  "prompt_tokens": 1801,
+  "completion_tokens": 631,
+  "n_llm_calls": 5,
+  "latency_s": 25.726
+}

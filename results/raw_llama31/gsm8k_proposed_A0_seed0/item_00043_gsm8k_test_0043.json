@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0043",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "According to its nutritional info, a bag of chips has 250 calories per serving. If a 300g bag has 5 servings, how many grams can you eat if your daily calorie target is 2000 and you have already consumed 1800 calories?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "48",
+      "parsed": {},
+      "raw_text": "To find out how many calories you can still consume, we need to subtract the calories you have already consumed from your daily calorie target.\n\nDaily calorie target: 2000\nCalories consumed: 1800\nRemaining calories: 2000 - 1800 = 200\n\nSince each serving of chips has 250 calories, we can find out how many servings you can still consume by dividing the remaining calories by the calories per serving.\n\nRemaining calories: 200\nCalories per serving: 250\nServings: 200 / 250 = 0.8\n\nSince there are 5 servings in the bag, we can find out how many grams you can eat by multiplying the number of servings you can still consume by the total weight of the bag.\n\nServings: 0.8\nServings per bag: 5\nTotal weight of the bag: 300g\nWeight of chips you can eat: 0.8 * 300 / 5 = 48g\n\nFinal Answer: 48",
+      "timestamp": 1796822520.6158626
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate's derivation is mostly correct, but there's a slight mistake in the last step. The correct calculation should be 0.8 * 300 / 5 = 48, but the candidate forgot to multiply 0.8 by 300 first before dividing by 5."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate's derivation is mostly accurate, but they incorrectly assumed that the 0.8 servings can be directly multiplied by the total weight of the bag. Instead, they should have multiplied 0.8 by the weight per serving (300g / 5) to get the correct weight."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumes that the 0.8 servings can be directly multiplied by the total weight of the bag to find the weight of chips that can be eaten. This is incorrect because the 0.8 servings represents a fraction of the total servings in the bag, not the total weight."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumes that the 0.8 servings can be directly multiplied by the total weight of the bag to find the weight of chips that can be eaten. This is incorrect because the 0.8 servings represent the fraction of the bag that can be consumed, not the number of servings that can be eaten. The correct approach would be to find the fraction of the bag that can be consumed and multiply it by the tota"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 6.0981,
+      "mean_reliability": 0.6291,
+      "disagreement_index": 0.9,
+      "recommended_choice": 48,
+      "timestamp": 1796822528.5576773
+    }
+  ],
+  "final_answer": "48",
+  "ground_truth": "48",
+  "prompt_tokens": 1846,
+  "completion_tokens": 528,
+  "n_llm_calls": 5,
+  "latency_s": 17.037
+}

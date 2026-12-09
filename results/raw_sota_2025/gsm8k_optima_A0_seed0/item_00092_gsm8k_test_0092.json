@@ -1,0 +1,63 @@
+{
+  "run_id": "gsm8k_optima_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0092",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "optima",
+  "ablation": "A0",
+  "prompt": "Emily has 4 kids named Amy, Jackson, Corey, and James. Amy is 5 years older than Jackson and 2 years younger than Corey. If James is 10 and is 1 year younger than Corey, how old is Jackson?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "4",
+      "raw_text": "To determine Jackson's age, we need to establish the relationships between the ages of the four children based on the information given.\n\nFirst, let's denote the ages of the children as follows:\n- Amy's age = \\( A \\)\n- Jackson's age = \\( J \\)\n- Corey's age = \\( C \\)\n- James's age = \\( 10 \\)\n\nFrom the problem, we know the following:\n1. James is 10 years old and is 1 year younger than Corey.\n   \\[\n   C = 10 + 1 = 11\n   \\]\n\n2. Amy is 5 years older than Jackson.\n   \\[\n   A = J + 5\n   \\]\n\n3. Amy is 2 years younger than Corey.\n   \\[\n   A = C - 2\n   \\]\n\nSince we already found that \\( C = 11 \\), we can substitute this into the equation for Amy's age:\n\\[\nA = 11 - 2 = 9\n\\]\n\nNow, using the relationship between Amy's and Jackson's ages:\n\\[\nA = J + 5\n\\]\nSubstitute \\( A = 9 \\):\n\\[\n9 = J + 5\n\\]\n\nSolving for \\( J \\):\n\\[\nJ = 9 - 5 = 4\n\\]\n\nThus, Jackson is \\(\\boxed{4}\\) years old.",
+      "timestamp": 1796803812.1624932
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 3.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 3/10. Bug: Incorrectly assumed Amy's age without using all info. Suggested Choice: Re-calculate using \\(A = C - 2\\) and \\(A = J + 5\\). Given \\(C = 11\\), then \\(A = 9\\), and \\(J = 4\\)."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 7/10. OK, but missing the full equation for Amy's age. Suggested: \\( A = C - 2 = 9 \\). Then use \\( A = J + 5 \\) to find \\( J = 4 \\)."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 6,
+      "raw_text": "Correctness Score: 7/10. OK, but units and logic need clarity. Suggested Choice: 6.\n\nKey bug: Amy being 5 years older than Jackson and 2 years younger than Corey doesn't directly help find Jackson's age without more steps."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT"
+    }
+  ],
+  "final_answer": "4",
+  "ground_truth": "4",
+  "prompt_tokens": 1808,
+  "completion_tokens": 800,
+  "n_llm_calls": 6,
+  "latency_s": 39.413
+}

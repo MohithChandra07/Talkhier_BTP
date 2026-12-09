@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0129",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "A hospital sees 500 people a day.  Each patient is seen for an average of 24 minutes.  The doctors charge $150 an hour to the hospital and the hospital charges the patients $200 an hour.  How much profit does the hospital make from these visits?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "$10,000",
+      "parsed": {},
+      "raw_text": "To find the profit made by the hospital, we need to calculate the total time spent by patients and the total amount charged to patients, then subtract the total amount paid to doctors.\n\n1. Calculate the total time spent by patients:\n   Number of patients per day = 500\n   Time spent per patient = 24 minutes = 24/60 hours = 0.4 hours\n   Total time spent by patients = 500 * 0.4 hours = 200 hours\n\n2. Calculate the total amount charged to patients:\n   Time spent per patient = 0.4 hours\n   Charge per patient = $200/hour\n   Total charge per patient = 0.4 * $200 = $80\n   Total amount charged to patients = 500 * $80 = $40,000\n\n3. Calculate the total amount paid to doctors:\n   Total time spent by patients = 200 hours\n   Charge per hour = $150/hour\n   Total amount paid to doctors = 200 * $150 = $30,000\n\n4. Calculate the profit made by the hospital:\n   Total amount charged to patients = $40,000\n   Total amount paid to doctors = $30,000\n   Profit made by the hospital = $40,000 - $30,000 = $10,000\n\nFinal Answer: $10,000",
+      "timestamp": 1796822728.343153
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that the total time spent by patients is 200 hours. This is because 500 patients * 24 minutes/patient = 12000 minutes, which is 200 hours. However, this is not the correct total time spent by patients. The correct total time spent by patients is 12000 minutes / 60 = 200 hours. However, this is not the correct total time spent by patients. The correct total time spent by patients "
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumes that the doctors charge the hospital $150/hour for the total time spent by patients, which is 200 hours. However, the problem states that the doctors charge the hospital $150/hour, implying that the charge is per hour worked by the doctors, not per hour spent by patients."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: $10,000\nCritique: The candidate's derivation is clear and accurate, and they correctly calculated the profit made by the hospital."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that the total time spent by patients is 200 hours, which is the total time spent by all patients combined, not the total time spent by all doctors. This led to an incorrect calculation of the total amount paid to doctors, resulting in an incorrect profit made by the hospital."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 4.2846,
+      "mean_reliability": 0.5216,
+      "disagreement_index": 0.866,
+      "recommended_choice": null,
+      "timestamp": 1796822736.13022
+    }
+  ],
+  "final_answer": "$10,000",
+  "ground_truth": "10000",
+  "prompt_tokens": 2145,
+  "completion_tokens": 689,
+  "n_llm_calls": 5,
+  "latency_s": 22.142
+}

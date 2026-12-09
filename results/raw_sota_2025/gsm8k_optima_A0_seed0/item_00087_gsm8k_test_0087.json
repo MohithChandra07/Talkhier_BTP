@@ -1,0 +1,63 @@
+{
+  "run_id": "gsm8k_optima_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0087",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "optima",
+  "ablation": "A0",
+  "prompt": "A company pays each of its employees $600 in a month. The company has a policy of increasing the salaries of each of its employees by 10% of the initial salary every year for those who've stayed in the company for five years. If Sylvie just clocked 5 years in the company last December, what's her annual salary after three more years of service?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "9583.20",
+      "raw_text": "To determine Sylvie's annual salary after three more years of service, we need to follow these steps:\n\n1. **Initial Salary**: Sylvie's initial monthly salary is $600.\n\n2. **Annual Salary Calculation**:\n   - Monthly salary: \\( \\$600 \\)\n   - Annual salary (initial): \\( 600 \\times 12 = \\$7200 \\)\n\n3. **Salary Increase Policy**:\n   - The company increases salaries by 10% every year for employees who have stayed for five years.\n   - Since Sylvie has just clocked 5 years in the company, she qualifies for the 10% increase starting from the sixth year.\n\n4. **First Year After Five Years (Year 6)**:\n   - New annual salary after 10% increase: \n     \\[\n     7200 \\times 1.10 = 7920\n     \\]\n\n5. **Second Year After Five Years (Year 7)**:\n   - New annual salary after another 10% increase:\n     \\[\n     7920 \\times 1.10 = 8712\n     \\]\n\n6. **Third Year After Five Years (Year 8)**:\n   - New annual salary after another 10% increase:\n     \\[\n     8712 \\times 1.10 = 9583.20\n     \\]\n\nThus, Sylvie's annual salary after three more years of service will be \\(\\boxed{9583.20}\\).",
+      "timestamp": 1796803800.523287
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 4.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 4/10. Bug: Incorrect application of 10% increase. Suggested Choice: $9583.20. Calculate as follows: Initial annual: $7200. After 5 years: $7200 * 1.1^5 = $9583.20."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 4.0,
+      "verdict": "REVISE",
+      "suggested_choice": 8,
+      "raw_text": "Correctness Score: 4/10. Bug: The calculation for the final salary after 3 years should be \\(7200 \\times (1.1)^3\\), not directly adding 10%. Suggested Choice: 8817.92."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 4.0,
+      "verdict": "REVISE",
+      "suggested_choice": 0,
+      "raw_text": "Correctness Score: 4/10. Bug: Final calculation misses applying 10% increase for 3 years. Suggested Choice: Apply 10% annually for 3 years: \\(7200 \\times 1.1^3 = \\$9583.20\\)."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT"
+    }
+  ],
+  "final_answer": "9583.20",
+  "ground_truth": "9360",
+  "prompt_tokens": 1924,
+  "completion_tokens": 905,
+  "n_llm_calls": 6,
+  "latency_s": 45.81
+}

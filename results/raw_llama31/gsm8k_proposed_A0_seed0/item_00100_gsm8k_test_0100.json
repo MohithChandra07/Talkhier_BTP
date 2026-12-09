@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0100",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Jerome had 4 friends who came to visit him on a certain day. The first friend pressed on the doorbell 20 times before Jerome opened, the second friend pressed on the doorbell 1/4 times more than Jerome's first friend. The third friend pressed on the doorbell 10 times more than the fourth friend. If the fourth friend pressed on the doorbell 60 times, how many doorbell rings did the doorbell make?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "175",
+      "parsed": {},
+      "raw_text": "To find the total number of doorbell rings, we need to find the number of doorbell rings made by each friend and add them together.\n\nThe first friend pressed on the doorbell 20 times.\n\nThe second friend pressed on the doorbell 1/4 times more than the first friend. \nSo, the second friend pressed on the doorbell 20 + (1/4 * 20) = 20 + 5 = 25 times.\n\nThe third friend pressed on the doorbell 10 times more than the fourth friend. \nSince the fourth friend pressed on the doorbell 60 times, the third friend pressed on the doorbell 60 + 10 = 70 times.\n\nThe fourth friend pressed on the doorbell 60 times.\n\nNow, let's add the number of doorbell rings made by each friend:\n20 (first friend) + 25 (second friend) + 70 (third friend) + 60 (fourth friend) = 175\n\nTherefore, the total number of doorbell rings is 175.\n\nFinal Answer: \\boxed{175}",
+      "timestamp": 1796822658.7949486
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly calculated the number of doorbell rings made by the second friend. The correct calculation is 20 + (1/4 * 20) = 20 + 5 = 25, but the 1/4 should be 1/4 of 20, which is 5, and then 5 is 20% of 20, so 20 * 0.20 = 4, then 20 + 4 = 24."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate's derivation is mostly accurate, but they forgot to account for the doorbell's own rings. The correct total should include the 20 rings from the first friend, plus the 25, 70, and 60 from the other friends, but also the 20 rings from the first friend that the doorbell made when pressed 20 times."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: \\boxed{175}\nCritique: The candidate's derivation is clear and concise, and they correctly calculated the total number of doorbell rings."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate's derivation is incorrect. The second friend pressed on the doorbell 1/4 times more than Jerome's first friend, which is 1/4 * 20 = 5, not 5 times more than 20. The correct calculation for the second friend is 20 + 5 = 25. However, the correct total is 20 + 25 + 70 + 60 = 175."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 6.9416,
+      "mean_reliability": 0.5836,
+      "disagreement_index": 0.9526,
+      "recommended_choice": 175,
+      "timestamp": 1796822665.1266527
+    }
+  ],
+  "final_answer": "175",
+  "ground_truth": "175",
+  "prompt_tokens": 2093,
+  "completion_tokens": 560,
+  "n_llm_calls": 5,
+  "latency_s": 16.53
+}

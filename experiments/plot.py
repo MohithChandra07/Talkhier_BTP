@@ -302,14 +302,16 @@ def plot_f03_wikiqa_camera(metrics_dir: str, out_dir: str):
     acc_w = [_safe_float(r["accuracy"], 0.0) for r in wiki_sorted]
     r1_w = [(_safe_float(r["rouge1"], 0.0) or 0.0) * 100.0 for r in wiki_sorted]
     rl_w = [(_safe_float(r["rougeL"], 0.0) or 0.0) * 100.0 for r in wiki_sorted]
-    bw = 0.26
-    ax.bar(x - bw, acc_w, width=bw, label="Answer Accuracy (%)", color=COLORS["navy"])
-    ax.bar(x, r1_w, width=bw, label="ROUGE-1 (x100)", color=COLORS["blue"])
-    ax.bar(x + bw, rl_w, width=bw, label="ROUGE-L (x100)", color=COLORS["teal"])
-    for xi, a, r1, rl in zip(x, acc_w, r1_w, rl_w):
-        ax.text(xi - bw, a + 1.0, f"{a:.1f}", ha="center", va="bottom", fontsize=7.5)
-        ax.text(xi, r1 + 1.0, f"{r1:.1f}", ha="center", va="bottom", fontsize=7.5)
-        ax.text(xi + bw, rl + 1.0, f"{rl:.1f}", ha="center", va="bottom", fontsize=7.5)
+    bs_w = [(_safe_float(r.get("bertscore_f1"), 0.0) or 0.0) * 100.0 for r in wiki_sorted]
+    has_bs = any(v > 0 for v in bs_w)
+    bw = 0.20 if has_bs else 0.26
+    ax.bar(x - (1.5 * bw if has_bs else bw), acc_w, width=bw, label="Answer Accuracy (%)", color=COLORS["navy"])
+    ax.bar(x - (0.5 * bw if has_bs else 0), r1_w, width=bw, label="ROUGE-1 (x100)", color=COLORS["blue"])
+    ax.bar(x + (0.5 * bw if has_bs else bw), rl_w, width=bw, label="ROUGE-L (x100)", color=COLORS["teal"])
+    if has_bs:
+        ax.bar(x + 1.5 * bw, bs_w, width=bw, label="BERTScore F1 (x100)", color=COLORS["purple"])
+    for xi, a in zip(x, acc_w):
+        ax.text(xi - (1.5 * bw if has_bs else bw), a + 1.0, f"{a:.1f}", ha="center", va="bottom", fontsize=7.0)
     ax.set_xticks(x)
     ax.set_xticklabels(w_meths, rotation=18, ha="right")
     ax.set_ylabel("Score (%)")
@@ -601,10 +603,10 @@ def plot_f12_correlated_faults(metrics_dir: str, out_dir: str):
         ax.text(x, yp + 1.2, f"{yp:.1f}%", ha="center", fontsize=8, color=COLORS["navy"])
         ax.text(x, yn - 3.2, f"{yn:.1f}%", ha="center", fontsize=8, color=COLORS["red"])
 
-    ax.set_xlabel("Correlated Fault Injection Rate (%)")
+    ax.set_xlabel("Synthetic Correlated Fault Injection Rate (%)")
     ax.set_ylabel("Decision Accuracy (%)")
     ax.set_ylim(max(0, min(naive_acc) - 10), 104)
-    ax.set_title("Accuracy Degradation Under Correlated Evaluator Faults")
+    ax.set_title("Synthetic Fault-Injection Benchmark (vs. Real LLM Audit in Table 7)")
     ax.legend(frameon=False, loc="lower left")
     save_fig(fig, "fig12_correlated_fault_robustness", out_dir)
 
@@ -626,7 +628,7 @@ def plot_f13_minority_recovery(metrics_dir: str, out_dir: str):
     ax.set_xticklabels(setups, rotation=15, ha="right")
     ax.set_ylabel("Correct-Minority Recovery Rate (%)")
     ax.set_ylim(0, 112)
-    ax.set_title("Recovery Against 3 Correlated Noisy Majority Evaluators")
+    ax.set_title("Synthetic Parametric Stress Test: 3 Correlated Noisy vs. 1 Calibrated Voter")
     save_fig(fig, "fig13_correct_minority_recovery", out_dir)
 
 

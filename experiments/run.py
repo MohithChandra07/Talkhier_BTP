@@ -50,7 +50,10 @@ def parse_args():
         "--method",
         type=str,
         default="proposed",
-        choices=["single", "self_refine", "majority", "uniform", "react", "agentverse", "talkhier", "proposed", "rule", "linucb"],
+        choices=[
+            "single", "self_refine", "majority", "uniform", "react", "agentverse", "talkhier", "proposed", "rule", "linucb",
+            "agentprune", "gptswarm", "agentdropout", "masrouter", "optima", "confrouter",
+        ],
     )
     parser.add_argument("--ablation", type=str, default="A0", help="Ablation ID (A0..A16)")
     parser.add_argument("--seed", type=int, default=0, help="Random seed")
@@ -219,7 +222,10 @@ def main():
 
     task_type = get_task_type(args.dataset)
     eff_method = "proposed" if args.method == "linucb" else ("talkhier" if args.method == "rule" else args.method)
-    sota_external_methods = {"single", "self_refine", "majority", "uniform", "react", "agentverse"}
+    sota_external_methods = {
+        "single", "self_refine", "majority", "uniform", "react", "agentverse",
+        "agentprune", "gptswarm", "agentdropout", "masrouter", "optima", "confrouter",
+    }
     max_rounds = int(cfg.get("experiment", {}).get("max_rounds", 3))
 
     rel_mgr, corr_mat, frozen_policy = (None, None, None)
@@ -307,6 +313,7 @@ def main():
                         domain=item.get("domain", args.domain),
                         keyword=kw,
                         max_rounds=2,
+                        artifacts_dir=args.artifacts_dir,
                     )
                 else:
                     initial_state = {

@@ -49,14 +49,26 @@ def run_sota_baseline(
     domain: str = "formal_logic",
     keyword: str = "",
     max_rounds: int = 2,
+    artifacts_dir: str = "artifacts",
 ) -> Dict[str, Any]:
     """
     Executes one of {'single', 'self_refine', 'majority', 'react', 'agentverse'}
+    or 2025-2026 SOTA baselines {'agentprune', 'gptswarm', 'agentdropout', 'masrouter', 'optima', 'confrouter'}
     returning unified trace dictionary compatible with experiments/score.py.
     """
     m_key = method.lower().strip()
     if m_key == "uniform":
         m_key = "majority"
+    if m_key in ("agentprune", "gptswarm", "agentdropout", "masrouter", "optima", "confrouter"):
+        from multiagent.sota_mas_baselines import run_2025_sota_baseline
+        return run_2025_sota_baseline(
+            method=m_key,
+            llm=llm,
+            prompt_text=prompt_text,
+            dataset=dataset,
+            domain=domain,
+            artifacts_dir=artifacts_dir,
+        )
 
     task_type = get_task_type(dataset)
     gen_sys = build_generator_system_prompt(task_type)

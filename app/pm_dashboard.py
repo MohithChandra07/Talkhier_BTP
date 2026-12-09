@@ -68,6 +68,18 @@ def load_dashboard_payload() -> Dict[str, Any]:
     faults = _read_csv("robustness_correlated_faults.csv")
     minority = _read_csv("robustness_minority_recovery.csv")
     gpu_spec = _read_csv("gpu_hardware_spec.csv")
+    sota_2025 = _read_csv("sota_2025_matched_summary.csv")
+    gain_attribution = _read_csv("gain_attribution_decomposition.csv")
+    react_fair = _read_csv("react_fair_comparison.csv")
+    linucb_cv = _read_csv("linucb_cv_and_policies.csv")
+    natural_minority = _read_csv("natural_llm_minority_audit.csv")
+    live_adv_peers = _read_csv("robustness_live_adversarial_peers.csv")
+    revision_audit = _read_csv("revision_validation_audit.csv")
+    llama31_eff_path = os.path.join(ROOT_DIR, "results", "metrics_llama31", "efficiency_summary.csv")
+    llama31_eff: List[Dict[str, Any]] = []
+    if os.path.exists(llama31_eff_path):
+        with open(llama31_eff_path, "r", newline="", encoding="utf-8") as lf:
+            llama31_eff = list(csv.DictReader(lf))
 
     figures = []
     if os.path.isdir(FIGURES_DIR):
@@ -77,6 +89,7 @@ def load_dashboard_payload() -> Dict[str, Any]:
         "efficiency": efficiency,
         "summary_a0": [r for r in summary if r.get("ablation") == "A0"],
         "pooled_stats": [r for r in stats if r.get("dataset_domain") == "OVERALL_POOLED"],
+        "pooled_no_camera_stats": [r for r in stats if r.get("dataset_domain") == "POOLED_WITHOUT_CAMERA"],
         "stats_all": stats,
         "ablations": ablations,
         "camera": camera,
@@ -90,7 +103,15 @@ def load_dashboard_payload() -> Dict[str, Any]:
             "bias": bias,
             "faults": faults,
             "minority": minority,
+            "live_adv_peers": live_adv_peers,
+            "natural_minority": natural_minority,
         },
+        "sota_2025": sota_2025,
+        "gain_attribution": gain_attribution,
+        "react_fair": react_fair,
+        "linucb_cv": linucb_cv,
+        "revision_audit": revision_audit,
+        "llama31_efficiency": llama31_eff,
         "gpu_spec": gpu_spec,
         "figures": figures,
     }

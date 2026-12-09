@@ -1,0 +1,77 @@
+{
+  "run_id": "gsm8k_proposed_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0015",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "A merchant wants to make a choice of purchase between 2 purchase plans: jewelry worth $5,000 or electronic gadgets worth $8,000. His financial advisor speculates that the jewelry market will go up 2.5% while the electronic gadgets market will rise 1.2% within the same month. If the merchant is looking to maximize profit at the end of this month by making a choice, how much profit would this be?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "$8,096",
+      "parsed": {},
+      "raw_text": "To maximize profit, we need to calculate the profit from both options and compare them.\n\nOption 1: Jewelry\nInitial price = $5,000\nMarket rise = 2.5%\nProfit = Initial price + (Initial price * Market rise)\n= $5,000 + ($5,000 * 0.025)\n= $5,000 + $125\n= $5,125\n\nOption 2: Electronic gadgets\nInitial price = $8,000\nMarket rise = 1.2%\nProfit = Initial price + (Initial price * Market rise)\n= $8,000 + ($8,000 * 0.012)\n= $8,000 + $96\n= $8,096\n\nNow, let's compare the profits from both options:\nProfit from jewelry = $5,125\nProfit from electronic gadgets = $8,096\n\nSince $8,096 is greater than $5,125, the merchant should choose the electronic gadgets to maximize profit.\n\nFinal Answer: $8,096",
+      "timestamp": 1796822456.1308246
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nCritique: The candidate's derivation is mostly correct, but there's a minor mistake in the calculation of the profit from the jewelry market. The correct calculation should be: $5,000 + ($5,000 * 0.025) = $5,000 + $125 = $5,125. However, the candidate forgot to round the 2.5% to 0.025, which is correct. But the candidate forgot to round the 1.2% to 0.012, which is correct. However, the candidate forgot to round the 2.5% to"
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that the profit is the sum of the initial price and the price increase, which is not accurate. The correct profit should be the initial price plus the product of the initial price and the market rise, but the candidate failed to account for the time span (the same month) and the constraint (the market rise) in the correct equation."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 10.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 10/10\nSuggested Answer: $8,096\nCritique: The candidate's derivation is clear and accurate, and they correctly identified the option that maximizes profit."
+    },
+    {
+      "evaluator_id": "Sanity Estimator",
+      "round": 0,
+      "raw_score": 0.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 0/10\nCritique: The candidate incorrectly assumed that the profit from the electronic gadgets would be the maximum profit, but failed to consider the actual question which is the profit, not the choice of purchase. The correct calculation should be the difference between the final price and the initial price, not the sum."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 6.4522,
+      "mean_reliability": 0.637,
+      "disagreement_index": 0.9526,
+      "recommended_choice": null,
+      "timestamp": 1796822464.833476
+    }
+  ],
+  "final_answer": "$8,096",
+  "ground_truth": "125",
+  "prompt_tokens": 2043,
+  "completion_tokens": 625,
+  "n_llm_calls": 5,
+  "latency_s": 19.335
+}

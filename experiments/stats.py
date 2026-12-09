@@ -1,22 +1,21 @@
 """
-Statistical Significance Engine: Paired Bootstrap 95% CIs & McNemar's Tests.
-TalkHier BTP — Section 14 (Statistical Discipline)
-
-Computes exact paired item-by-item comparisons between Proposed Framework and
-every matched baseline (TalkHier, Single, Self-Refine, Majority, ReAct, AgentVerse)
-across all datasets and ablations -> results/metrics/statistical_tests.csv.
+Statistical Significance Engine: Wilson 95% CIs, Paired Bootstrap 95% CIs,
+McNemar's Tests, Effect Sizes (Cohen's h, g, Odds Ratio), and Multiple-Comparison Corrections (Holm & BH FDR).
+TalkHier BTP — Reviewer Requirement 9
 """
 
-import os
-import sys
+import argparse
 import csv
 import glob
 import json
 import math
-import argparse
-from typing import Dict, Any, List, Tuple
+import os
+import sys
+from typing import Any, Dict, List, Tuple
+
 import numpy as np
 from scipy.stats import binomtest
+from statsmodels.stats.multitest import multipletests
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
@@ -53,6 +52,15 @@ def load_item_correctness(run_dir: str) -> Dict[str, int]:
     return res
 
 
+def wilson_ci(p: float, n: int, z: float = 1.95996) -> Tuple[float, float]:
+    if n <= 0:
+        return 0.0, 0.0
+    denom = 1.0 + (z * z) / n
+    center = (p + (z * z) / (2.0 * n)) / denom
+    half = (z * math.sqrt(max(0.0, (p * (1.0 - p) + (z * z) / (4.0 * n)) / n))) / denom
+    return round(100.0 * max(0.0, center - half), 2), round(100.0 * min(1.0, center + half), 2)
+
+
 def paired_bootstrap_ci(y_prop: np.ndarray, y_base: np.ndarray, n_resamples: int = 10000, seed: int = 42) -> Tuple[float, float, float]:
     rng = np.random.default_rng(seed)
     n = len(y_prop)
@@ -69,20 +77,98 @@ def paired_bootstrap_ci(y_prop: np.ndarray, y_base: np.ndarray, n_resamples: int
     return round(float(diff_pp), 2), round(lo, 2), round(hi, 2)
 
 
-def mcnemar_test(y_prop: np.ndarray, y_base: np.ndarray) -> Tuple[int, int, float, float]:
-    """Exact binomial McNemar's test + continuity-corrected chi-square statistic."""
-    b = int(np.sum((y_prop == 1) & (y_base == 0)))  # Proposed right, Baseline wrong
-    c = int(np.sum((y_prop == 0) & (y_base == 1)))  # Proposed wrong, Baseline right
+def mcnemar_and_effects(yp: np.ndarray, yb: np.ndarray) -> Dict[str, Any]:
+    b = int(np.sum((yp == 1) & (yb == 0)))
+    c = int(np.sum((yp == 0) & (yb == 1)))
     disc = b + c
-    if disc == 0:
-        return b, c, 0.0, 1.0
-    chi2 = ((abs(b - c) - 1.0) ** 2) / disc if abs(b - c) >= 1 else 0.0
-    p_val = float(binomtest(b, n=disc, p=0.5, alternative="two-sided").pvalue)
-    return b, c, round(chi2, 4), round(p_val, 6)
+    chi2 = ((abs(b - c) - 1.0) ** 2) / disc if (disc > 0 and abs(b - c) >= 1) else 0.0
+    p_val = float(binomtest(b, n=disc, p=0.5, alternative="two-sided").pvalue) if disc > 0 else 1.0
+
+    p1 = float(np.mean(yp))
+    p2 = float(np.mean(yb))
+    cohens_h = 2.0 * math.asin(math.sqrt(min(1.0, max(0.0, p1)))) - 2.0 * math.asin(math.sqrt(min(1.0, max(0.0, p2))))
+    cohens_g = (b / disc - 0.5) if disc > 0 else 0.0
+    odds_ratio = (b + 0.5) / (c + 0.5)  # Haldane-Anscombe corrected discordant odds ratio
+    return {
+        "b": b,
+        "c": c,
+        "chi2": round(chi2, 4),
+        "p_val": round(p_val, 8),
+        "cohens_h": round(cohens_h, 4),
+        "cohens_g": round(cohens_g, 4),
+        "discordant_or": round(odds_ratio, 3),
+    }
+
+
+def apply_multiple_testing(rows: List[Dict[str, Any]], group_key: str) -> None:
+    """Applies Holm-Bonferroni & Benjamini-Hochberg FDR within each family group."""
+    families: Dict[str, List[int]] = {}
+    for idx, r in enumerate(rows):
+        families.setdefault(str(r[group_key]), []).append(idx)
+    for _, idxs in families.items():
+        pvals = [float(rows[i]["mcnemar_p_value"]) for i in idxs]
+        if len(pvals) == 1:
+            p_holm = pvals
+            p_bh = pvals
+        else:
+            _, p_holm, _, _ = multipletests(pvals, alpha=0.05, method="holm")
+            _, p_bh, _, _ = multipletests(pvals, alpha=0.05, method="fdr_bh")
+        for loc_i, row_i in enumerate(idxs):
+            rows[row_i]["p_holm"] = round(float(p_holm[loc_i]), 8)
+            rows[row_i]["q_bh_fdr"] = round(float(p_bh[loc_i]), 8)
+            rows[row_i]["significant_holm_0_05"] = float(p_holm[loc_i]) < 0.05
+            rows[row_i]["significant_fdr_0_05"] = float(p_bh[loc_i]) < 0.05
+
+
+def build_pair_row(
+    dataset_domain: str,
+    family_group: str,
+    prop_id: str,
+    other_id: str,
+    comp_tag: str,
+    yp: np.ndarray,
+    yb: np.ndarray,
+) -> Dict[str, Any]:
+    n = len(yp)
+    p1 = float(np.mean(yp))
+    p2 = float(np.mean(yb))
+    p_lo, p_hi = wilson_ci(p1, n)
+    b_lo, b_hi = wilson_ci(p2, n)
+    delta, lo, hi = paired_bootstrap_ci(yp, yb)
+    eff = mcnemar_and_effects(yp, yb)
+    return {
+        "dataset_domain": dataset_domain,
+        "family_group": family_group,
+        "proposed_run": prop_id,
+        "baseline_run": other_id,
+        "comparison_tag": comp_tag,
+        "n_paired": n,
+        "proposed_acc_pct": round(100.0 * p1, 2),
+        "prop_ci95_lo": p_lo,
+        "prop_ci95_hi": p_hi,
+        "baseline_acc_pct": round(100.0 * p2, 2),
+        "base_ci95_lo": b_lo,
+        "base_ci95_hi": b_hi,
+        "delta_pp": delta,
+        "ci95_low": lo,
+        "ci95_high": hi,
+        "cohens_h": eff["cohens_h"],
+        "cohens_g": eff["cohens_g"],
+        "discordant_or": eff["discordant_or"],
+        "discordant_b_prop_wins": eff["b"],
+        "discordant_c_base_wins": eff["c"],
+        "mcnemar_chi2": eff["chi2"],
+        "mcnemar_p_value": eff["p_val"],
+        "significant_0_05": eff["p_val"] < 0.05,
+        "p_holm": eff["p_val"],
+        "q_bh_fdr": eff["p_val"],
+        "significant_holm_0_05": eff["p_val"] < 0.05,
+        "significant_fdr_0_05": eff["p_val"] < 0.05,
+    }
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Paired Bootstrap & McNemar Statistical Analysis")
+    parser = argparse.ArgumentParser(description="Paired Bootstrap, Wilson CIs, Effect Sizes & Holm/BH Stats")
     parser.add_argument("--runs_dir", type=str, default="results/raw")
     parser.add_argument("--output_dir", type=str, default="results/metrics")
     args = parser.parse_args()
@@ -98,9 +184,9 @@ def main():
         if os.path.isdir(os.path.join(args.runs_dir, d))
     }
 
-    # Find every proposed A0 run and compare against all matching baselines for that dataset/domain
     prop_runs = [k for k in sorted(all_dirs.keys()) if "_proposed_A0_" in k]
-    rows = []
+    main_rows: List[Dict[str, Any]] = []
+    ablation_rows: List[Dict[str, Any]] = []
 
     for prop_id in prop_runs:
         prefix, suffix = prop_id.split("_proposed_A0_", 1)
@@ -108,7 +194,6 @@ def main():
         if not prop_map:
             continue
 
-        # Candidate peer baselines for same dataset_domain
         candidates = [
             (other_id, all_dirs[other_id])
             for other_id in sorted(all_dirs.keys())
@@ -122,78 +207,57 @@ def main():
                 continue
             yp = np.array([prop_map[i] for i in common_ids], dtype=float)
             yb = np.array([base_map[i] for i in common_ids], dtype=float)
-            delta, lo, hi = paired_bootstrap_ci(yp, yb)
-            b, c, chi2, p_val = mcnemar_test(yp, yb)
             comp_tag = other_id[len(prefix) + 1 : len(other_id) - len(suffix) - 1]
-            rows.append({
-                "dataset_domain": prefix,
-                "proposed_run": prop_id,
-                "baseline_run": other_id,
-                "comparison_tag": comp_tag,
-                "n_paired": len(common_ids),
-                "proposed_acc_pct": round(100.0 * float(np.mean(yp)), 2),
-                "baseline_acc_pct": round(100.0 * float(np.mean(yb)), 2),
-                "delta_pp": delta,
-                "ci95_low": lo,
-                "ci95_high": hi,
-                "discordant_b_prop_wins": b,
-                "discordant_c_base_wins": c,
-                "mcnemar_chi2": chi2,
-                "mcnemar_p_value": p_val,
-                "significant_0_05": p_val < 0.05,
-            })
+            is_abl = comp_tag.startswith("proposed_A")
+            row = build_pair_row(prefix, prefix if not is_abl else f"ablation_{prefix}", prop_id, other_id, comp_tag, yp, yb)
+            main_rows.append(row)
+            if is_abl:
+                ablation_rows.append(dict(row))
 
-    # Also compute overall micro-pooled paired comparisons across all shared items per method
+    # Pooled comparisons across ALL 9 splits AND WITHOUT CAMERA (Req 1 & 9)
     pooled_methods = ("talkhier_A0", "single_A0", "self_refine_A0", "majority_A0", "react_A0", "agentverse_A0")
-    for pm in pooled_methods:
-        yp_list, yb_list = [], []
-        for prop_id in prop_runs:
-            prefix, suffix = prop_id.split("_proposed_A0_", 1)
-            other_id = f"{prefix}_{pm}_{suffix}"
-            if other_id in all_dirs:
-                pmap = load_item_correctness(all_dirs[prop_id])
-                bmap = load_item_correctness(all_dirs[other_id])
-                common_ids = sorted(set(pmap.keys()) & set(bmap.keys()))
-                yp_list.extend(pmap[i] for i in common_ids)
-                yb_list.extend(bmap[i] for i in common_ids)
-        if len(yp_list) >= 20:
-            yp = np.array(yp_list, dtype=float)
-            yb = np.array(yb_list, dtype=float)
-            delta, lo, hi = paired_bootstrap_ci(yp, yb)
-            b, c, chi2, p_val = mcnemar_test(yp, yb)
-            rows.append({
-                "dataset_domain": "OVERALL_POOLED",
-                "proposed_run": "proposed_A0_pooled",
-                "baseline_run": f"{pm}_pooled",
-                "comparison_tag": pm,
-                "n_paired": len(yp_list),
-                "proposed_acc_pct": round(100.0 * float(np.mean(yp)), 2),
-                "baseline_acc_pct": round(100.0 * float(np.mean(yb)), 2),
-                "delta_pp": delta,
-                "ci95_low": lo,
-                "ci95_high": hi,
-                "discordant_b_prop_wins": b,
-                "discordant_c_base_wins": c,
-                "mcnemar_chi2": chi2,
-                "mcnemar_p_value": p_val,
-                "significant_0_05": p_val < 0.05,
-            })
+    for fam_tag, exclude_camera in [("OVERALL_POOLED", False), ("POOLED_WITHOUT_CAMERA", True)]:
+        for pm in pooled_methods:
+            yp_list, yb_list = [], []
+            for prop_id in prop_runs:
+                prefix, suffix = prop_id.split("_proposed_A0_", 1)
+                if exclude_camera and prefix == "camera":
+                    continue
+                other_id = f"{prefix}_{pm}_{suffix}"
+                if other_id in all_dirs:
+                    pmap = load_item_correctness(all_dirs[prop_id])
+                    bmap = load_item_correctness(all_dirs[other_id])
+                    common_ids = sorted(set(pmap.keys()) & set(bmap.keys()))
+                    yp_list.extend(pmap[i] for i in common_ids)
+                    yb_list.extend(bmap[i] for i in common_ids)
+            if len(yp_list) >= 20:
+                yp = np.array(yp_list, dtype=float)
+                yb = np.array(yb_list, dtype=float)
+                main_rows.append(
+                    build_pair_row(
+                        fam_tag, fam_tag,
+                        f"proposed_A0_{fam_tag.lower()}", f"{pm}_{fam_tag.lower()}", pm, yp, yb
+                    )
+                )
+
+    apply_multiple_testing(main_rows, "family_group")
+    apply_multiple_testing(ablation_rows, "family_group")
 
     out_csv = os.path.join(args.output_dir, "statistical_tests.csv")
-    if rows:
+    if main_rows:
         with open(out_csv, "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w = csv.DictWriter(f, fieldnames=list(main_rows[0].keys()))
             w.writeheader()
-            w.writerows(rows)
-        print(f"Saved {len(rows)} statistical paired comparisons to {out_csv}")
-        for r in rows:
-            if r["dataset_domain"] == "OVERALL_POOLED":
-                print(
-                    f"  [POOLED vs {r['comparison_tag']:<15}] N={r['n_paired']} | "
-                    f"Prop={r['proposed_acc_pct']}% vs Base={r['baseline_acc_pct']}% | "
-                    f"Delta={r['delta_pp']:+.2f}pp [{r['ci95_low']:+.2f}, {r['ci95_high']:+.2f}] | "
-                    f"b={r['discordant_b_prop_wins']}, c={r['discordant_c_base_wins']} | p={r['mcnemar_p_value']}"
-                )
+            w.writerows(main_rows)
+        print(f"Saved {len(main_rows)} statistical comparisons (with Wilson CI, Cohen's h/g, OR, Holm, BH-FDR) -> {out_csv}")
+
+    abl_csv = os.path.join(args.output_dir, "statistical_tests_ablations.csv")
+    if ablation_rows:
+        with open(abl_csv, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(ablation_rows[0].keys()))
+            w.writeheader()
+            w.writerows(ablation_rows)
+        print(f"Saved {len(ablation_rows)} ablation tests -> {abl_csv}")
 
 
 if __name__ == "__main__":

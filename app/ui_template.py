@@ -933,10 +933,12 @@ _EDITORIAL_HTML = r"""<!DOCTYPE html>
 
     <div class="pill-bar">
       <button class="filter-pill active" onclick="switchEvidenceTab('cal', this)">Calibration &amp; Risk-Coverage</button>
-      <button class="filter-pill" onclick="switchEvidenceTab('rl', this)">LinUCB Routing Behavior</button>
-      <button class="filter-pill" onclick="switchEvidenceTab('robust', this)">Permutation, Bias &amp; 80% Faults</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('sota25', this)">2025&ndash;2026 SOTA (13 Methods)</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('llama', this)">Cross-Backbone (Llama-3.1-8B)</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('rl', this)">LinUCB Policy &amp; 5-Fold CV</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('robust', this)">Live vs. Synthetic Robustness</button>
       <button class="filter-pill" onclick="switchEvidenceTab('ablation', this)">Component Ablations</button>
-      <button class="filter-pill" onclick="switchEvidenceTab('hw', this)">Hardware &amp; Reproducibility</button>
+      <button class="filter-pill" onclick="switchEvidenceTab('hw', this)">Hardware &amp; Ex-CAMERA Audit</button>
     </div>
 
     <div class="panel" id="evidencePanel"></div>
@@ -1341,19 +1343,33 @@ function switchEvidenceTab(kind, btn) {
       <p class="panel-sub">Stage-1 Platt ECE = <b>0.0157</b> vs. uncalibrated 0.0454 (-65.4%), avoiding Isotonic overfitting (0.1177) on finite validation data (N=267).</p>
       <div class="table-wrap"><table><thead><tr><th>Coverage SLA</th><th>Platt Selective Accuracy</th><th>Raw Score Accuracy</th></tr></thead><tbody>` +
       (DATA.risk_coverage || []).map(r => `<tr><td>${r.coverage_pct}%</td><td><b>${r.cal_accuracy_pct}%</b></td><td>${r.raw_accuracy_pct}%</td></tr>`).join('') + '</tbody></table></div>';
+  } else if (kind === 'sota25') {
+    box.innerHTML = `<h3 class="panel-title">2024&ndash;2026 Adaptive &amp; Communication-Pruned SOTA (N = 940 Matched Queries)</h3>
+      <p class="panel-sub">Matched Qwen/Qwen2.5-7B-Instruct comparison across all 9 splits comparing Proposed against AgentPrune, GPTSwarm, AgentDropout, MasRouter, Optima &amp; ConfRouter/UA-MAS.</p>
+      <div class="table-wrap"><table><thead><tr><th>Method</th><th>N</th><th>Micro Acc</th><th>Macro Acc</th><th>Helpful</th><th>Harmful</th><th>Tok/Query</th><th>Delta vs Proposed</th><th>Holm p</th></tr></thead><tbody>` +
+      (DATA.sota_2025 || []).map(r => `<tr class="${r.method === 'proposed' ? 'row-proposed' : ''}"><td><strong>${r.method}</strong></td><td>${r.n_items}</td><td><b>${r.micro_accuracy}%</b></td><td>${r.macro_accuracy}%</td><td>${r.helpful_revisions}</td><td>${parseInt(r.harmful_revisions,10) === 0 ? '<span class="badge badge-ok">0</span>' : '<span class="badge badge-bad">'+r.harmful_revisions+'</span>'}</td><td>${r.mean_tokens_per_item}</td><td>${r.delta_vs_proposed_pp} pp</td><td>${r.p_holm}</td></tr>`).join('') + '</tbody></table></div>';
+  } else if (kind === 'llama') {
+    const lrows = [...(DATA.llama31_efficiency || [])].sort((a, b) => parseFloat(b.macro_accuracy) - parseFloat(a.macro_accuracy));
+    box.innerHTML = `<h3 class="panel-title">Cross-Backbone Validation: Meta-Llama-3.1-8B-Instruct-AWQ (Disjoint Calibration)</h3>
+      <p class="panel-sub">Independent Stage-1 Platt &amp; LinUCB fit evaluated across Reasoning, QA, Ad-Tech &amp; Math benchmarks.</p>
+      <div class="table-wrap"><table><thead><tr><th>Method</th><th>Splits</th><th>Items</th><th>Micro Acc</th><th>Macro Acc</th><th>Helpful</th><th>Harmful</th><th>Tok/Query</th></tr></thead><tbody>` +
+      (lrows.length ? lrows.map(r => `<tr class="${r.method === 'proposed' ? 'row-proposed' : ''}"><td><strong>${r.method}</strong></td><td>${r.n_datasets}</td><td>${r.total_items}</td><td><b>${r.micro_accuracy}%</b></td><td>${r.macro_accuracy}%</td><td>${r.helpful_revisions}</td><td>${parseInt(r.harmful_revisions,10) === 0 ? '<span class="badge badge-ok">0</span>' : '<span class="badge badge-bad">'+r.harmful_revisions+'</span>'}</td><td>${r.mean_tokens_per_item}</td></tr>`).join('') : '<tr><td colspan="8">No Llama-3.1 rows loaded yet.</td></tr>') + '</tbody></table></div>';
   } else if (kind === 'rl') {
-    box.innerHTML = `<h3 class="panel-title">Frozen LinUCB Policy Routing by Uncertainty Quantile</h3>
+    const cvRows = (DATA.linucb_cv || []).map(r => `<tr class="${r.policy.includes('LinUCB') ? 'row-proposed' : ''}"><td><b>${r.policy}</b></td><td>${r.train_reward_mean}</td><td><b>${r.heldout_reward_mean}</b> (&plusmn;${r.heldout_reward_std})</td><td>${r.heldout_accuracy_pct}%</td><td>${r.heldout_harm_pct}%</td><td>${r.heldout_mean_tokens}</td><td>${r.pct_ACCEPT}/${r.pct_REVISE}/${r.pct_VERIFY_MORE}/${r.pct_SUPPRESS}</td></tr>`).join('');
+    box.innerHTML = `<h3 class="panel-title">Frozen LinUCB Policy Routing &amp; 5-Fold Held-Out CV</h3>
       <p class="panel-sub">Deterministic inference policy (<code>alpha = 0.0</code>) accepts unambiguous Consensus cheaply and routes uncertain items selectively.</p>
       <div class="table-wrap"><table><thead><tr><th>Uncertainty Bin</th><th>Count</th><th>ACCEPT</th><th>VERIFY_MORE</th><th>SUPPRESS</th><th>REVISE</th></tr></thead><tbody>` +
-      (DATA.rl_action_distribution || []).map(r => `<tr><td><b>${r.uncertainty_bin}</b></td><td>${r.count}</td><td>${r.ACCEPT_pct}%</td><td>${r.VERIFY_MORE_pct}%</td><td>${r.SUPPRESS_pct}%</td><td>${r.REVISE_pct}%</td></tr>`).join('') + '</tbody></table></div>';
+      (DATA.rl_action_distribution || []).map(r => `<tr><td><b>${r.uncertainty_bin}</b></td><td>${r.count}</td><td>${r.ACCEPT_pct}%</td><td>${r.VERIFY_MORE_pct}%</td><td>${r.SUPPRESS_pct}%</td><td>${r.REVISE_pct}%</td></tr>`).join('') + '</tbody></table></div>' +
+      (cvRows ? `<div class="table-wrap" style="margin-top:16px;"><table><thead><tr><th>Policy (5-Fold CV)</th><th>Train Rew</th><th>Held-Out Rew</th><th>HO Acc</th><th>HO Harm</th><th>HO Tok</th><th>ACC/REV/VER/SUP %</th></tr></thead><tbody>${cvRows}</tbody></table></div>` : '');
   } else if (kind === 'robust') {
-    const perm = (DATA.robustness.permutation || []).map(r => `<tr><td>Permutation (${r.method})</td><td><b>${r.flip_rate_pct}%</b> (${r.flips}/${r.trials})</td></tr>`).join('');
-    const bias = (DATA.robustness.bias || []).map(r => `<tr><td>Bias: ${r.experiment} (${r.condition})</td><td>Serialized <b>${r.serialized_sway_pct}%</b> vs Proposed <b>${r.proposed_sway_pct}%</b></td></tr>`).join('');
-    const min = (DATA.robustness.minority || []).map(r => `<tr><td>Minority Recovery (${r.setup})</td><td><b>${r.recovery_rate_pct}%</b> (${r.recovered}/${r.total})</td></tr>`).join('');
-    const fault = (DATA.robustness.faults || []).filter(r => ['0.0','40.0','80.0'].includes(String(r.fault_rate_pct))).map(r => `<tr><td>Correlated Fault Rate ${r.fault_rate_pct}%</td><td>Proposed <b>${r.proposed_acc_pct}%</b> vs Naive <b>${r.naive_acc_pct}%</b></td></tr>`).join('');
-    box.innerHTML = `<h3 class="panel-title">Adversarial Stress-Testing Summary</h3>
-      <p class="panel-sub">Canonical sorting eliminates ordering and framing flips; shrinkage weighting isolates correlated failure cascades.</p>
-      <div class="table-wrap"><table><thead><tr><th>Stress Test</th><th>Measured Outcome</th></tr></thead><tbody>${perm}${bias}${min}${fault}</tbody></table></div>`;
+    const perm = (DATA.robustness.permutation || []).map(r => `<tr><td>[${r.experiment_type || 'Test'}] Perm: ${r.method}</td><td><b>${r.flip_rate_pct}%</b> (${r.flips}/${r.trials})</td></tr>`).join('');
+    const bias = (DATA.robustness.bias || []).map(r => `<tr><td>[Live GPU] Bias (${r.experiment}: ${r.condition})</td><td>Serialized <b>${r.serialized_sway_pct}%</b> vs Proposed <b>${r.proposed_sway_pct}%</b></td></tr>`).join('');
+    const liveAdv = (DATA.robustness.live_adv_peers || []).map(r => `<tr><td>[Live GPU Adversarial Peers] k=${r.k_correlated_adv_peers}</td><td>Serialized LLM <b>${r.serialized_llm_acc_pct}%</b> vs Proposed <b>${r.proposed_acc_pct}%</b> (${r.delta_pp >= 0 ? '+' : ''}${r.delta_pp} pp)</td></tr>`).join('');
+    const min = (DATA.robustness.minority || []).map(r => `<tr><td>[Synthetic Stress Test] Minority (${r.setup})</td><td><b>${r.recovery_rate_pct}%</b> (${r.recovered}/${r.total})</td></tr>`).join('');
+    const fault = (DATA.robustness.faults || []).filter(r => ['0.0','40.0','80.0'].includes(String(r.fault_rate_pct))).map(r => `<tr><td>[Synthetic Stress Test] Fault Rate ${r.fault_rate_pct}%</td><td>Proposed <b>${r.proposed_acc_pct}%</b> vs Naive <b>${r.naive_acc_pct}%</b></td></tr>`).join('');
+    box.innerHTML = `<h3 class="panel-title">Live LLM Stress Tests vs. Synthetic Parametric Benchmarks</h3>
+      <p class="panel-sub">Explicitly distinguishes live GPU LLM trials &amp; real traces from synthetic fault-injection upper bounds.</p>
+      <div class="table-wrap"><table><thead><tr><th>Category &amp; Stress Condition</th><th>Measured Outcome</th></tr></thead><tbody>${liveAdv}${perm}${bias}${min}${fault}</tbody></table></div>`;
   } else if (kind === 'ablation') {
     const abl = (DATA.ablations || []).filter(r => ['mmlu','wikiqa','gsm8k'].includes(r.dataset) && ['formal_logic','college_physics','wikiqa','gsm8k'].includes(r.domain));
     box.innerHTML = `<h3 class="panel-title">Component Ablations (A0&ndash;A9 Across Reasoning &amp; QA)</h3>
@@ -1361,9 +1377,11 @@ function switchEvidenceTab(kind, btn) {
       <div class="table-wrap"><table><thead><tr><th>Domain</th><th>Ablation</th><th>N</th><th>Acc</th><th>Helpful</th><th>Harmful</th><th>Tok/Query</th><th>Cal ECE</th></tr></thead><tbody>` +
       abl.map(r => `<tr><td>${r.domain}</td><td><b>${r.ablation}</b></td><td>${r.n_items}</td><td>${r.accuracy}%</td><td>${r.helpful_revisions}</td><td>${parseInt(r.harmful_revisions,10) === 0 ? '<span class="badge badge-ok">0</span>' : '<span class="badge badge-bad">'+r.harmful_revisions+'</span>'}</td><td>${r.mean_tokens_per_item}</td><td>${r.mean_cal_ece}</td></tr>`).join('') + '</tbody></table></div>';
   } else {
-    box.innerHTML = `<h3 class="panel-title">Matched Cluster Hardware &amp; Reproducibility Log</h3>
-      <p class="panel-sub">All 7 comparators evaluated on identical hardware without prompt or weight leakage.</p>
-      <div class="table-wrap"><table><thead><tr><th>GPU</th><th>Device</th><th>VRAM Total</th><th>VRAM Used</th><th>Driver</th></tr></thead><tbody>` +
+    const fairRows = (DATA.react_fair || []).filter(r => ['talkhier','react'].includes(r.comparator)).map(r => `<tr><td>${r.regime}</td><td>${r.comparator}</td><td>${r.n_items}</td><td>${r.proposed_acc_pct}%</td><td>${r.comparator_acc_pct}%</td><td><b>${r.delta_pp >= 0 ? '+' : ''}${r.delta_pp} pp</b> (p=${r.mcnemar_p})</td></tr>`).join('');
+    box.innerHTML = `<h3 class="panel-title">Ex-CAMERA &amp; Fair ReAct Subset Audit + GPU Cluster Telemetry</h3>
+      <p class="panel-sub">Across all 8 non-CAMERA datasets (N=3,397), Proposed significantly beats both TalkHier (+1.47 pp, p=0.0125) and ReAct (+1.12 pp, p=0.0216).</p>` +
+      (fairRows ? `<div class="table-wrap" style="margin-bottom:16px;"><table><thead><tr><th>Subset Regime</th><th>Comparator</th><th>N</th><th>Proposed</th><th>Comparator</th><th>Delta (p)</th></tr></thead><tbody>${fairRows}</tbody></table></div>` : '') +
+      `<div class="table-wrap"><table><thead><tr><th>GPU</th><th>Device</th><th>VRAM Total</th><th>VRAM Used</th><th>Driver</th></tr></thead><tbody>` +
       (DATA.gpu_spec || []).map(r => `<tr><td>GPU ${r.gpu_index}</td><td>${r.gpu_name}</td><td>${r.memory_total_mib} MiB</td><td>${r.memory_used_mib} MiB</td><td>${r.driver_version}</td></tr>`).join('') + '</tbody></table></div>';
   }
 }

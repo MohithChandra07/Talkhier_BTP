@@ -1,0 +1,85 @@
+{
+  "run_id": "mmlu_formal_logic_proposed_A0_seed0",
+  "dataset": "mmlu",
+  "domain": "formal_logic",
+  "split": "test",
+  "item_id": "mmlu/formal_logic/test/0060",
+  "seed": 0,
+  "backbone": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+  "thinking": false,
+  "method": "proposed",
+  "ablation": "A0",
+  "prompt": "Question:\n Use the following key to translate the given formula of PL to natural, English sentences.\nA: Marina reads a Percy Jackson book.\nB: Izzy plays Minecraft.\nC: Emily stops working.\nD: Russell makes dinner.\nE: Ashleigh stops by.\n(~A \u2228 ~B) \u2283 C\n\nChoices:\n0) If neither Marina reads a Percy Jackson book nor Izzy plays Minecraft, then Emily stops working.\n1) If it's not the case that both Marina reads a Percy Jackson book and Izzy plays Minecraft, then Emily stops working.\n2) Either Marina not reading a Percy Jackson book or Izzy not playing Minecraft entails that Emily stops working.\n3) Emily stopping working is a sufficient condition for either Marina not reading a Percy Jackson book or Izzy not playing Minecraft.\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "1",
+      "parsed": {},
+      "raw_text": "To analyze the given formula (~A \u2228 ~B) \u2283 C, we need to break it down step by step.\n\n1. The formula is a conditional statement, where the antecedent is (~A \u2228 ~B) and the consequent is C.\n2. The antecedent (~A \u2228 ~B) is a disjunction of two negations. This means that either Marina does not read a Percy Jackson book (A) or Izzy does not play Minecraft (B), or both.\n3. The consequent C is Emily stops working.\n\nNow, let's evaluate each option:\n\n0) If neither Marina reads a Percy Jackson book nor Izzy plays Minecraft, then Emily stops working.\nThis option translates to (~A \u2227 ~B) \u2283 C, which is not the same as the given formula (~A \u2228 ~B) \u2283 C. This option is incorrect.\n\n1) If it's not the case that both Marina reads a Percy Jackson book and Izzy plays Minecraft, then Emily stops working.\nThis option translates to ~(A \u2227 B) \u2283 C, which is equivalent to (~A \u2228 ~B) \u2283 C. This option is correct.\n\n2) Either Marina not reading a Percy Jackson book or Izzy not playing Minecraft entails that Emily stops working.\nThis option translates to (~A \u2228 ~B) \u2283 C, which is the same as the given formula. However, the word \"entails\" is not the best choice of words for a conditional statement. This option is correct but not as clear as option 1.\n\n3) Emily stopping working is a sufficient condition for either Marina not reading a Percy Jackson book or Izzy not playing Minecraft.\nThis option translates to C \u2283 (~A \u2228 ~B), which is not the same as the given formula (~A \u2228 ~B) \u2283 C. This option is incorrect.\n\nBased on the analysis, the correct option is:\n\nFinal Answer: Option 1",
+      "timestamp": 1796821380.0786567
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Truth Table",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Correctness Score: 9/10\nSuggested Choice: SAME\nCritique: The candidate choice is mostly correct, but the analysis could be more concise and directly address the key points of the formula."
+    },
+    {
+      "evaluator_id": "Counterexample",
+      "round": 0,
+      "raw_score": 4.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 6/10\nSuggested Choice: 2\nCritique: The candidate choice is mostly correct, but the analysis of option 2 is incomplete. The correct analysis of option 2 should be that it is equivalent to the given formula, but the word \"entails\" is not the best choice of words for a conditional statement."
+    },
+    {
+      "evaluator_id": "Predicate Logic",
+      "round": 0,
+      "raw_score": 4.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 9/10\nSuggested Choice: SAME\n\nCritique: The analysis is thorough and accurate, but the conclusion could be more explicitly stated. The candidate choice is correct, but the reasoning could be more concise and directly address the key points of the formula."
+    },
+    {
+      "evaluator_id": "Logical Argument",
+      "round": 0,
+      "raw_score": 4.0,
+      "verdict": "REVISE",
+      "suggested_choice": 2,
+      "raw_text": "Correctness Score: 9/10\nSuggested Choice: SAME\nCritique: The candidate's reasoning is mostly sound, but they incorrectly stated that option 2 is correct. Option 2 is actually incorrect because it translates to (~A \u2228 ~B) \u2283 C, which is the same as the given formula, but the word \"entails\" is not the best choice of words for a conditional statement."
+    },
+    {
+      "evaluator_id": "Formal Logic",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 1,
+      "raw_text": "Correctness Score: 9/10\nSuggested Choice: SAME\n\nCritique: The candidate's analysis is thorough and accurate. However, the conclusion that option 1 is the best choice could be strengthened by explicitly stating that option 2 is also correct but less clear."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT",
+      "aggregate_score": 5.9431,
+      "mean_reliability": 0.447,
+      "disagreement_index": 0.71,
+      "recommended_choice": 1,
+      "timestamp": 1796821383.9073863
+    }
+  ],
+  "final_answer": "1",
+  "ground_truth": 2,
+  "prompt_tokens": 4301,
+  "completion_tokens": 714,
+  "n_llm_calls": 6,
+  "latency_s": 17.572
+}

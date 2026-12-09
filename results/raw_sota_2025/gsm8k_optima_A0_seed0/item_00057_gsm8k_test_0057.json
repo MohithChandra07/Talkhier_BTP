@@ -1,0 +1,63 @@
+{
+  "run_id": "gsm8k_optima_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0057",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "optima",
+  "ablation": "A0",
+  "prompt": "A wooden bridge can carry no more than 5000 pounds. A delivery truck filled with identical boxes, each weighing 15 pounds, will pass over the bridge. The combined weight of the driver and the empty truck is 3755 pounds. What is the maximum number of boxes which can be loaded onto the truck while not exceeding the bridge's weight limit?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "83",
+      "raw_text": "To determine the maximum number of boxes that can be loaded onto the truck without exceeding the bridge's weight limit, we need to follow these steps:\n\n1. **Identify the total weight capacity of the bridge:**\n   \\[\n   \\text{Bridge weight limit} = 5000 \\text{ pounds}\n   \\]\n\n2. **Determine the combined weight of the driver and the empty truck:**\n   \\[\n   \\text{Driver and empty truck weight} = 3755 \\text{ pounds}\n   \\]\n\n3. **Calculate the remaining weight capacity for the boxes:**\n   \\[\n   \\text{Remaining weight capacity} = \\text{Bridge weight limit} - \\text{Driver and empty truck weight}\n   \\]\n   \\[\n   \\text{Remaining weight capacity} = 5000 \\text{ pounds} - 3755 \\text{ pounds} = 1245 \\text{ pounds}\n   \\]\n\n4. **Determine the weight of each box:**\n   \\[\n   \\text{Weight per box} = 15 \\text{ pounds}\n   \\]\n\n5. **Calculate the maximum number of boxes that can be loaded:**\n   \\[\n   \\text{Maximum number of boxes} = \\frac{\\text{Remaining weight capacity}}{\\text{Weight per box}}\n   \\]\n   \\[\n   \\text{Maximum number of boxes} = \\frac{1245 \\text{ pounds}}{15 \\text{ pounds/box}} = 83 \\text{ boxes}\n   \\]\n\n6. **Verify the calculation:**\n   \\[\n   83 \\text{ boxes} \\times 15 \\text{ pounds/box} = 1245 \\text{ pounds}\n   \\]\n   Adding this to the weight of the driver and the empty truck:\n   \\[\n   3755 \\text{ pounds} + 1245 \\text{ pounds} = 5000 \\text{ pounds}\n   \\]\n   This confirms that the total weight does not exceed the bridge's limit.\n\nThus, the maximum number of boxes that can be loaded onto the truck is \\(\\boxed{83}\\).",
+      "timestamp": 1796803759.2124884
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 9.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Verdict: Correctness Score: 9/10. Key Bug: \"Calculate the remaining\" step is incomplete. Suggested completion: Subtract the driver and empty truck weight from the bridge limit, then divide by box weight. Suggested Choice: \\( \\frac{5000 - 3755}{15} = 83 \\) boxes."
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 1,
+      "raw_text": "Correctness Score: 8/10. OK, but the final equation should be: \\(5000 - 3755 = 2445\\) pounds for boxes. Then, \\(2445 / 15 = 163\\) boxes. Suggested Choice: 163."
+    },
+    {
+      "evaluator_id": "Edge-Case & Unit Auditor",
+      "round": 0,
+      "raw_score": 7.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": 1,
+      "raw_text": "Correctness Score: 7/10. Key bug: Missing calculation for remaining weight capacity. Suggested Choice: 149. Calculate: \\(5000 - 3755 = 1245\\) pounds. Then, \\(1245 / 15 = 83\\). Correct answer is 83 boxes."
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 0,
+      "action_name": "ACCEPT"
+    }
+  ],
+  "final_answer": "83",
+  "ground_truth": "83",
+  "prompt_tokens": 1041,
+  "completion_tokens": 696,
+  "n_llm_calls": 4,
+  "latency_s": 31.176
+}

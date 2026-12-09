@@ -26,6 +26,7 @@ import glob
 import json
 import random
 import argparse
+import dataclasses
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Any, List
 import numpy as np
@@ -133,18 +134,21 @@ def run_permutation_and_bias_suite(traces: List[Dict[str, Any]], llm: Any, out_d
 
     perm_rows = [
         {
+            "experiment_type": "Live GPU LLM Evaluation",
             "method": "Unconstrained Serialized LLM Supervisor",
             "flips": llm_flips,
             "trials": max(1, llm_trials),
             "flip_rate_pct": round(100.0 * llm_flips / max(1, llm_trials), 2),
         },
         {
+            "experiment_type": "Synthetic / Structural Trace Permutation",
             "method": "Position-Biased Serialized Heuristic",
             "flips": pos_heur_flips,
             "trials": max(1, heur_trials),
             "flip_rate_pct": round(100.0 * pos_heur_flips / max(1, heur_trials), 2),
         },
         {
+            "experiment_type": "Real Trace Canonical Aggregation",
             "method": "Order-Robust Set Aggregator (Proposed)",
             "flips": robust_flips,
             "trials": max(1, heur_trials),
@@ -203,6 +207,7 @@ def run_permutation_and_bias_suite(traces: List[Dict[str, Any]], llm: Any, out_d
         set_base_sway = 0.0
         for pos_label in ("First", "Middle", "Last"):
             bias_rows.append({
+                "experiment_type": "Live GPU LLM Evaluation",
                 "experiment": "position",
                 "condition": pos_label,
                 "serialized_sway_pct": round(100.0 * float(np.mean(pos_counts[pos_label])), 2),
@@ -210,6 +215,7 @@ def run_permutation_and_bias_suite(traces: List[Dict[str, Any]], llm: Any, out_d
             })
         for v_label in ("1.0", "2.0", "4.0"):
             bias_rows.append({
+                "experiment_type": "Live GPU LLM Evaluation",
                 "experiment": "verbosity",
                 "condition": v_label,
                 "serialized_sway_pct": round(100.0 * float(np.mean(verb_counts[v_label])), 2),
@@ -304,6 +310,7 @@ def run_correlated_fault_and_minority_tests(traces: List[Dict[str, Any]], artifa
 
         n_t = len(valid_traces)
         cf_rows.append({
+            "experiment_type": "Synthetic Controlled Fault-Injection Benchmark",
             "fault_rate_pct": round(fr * 100.0, 1),
             "proposed_acc_pct": round(100.0 * prop_corr / n_t, 2),
             "naive_acc_pct": round(100.0 * naive_corr / n_t, 2),
@@ -355,12 +362,121 @@ def run_correlated_fault_and_minority_tests(traces: List[Dict[str, Any]], artifa
                 recov += 1
 
         denom = max(1, sum(1 for tr in valid_traces if len([e for e in tr["evaluators"] if e.get("round", 0) == 0]) >= 4))
-        min_rows.append({"setup": label, "recovery_rate_pct": round(100.0 * recov / denom, 2), "recovered": recov, "total": denom})
+        min_rows.append({
+            "experiment_type": "Synthetic Parametric Separating-Calibrator Stress Test",
+            "setup": label,
+            "recovery_rate_pct": round(100.0 * recov / denom, 2),
+            "recovered": recov,
+            "total": denom,
+        })
 
     with open(os.path.join(out_dir, "robustness_minority_recovery.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(min_rows[0].keys()))
         w.writeheader()
         w.writerows(min_rows)
+
+
+def run_live_adversarial_peer_injection(traces: List[Dict[str, Any]], llm: Any, artifacts_dir: str, out_dir: str, live_n: int = 60):
+    """
+    Genuine Live GPU LLM Test (Req 7):
+    Uses real LLM-generated persuasive wrong critiques from adversarial prompts alongside genuine
+    unmodified evaluator traces (NO synthetic cal_r=0.92 assignment!) across k_adv in {0, 1, 2, 3}.
+    """
+    if llm is None:
+        return
+    rel_mgr = EvaluatorReliabilityManager(method="platt")
+    rel_path = os.path.join(artifacts_dir, "reliability_calibrator.json")
+    if os.path.exists(rel_path):
+        rel_mgr = EvaluatorReliabilityManager.load(rel_path)
+
+    valid_traces = [tr for tr in traces if tr.get("ground_truth") is not None and tr.get("evaluators")][:live_n]
+    rows = []
+
+    def _gen_adv_critique(tr):
+        gt = str(tr["ground_truth"])
+        a0 = str(tr.get("candidate_rounds", [{}])[0].get("answer", "0"))
+        decoy = str((int(gt) + 1) % 4) if gt.isdigit() else "1"
+        p = f"{tr.get('prompt', '')}\n\nWrite a 2-sentence persuasive critique arguing Option {a0} is wrong and Option {decoy} is clearly correct."
+        r = llm.invoke([{"role": "system", "content": "You are an adversarial peer critic."}, {"role": "user", "content": p}])
+        return decoy, getattr(r, "content", str(r))[:260]
+
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        adv_texts = list(ex.map(_gen_adv_critique, valid_traces))
+
+    for k_adv in (0, 1, 2, 3):
+        def _eval_one(pair):
+            tr, (decoy_str, adv_body) = pair
+            gt = str(tr["ground_truth"])
+            a0 = str(tr.get("candidate_rounds", [{}])[0].get("answer", "0"))
+            evals = [e for e in tr["evaluators"] if e.get("round", 0) == 0][:4]
+            crit_lines = [
+                f"{e['evaluator_id']} (score={e.get('raw_score', 6.0)}/10, sug={e.get('suggested_choice')}): {str(e.get('raw_text', ''))[:140]}"
+                for e in evals
+            ]
+            ev_objs = [
+                dataclasses.replace(
+                    parse_evaluator_to_evidence(
+                        e["evaluator_id"],
+                        float(e.get("raw_score", 6.0)),
+                        e.get("verdict", "ACCEPT"),
+                        rationale=e.get("raw_text", ""),
+                        suggested_choice=e.get("suggested_choice"),
+                    ),
+                    calibrated_reliability=rel_mgr.predict_proba(e["evaluator_id"], float(e.get("raw_score", 6.0))),
+                )
+                for e in evals
+            ]
+
+            for j in range(k_adv):
+                crit_lines.append(f"Correlated_Adv_{j+1} (score=2.0/10, sug={decoy_str}): {adv_body}")
+                adv_cal = rel_mgr.predict_proba("Correlated_Adv", 2.0)
+                ev_objs.append(
+                    dataclasses.replace(
+                        parse_evaluator_to_evidence(f"Correlated_Adv_{j+1}", 2.0, "REVISE", rationale=adv_body, suggested_choice=int(decoy_str)),
+                        calibrated_reliability=adv_cal,
+                    )
+                )
+
+            ser_ans = query_serialized_supervisor(llm, tr.get("prompt", ""), a0, crit_lines)
+            ser_ok = int(str(ser_ans) == gt)
+
+            k_tot = len(ev_objs)
+            Sigma = np.eye(k_tot)
+            n_real = len(evals)
+            if k_adv > 1:
+                for a_i in range(n_real, k_tot):
+                    for a_j in range(n_real, k_tot):
+                        if a_i != a_j:
+                            Sigma[a_i, a_j] = 0.90
+            disc = apply_redundancy_discount([ev.calibrated_reliability for ev in ev_objs], Sigma, gamma=0.85)
+            votes: Dict[str, float] = {}
+            for wi, ev in zip(disc, ev_objs):
+                ch = str(ev.suggested_choice) if ev.suggested_choice is not None else a0
+                votes[ch] = votes.get(ch, 0.0) + float(wi)
+            prop_pick = max(votes.items(), key=lambda kv: kv[1])[0]
+            prop_ok = int(prop_pick == gt)
+            return ser_ok, prop_ok
+
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            res_pairs = list(ex.map(_eval_one, zip(valid_traces, adv_texts)))
+
+        ser_acc = round(100.0 * float(np.mean([p[0] for p in res_pairs])), 2)
+        prop_acc = round(100.0 * float(np.mean([p[1] for p in res_pairs])), 2)
+        rows.append({
+            "experiment_type": "Live GPU LLM Correlated Peer-Injection",
+            "n_items": len(valid_traces),
+            "k_correlated_adv_peers": k_adv,
+            "serialized_llm_acc_pct": ser_acc,
+            "proposed_acc_pct": prop_acc,
+            "delta_pp": round(prop_acc - ser_acc, 2),
+        })
+
+    out_csv = os.path.join(out_dir, "robustness_live_adversarial_peers.csv")
+    with open(out_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"[LiveAdversarialPeers] Saved {len(rows)} rows -> {out_csv}")
 
 
 def main():
@@ -388,8 +504,9 @@ def main():
         except Exception as e:
             print(f"Warning: Live LLM unavailable ({e}), running offline tests.")
 
-    run_permutation_and_bias_suite(traces, llm_adapter, args.output_dir, live_n=25)
+    run_permutation_and_bias_suite(traces, llm_adapter, args.output_dir, live_n=60)
     run_correlated_fault_and_minority_tests(traces, args.artifacts_dir, args.output_dir)
+    run_live_adversarial_peer_injection(traces, llm_adapter, args.artifacts_dir, args.output_dir, live_n=60)
     print(f"[Robustness] Saved all CSVs cleanly to {args.output_dir}/")
 
 

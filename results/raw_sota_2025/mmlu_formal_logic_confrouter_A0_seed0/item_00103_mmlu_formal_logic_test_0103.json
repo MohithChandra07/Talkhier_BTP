@@ -1,0 +1,55 @@
+{
+  "run_id": "mmlu_formal_logic_confrouter_A0_seed0",
+  "dataset": "mmlu",
+  "domain": "formal_logic",
+  "split": "test",
+  "item_id": "mmlu/formal_logic/test/0103",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "confrouter",
+  "ablation": "A0",
+  "prompt": "Question:\n Which of the following propositions is not an immediate (one-step) consequence in PL of the given premises?\nI \u2283 (J \u2261 K)\n(J \u2261 K) \u2283 (L \u2228 M)\nI \u2283 ~L\n\nChoices:\n0) ~L\n1) J \u2261 K\n2) I \u2283 (L \u2228 M)\n3) ~L \u2283 (J \u2261 K)\n\nPlease analyze the question carefully, evaluate each option, and state your final selected choice formatted as: 'Final Answer: Option X'.",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "3",
+      "raw_text": "Let's analyze the given premises and options step-by-step:\n\nPremises:\n1. \\( I \\supset (J \\equiv K) \\)\n2. \\( (J \\equiv K) \\supset (L \\lor M) \\)\n3. \\( I \\supset \\neg L \\)\n\nWe need to determine which proposition is not an immediate consequence of these premises.\n\nOption 0: \\( \\neg L \\)\n- From premise 3, \\( I \\supset \\neg L \\), we know that if \\( I \\) is true, then \\( \\neg L \\) must be true. However, this does not mean \\( \\neg L \\) is always true; it only holds when \\( I \\) is true. So, \\( \\neg L \\) is not a direct consequence without additional information about \\( I \\).\n\nOption 1: \\( J \\equiv K \\)\n- From premise 1, \\( I \\supset (J \\equiv K) \\), we can infer that if \\( I \\) is true, then \\( J \\equiv K \\) is true. But again, this does not make \\( J \\equiv K \\) universally true; it depends on \\( I \\).\n\nOption 2: \\( I \\supset (L \\lor M) \\)\n- From premises 1 and 2, we can derive \\( I \\supset (L \\lor M) \\):\n  - If \\( I \\) is true, then \\( J \\equiv K \\) (from premise 1).\n  - If \\( J \\equiv K \\) is true, then \\( L \\lor M \\) (from premise 2).\n  - Therefore, if \\( I \\) is true, then \\( L \\lor M \\) must be true.\n  \nOption 3: \\( \\neg L \\supset (J \\equiv K) \\)\n- This would require us to show that if \\( \\neg L \\) is true, then \\( J \\equiv K \\) must be true. However, there is no direct link from \\( \\neg L \\) to \\( J \\equiv K \\) based on the given premises. We cannot derive this directly.\n\nGiven the analysis, the proposition that is not an immediate consequence of the given premises is:\n\nFinal Answer: Option 3",
+      "timestamp": 1796804536.6843443
+    },
+    {
+      "round": 1,
+      "answer": "2",
+      "raw_text": "Final Answer: Option 2\n\nRationale: Let's re-evaluate each option based on the given premises:\n\n1. **Premises:**\n   - \\( I \\supset (J \\equiv K) \\)\n   - \\( (J \\equiv K) \\supset (L \\lor M) \\)\n   - \\( I \\supset \\neg L \\)\n\n2. **Option 0: ~L**\n   - From \\( I \\supset \\neg L \\), we know that if \\( I \\) is true, then \\( \\neg L \\) must be true. However, if \\( I \\) is false, \\( \\neg L \\) could be either true or false. Therefore, \\( \\neg L \\) is not an immediate consequence of the premises because it depends on the truth value of \\( I \\).\n\n3. **Option 1: J \u2261 K**\n   - From \\( I \\supset (J \\equiv K) \\), if \\( I \\) is true, then \\( J \\equiv K \\) must be true. If \\( I \\) is false, \\( J \\equiv K \\) could be either true or false. However, since \\( J \\equiv K \\) is directly stated in one of the premises, it is an immediate consequence when \\( I \\) is true.\n\n4. **Option 2: I \u2283 (L \u2228 M)**\n   - From \\( (J \\equiv K) \\supset (L \\lor M) \\) and \\( I \\supset (J \\equiv K) \\), we can chain these implications to get \\( I \\supset (L \\lor M) \\). This is a valid immediate consequence.\n\n5. **Option 3: ~L \u2283 (J \u2261 K)**\n   - There is no direct way to derive \\( J \\equiv K \\) from \\( \\neg L \\) using the given premises. The premises do not establish any relationship between \\( \\neg L \\) and \\( J \\equiv K \\).\n\nTherefore, the correct answer is Option 2, as \\( I \\supset (L \\lor M) \\) is an immediate consequence of the premises.",
+      "timestamp": 1796804561.528579
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Player_2_Agreement",
+      "round": 0,
+      "raw_score": 3.5,
+      "verdict": "REVISE",
+      "suggested_choice": 1,
+      "raw_text": "Let's analyze the given premises and options step-by-step.\n\nGiven premises:\n1. \\( I \\supset (J \\equiv K) \\)\n2. \\( (J \\equiv K) \\supset (L \\lor M) \\)\n3. \\( I \\supset \\neg L \\)\n\nWe need to determine which proposition is not an immediate consequence of these premises.\n\n### Option 0: ~L\nFrom premise 3, "
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 1,
+      "action_name": "REVISE",
+      "disagreement_index": 0.8,
+      "mean_reliability": 0.4
+    }
+  ],
+  "final_answer": "2",
+  "ground_truth": 3,
+  "prompt_tokens": 948,
+  "completion_tokens": 1429,
+  "n_llm_calls": 3,
+  "latency_s": 37.218
+}

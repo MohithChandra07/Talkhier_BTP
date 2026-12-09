@@ -1,0 +1,56 @@
+{
+  "run_id": "gsm8k_masrouter_A0_seed0",
+  "dataset": "gsm8k",
+  "domain": "gsm8k",
+  "split": "test",
+  "item_id": "gsm8k/test/0007",
+  "seed": 0,
+  "backbone": "Qwen/Qwen2.5-7B-Instruct",
+  "thinking": false,
+  "method": "masrouter",
+  "ablation": "A0",
+  "prompt": "Carla is downloading a 200 GB file. Normally she can download 2 GB/minute, but 40% of the way through the download, Windows forces a restart to install updates, which takes 20 minutes. Then Carla has to restart the download from the beginning. How load does it take to download the file?",
+  "keyword": "",
+  "references": null,
+  "reference_answer": null,
+  "candidate_rounds": [
+    {
+      "round": 0,
+      "answer": "120",
+      "raw_text": "To determine the total time it takes for Carla to download the 200 GB file, we need to break down the process into several steps and calculate the time taken for each part.\n\n1. **Calculate the amount of data downloaded before the restart:**\n   - The file size is 200 GB.\n   - 40% of the file is \\( 0.4 \\times 200 = 80 \\) GB.\n   - At a rate of 2 GB per minute, the time to download 80 GB is \\( \\frac{80}{2} = 40 \\) minutes.\n\n2. **Add the time for the Windows update installation:**\n   - The update installation takes 20 minutes.\n\n3. **Calculate the remaining data to be downloaded after the restart:**\n   - The total file size is 200 GB.\n   - After downloading 80 GB, the remaining data is \\( 200 - 80 = 120 \\) GB.\n\n4. **Calculate the time to download the remaining data:**\n   - At a rate of 2 GB per minute, the time to download 120 GB is \\( \\frac{120}{2} = 60 \\) minutes.\n\n5. **Sum up all the times:**\n   - Time to download the first 80 GB: 40 minutes.\n   - Time for the Windows update installation: 20 minutes.\n   - Time to download the remaining 120 GB: 60 minutes.\n   - Total time: \\( 40 + 20 + 60 = 120 \\) minutes.\n\nThus, the total time it takes for Carla to download the file is \\(\\boxed{120}\\) minutes.",
+      "timestamp": 1796802349.8190434
+    }
+  ],
+  "evaluators": [
+    {
+      "evaluator_id": "Arithmetic Step Checker",
+      "round": 0,
+      "raw_score": 8.0,
+      "verdict": "ACCEPT",
+      "suggested_choice": null,
+      "raw_text": "Let's go through the problem step by step to ensure all calculations are correct.\n\n1. **Calculate the amount of data downloaded before the restart:**\n   - The file size is 200 GB.\n   - 40% of the file is \\( 0.4 \\times 200 = 80 \\) GB.\n   - At a rate of 2 GB per minute, the time to download 80 GB is \\( \\frac{80}{2} = 40 \\) minutes.\n\n2. **Add the time"
+    },
+    {
+      "evaluator_id": "Word-to-Equation Mapper",
+      "round": 0,
+      "raw_score": 5.0,
+      "verdict": "REVISE",
+      "suggested_choice": null,
+      "raw_text": "Let's carefully map out the problem using equations based on the given information:\n\n1. **Initial Download Time Calculation:**\n   - Total file size: 200 GB\n   - Rate of download: 2 GB/minute\n   - Amount downloaded before the restart: 40% of 200 GB\n     \\[\n     0.4 \\times 200 = 80 \\text{ GB}\n     \\]\n   - Time to download 80 GB:\n     \\[\n     \\frac{80"
+    }
+  ],
+  "decision_log": [
+    {
+      "round": 0,
+      "action_id": 1,
+      "action_name": "REVISE",
+      "tier": "MED"
+    }
+  ],
+  "final_answer": "120",
+  "ground_truth": "160",
+  "prompt_tokens": 1576,
+  "completion_tokens": 1080,
+  "n_llm_calls": 5,
+  "latency_s": 24.038
+}

@@ -210,11 +210,14 @@ def main():
     parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-7B-Instruct")
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--limit_per_split", type=int, default=60)
+    parser.add_argument("--out_dir", type=str, default="results/calibration_rollouts")
+    parser.add_argument("--artifacts_dir", type=str, default="artifacts")
+    parser.add_argument("--metrics_dir", type=str, default="results/metrics")
     args = parser.parse_args()
 
-    out_dir = "results/calibration_rollouts"
-    art_dir = "artifacts"
-    metrics_dir = "results/metrics"
+    out_dir = args.out_dir
+    art_dir = args.artifacts_dir
+    metrics_dir = args.metrics_dir
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(art_dir, exist_ok=True)
     os.makedirs(metrics_dir, exist_ok=True)

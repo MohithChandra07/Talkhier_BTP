@@ -62,7 +62,10 @@ def parse_run_metadata(run_name: str, sample_trace: Dict[str, Any]) -> Dict[str,
     method = str(sample_trace.get("method", "")).lower()
     ablation = str(sample_trace.get("ablation", "A0"))
     if not method:
-        for cand in ("self_refine", "agentverse", "majority", "uniform", "react", "single", "talkhier", "proposed"):
+        for cand in (
+            "self_refine", "agentverse", "majority", "uniform", "react", "single", "talkhier", "proposed",
+            "agentprune", "gptswarm", "agentdropout", "masrouter", "optima", "confrouter",
+        ):
             if f"_{cand}_" in run_name:
                 method = cand
                 break
@@ -87,6 +90,9 @@ def score_run_directory(run_dir: str) -> Dict[str, Any]:
     harmful_rev = 0
     retained_correct = 0
     retained_wrong = 0
+    revision_actions = 0
+    answer_changes = 0
+    revisor_calls_count = 0
 
     total_pt = 0
     total_ct = 0
@@ -153,6 +159,14 @@ def score_run_directory(run_dir: str) -> Dict[str, Any]:
             retained_correct += 1
         else:
             retained_wrong += 1
+
+        if str(final_ans).strip() != str(a0_ans).strip() or (is_a0_corr != is_final_corr):
+            answer_changes += 1
+        if len(candidate_rounds) > 1:
+            revisor_calls_count += len(candidate_rounds) - 1
+        rev_acts_item = sum(1 for dl in tr.get("decision_log", []) if str(dl.get("action_name", "")) == "REVISE")
+        if rev_acts_item > 0 or len(candidate_rounds) > 1:
+            revision_actions += max(1, rev_acts_item)
 
         if dataset_key == "wikiqa":
             ref_txt = tr.get("reference_answer") or _extract_wikiqa_selected_sentence(tr.get("prompt", ""), gt)
@@ -256,6 +270,9 @@ def score_run_directory(run_dir: str) -> Dict[str, Any]:
         "harmful_revisions": harmful_rev,
         "retained_correct": retained_correct,
         "retained_wrong": retained_wrong,
+        "total_revision_actions": revision_actions,
+        "total_answer_changes": answer_changes,
+        "total_revisor_calls": revisor_calls_count,
         "helpful_rate_pct": round(100.0 * helpful_rev / n_items, 2),
         "harmful_rate_pct": round(100.0 * harmful_rev / n_items, 2),
         "mean_raw_ece": round(mean_raw_ece, 4),
@@ -269,6 +286,10 @@ def score_run_directory(run_dir: str) -> Dict[str, Any]:
         "evaluator_names": ordered_eval_ids,
         "sigma": sigma.tolist(),
         "unc_action_rows": unc_action_rows,
+        "action_counts_raw": {
+            act: sum(1 for _, a in unc_action_rows if a == act)
+            for act in ("ACCEPT", "REVISE", "VERIFY_MORE", "SUPPRESS")
+        },
     }
     if wikiqa_r1:
         out["wikiqa_rouge1"] = round(float(np.mean(wikiqa_r1)), 4)
@@ -344,7 +365,8 @@ def main():
     keys = [
         "run_id", "dataset", "domain", "method", "ablation", "n_items",
         "accuracy", "a0_accuracy", "helpful_revisions", "harmful_revisions",
-        "retained_correct", "retained_wrong", "helpful_rate_pct", "harmful_rate_pct",
+        "retained_correct", "retained_wrong", "total_revision_actions",
+        "total_answer_changes", "total_revisor_calls", "helpful_rate_pct", "harmful_rate_pct",
         "mean_raw_ece", "mean_cal_ece", "effective_voters_neff",
         "mean_prompt_tokens", "mean_completion_tokens", "mean_tokens_per_item",
         "mean_llm_calls", "mean_latency_s",
@@ -503,6 +525,57 @@ def main():
             w = csv.DictWriter(f, fieldnames=abl_keys, extrasaction="ignore")
             w.writeheader()
             w.writerows(abl_runs)
+
+    # 9. Revision Validation Audit CSV (Req 6) & Per-Dataset RL Action Distribution CSV (Req 8)
+    audit_rows = [
+        {
+            "run_id": s["run_id"],
+            "dataset": s["dataset"],
+            "domain": s["domain"],
+            "method": s["method"],
+            "n_items": s["n_items"],
+            "initial_accuracy_pct": s["a0_accuracy"],
+            "final_accuracy_pct": s["accuracy"],
+            "helpful_revisions": s["helpful_revisions"],
+            "harmful_revisions": s["harmful_revisions"],
+            "unchanged_correct": s["retained_correct"],
+            "unchanged_wrong": s["retained_wrong"],
+            "total_revision_actions": s["total_revision_actions"],
+            "total_answer_changes": s["total_answer_changes"],
+            "total_revisor_calls": s["total_revisor_calls"],
+        }
+        for s in summaries
+        if s["ablation"] == "A0"
+    ]
+    if audit_rows:
+        with open(os.path.join(args.output_dir, "revision_validation_audit.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(audit_rows[0].keys()))
+            w.writeheader()
+            w.writerows(audit_rows)
+
+    ds_rl_rows = []
+    for s in summaries:
+        if s["method"] == "proposed" and s["ablation"] == "A0":
+            cnts = s.get("action_counts_raw", {})
+            tot_a = max(1, sum(cnts.values()))
+            ds_rl_rows.append({
+                "domain": s["domain"],
+                "n_items": s["n_items"],
+                "total_decisions": sum(cnts.values()),
+                "ACCEPT": cnts.get("ACCEPT", 0),
+                "VERIFY_MORE": cnts.get("VERIFY_MORE", 0),
+                "SUPPRESS": cnts.get("SUPPRESS", 0),
+                "REVISE": cnts.get("REVISE", 0),
+                "ACCEPT_pct": round(100.0 * cnts.get("ACCEPT", 0) / tot_a, 2),
+                "VERIFY_MORE_pct": round(100.0 * cnts.get("VERIFY_MORE", 0) / tot_a, 2),
+                "SUPPRESS_pct": round(100.0 * cnts.get("SUPPRESS", 0) / tot_a, 2),
+                "REVISE_pct": round(100.0 * cnts.get("REVISE", 0) / tot_a, 2),
+            })
+    if ds_rl_rows:
+        with open(os.path.join(args.output_dir, "rl_action_distribution_by_dataset.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(ds_rl_rows[0].keys()))
+            w.writeheader()
+            w.writerows(ds_rl_rows)
 
     capture_gpu_hardware_spec(args.output_dir)
 
