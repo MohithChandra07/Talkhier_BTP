@@ -545,7 +545,8 @@ def build_two_page_writeup(out_pdf: str, out_md: str) -> str:
     return out_pdf
 
 
-def build_submission_zip(out_zip: str) -> str:
+def build_submission_zip(out_zip: str, include_raw: bool = True) -> str:
+    """Package submission artifacts into a compressed archive, optionally including raw JSON traces."""
     os.makedirs(os.path.dirname(out_zip), exist_ok=True)
     include_roots = [
         "README.md",
@@ -565,14 +566,12 @@ def build_submission_zip(out_zip: str) -> str:
         "results/metrics",
         "results/metrics_llama31",
         "results/figures",
-        "results/raw",
-        "results/raw_sota_2025",
-        "results/raw_llama31",
-        "results/raw_react_long11",
         "results/test_suite_log.txt",
         "results/TalkHier_BTP_Final_Technical_Report.pdf",
         "results/TalkHier_BTP_2Page_Project_Writeup.pdf",
     ]
+    if include_raw:
+        include_roots.extend(["results/raw", "results/raw_sota_2025", "results/raw_llama31", "results/raw_react_long11"])
     count = 0
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for rel in include_roots:
@@ -608,9 +607,11 @@ def main():
     if args.two_page_only:
         return
     pdf_path = os.path.join(ROOT_DIR, "results", "TalkHier_BTP_Final_Technical_Report.pdf")
-    zip_path = os.path.join(ROOT_DIR, "results", "TalkHier_Reliability_Final_Submission.zip")
+    full_zip = os.path.join(ROOT_DIR, "results", "TalkHier_Reliability_Final_Submission.zip")
+    lite_zip = os.path.join(ROOT_DIR, "results", "TalkHier_Code_Reports_Submission.zip")
     build_technical_report_pdf(pdf_path)
-    build_submission_zip(zip_path)
+    build_submission_zip(lite_zip, include_raw=False)
+    build_submission_zip(full_zip, include_raw=True)
 
 
 if __name__ == "__main__":
