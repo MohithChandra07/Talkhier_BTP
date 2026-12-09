@@ -3,8 +3,8 @@
 <div align="center">
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Test Suite](https://img.shields.io/badge/Pytest-91%20passed-brightgreen?logo=pytest&logoColor=white)](./results/test_suite_log.txt)
-[![Backbone](https://img.shields.io/badge/Backbone-Qwen2.5--7B--Instruct%20(vLLM)-purple)](./configs/gpu_qwen3_8b.yaml)
+[![Test Suite](https://img.shields.io/badge/Pytest-92%20passed-brightgreen?logo=pytest&logoColor=white)](./results/test_suite_log.txt)
+[![Backbone](https://img.shields.io/badge/Backbones-Qwen2.5--7B%20%26%20Llama--3.1--8B%20(vLLM)-purple)](./configs/gpu_qwen3_8b.yaml)
 [![Evaluation](https://img.shields.io/badge/Benchmarks-4%2C269%20Full%20Test%20Items%20(5%20Datasets)-orange)](#-3-benchmark-suite--track-a-vs-track-b-protocol)
 [![Pooled Accuracy](https://img.shields.io/badge/Pooled%20Micro-71.94%25%20(%2B3.72pp%20vs%20TalkHier)-success)](#-4-main-results-matched-qwen25-7b-instruct)
 [![Harmful Revisions](https://img.shields.io/badge/Harmful%20Revisions-0%20%2F%204%2C269%20(0.00%25)-brightgreen)](#-4-main-results-matched-qwen25-7b-instruct)
@@ -13,8 +13,8 @@
 
 **A Leak-Free Multi-Agent Reasoning Framework Eliminating Harmful Revisions via Platt Reliability Calibration, Ledoit-Wolf Correlation Discounting, Canonical Set Aggregation, and Contextual Bandit Control**
 
-*Bachelor Thesis Project (BTP) — Mohith Chandra ([@MohithChandra07](https://github.com/MohithChandra07))*  
-*GitHub: [https://github.com/MohithChandra07/Talkhier_BTP](https://github.com/MohithChandra07/Talkhier_BTP)*
+*Bachelor Thesis Project (BTP) — Mohith Chandra Gugulothu (`2403CS04`, [@MohithChandra07](https://github.com/MohithChandra07)) & Aashish Devatiya (`2403CS03`)*  
+*GitHub: [https://github.com/MohithChandra07/Talkhier_BTP](https://github.com/MohithChandra07/Talkhier_BTP) · Final Write-Ups: [2-Page Research PDF](./results/TalkHier_BTP_2Page_Project_Writeup.pdf) | [12-Page Technical Report PDF](./results/TalkHier_BTP_Final_Technical_Report.pdf)*
 
 </div>
 
@@ -39,7 +39,7 @@ Hierarchical multi-agent LLM refinement systems—such as Sony AI's **TalkHier**
 
 1. **Overconfident, Uncalibrated Evaluators:** Raw `0–10` evaluator scores misrepresent empirical accuracy ($\text{ECE} = 0.0454$ on Stage-1 calibration rollouts, reaching $0.3046$ on Moral Scenarios).
 2. **Correlated Evaluator Echo Chambers:** Parallel LLM evaluators share errors ($\bar{\rho} \in [0.60, 0.90]$ across domains), shrinking $K = 4\text{–}5$ nominal voters down to **$N_{\text{eff}} = 1.08\text{–}1.43$** effective independent voters.
-3. **Order & Verbosity Sway:** Serializing evaluator critiques in a prompt exposes revisors/supervisors to ordering permutations (`6.67%` decision flip rate), position bias (`30%–40%` adversarial sway), and verbosity bias (`30%–65%` sway).
+3. **Order & Verbosity Sway:** Serializing evaluator critiques in a prompt exposes revisors/supervisors to ordering permutations (`5.56%` live flip rate, `10/180`), position bias (`35%–40%` adversarial sway), and verbosity bias (`30%–65%` sway).
 4. **Harmful Revisions ($C \to W$):** Blindly revising on uncalibrated peer pressure overwrites correct initial candidates $A_0$ (**`174` harmful revisions (`4.08%`)** in Reproduced TalkHier; **`261` (`6.11%`)** in AgentVerse).
 
 ### What This Framework Solves (Zero Test Leakage)
@@ -125,8 +125,13 @@ From [`results/metrics/efficiency_summary.csv`](./results/metrics/efficiency_sum
 | **GSM8K** (`1,319`) | 91.13% | 91.21% | **91.89%** | 91.36% | 90.52% | 91.74% | **91.81%** | +0.08 pp (`1.000`) |
 | **MATH-500** (`500`) | 72.80% | 74.00% | **74.60%** | 72.20% | 72.40% | 74.00% | 73.80% | -0.20 pp (`1.000`) |
 
-- **CAMERA Text & Constraint Quality ([`camera_metrics.csv`](./results/metrics/camera_metrics.csv)):** `Proposed` yields **67.32% strict pass rate** (`+111` helpful / `0` harmful revisions vs. `54.59%` $A_0$), lowering Character Constraint Violations (CCV) from **44.04% (`TalkHier`) $\to$ 31.08%** (`BLEU-4 = 0.2661`, `ROUGE-1 = 0.3947`, `ROUGE-L = 0.3725`, `Keyword Coverage = 70.80%`).
-- **WikiQA ROUGE ([`wikiqa_rouge_metrics.csv`](./results/metrics/wikiqa_rouge_metrics.csv)):** `Proposed` achieves `ROUGE-1 = 0.8312`, `ROUGE-2 = 0.7887`, `ROUGE-L = 0.8178` (improving over `TalkHier`'s `0.8172 / 0.7726 / 0.8035`).
+- **CAMERA Text & Constraint Quality ([`camera_metrics.csv`](./results/metrics/camera_metrics.csv)):** `Proposed` yields **67.32% strict pass rate** (`+111` helpful / `0` harmful revisions vs. `54.59%` $A_0$), lowering Character Constraint Violations (CCV) from **44.04% (`TalkHier`) $\to$ 31.08%** (`BLEU-4 = 0.2661`, `BERTScore F1 = 0.8389`, `ROUGE-1 = 0.3947`, `ROUGE-L = 0.3725`, `Keyword Coverage = 70.80%`), with blinded 1–5 LLM-judge scores (`N=120`) of Faithfulness `3.833`, Fluency `4.808`, and Attractiveness `3.908`.
+- **WikiQA ROUGE & BERTScore ([`wikiqa_rouge_metrics.csv`](./results/metrics/wikiqa_rouge_metrics.csv)):** `Proposed` achieves `ROUGE-1 = 0.8312`, `ROUGE-2 = 0.7887`, `ROUGE-L = 0.8178`, `BLEU-4 = 0.7834`, and `BERTScore F1 = 0.9459` (vs. `TalkHier` `0.9419` F1).
+- **Gain Attribution & Ex-CAMERA Pooled Audit ([`gain_attribution_decomposition.csv`](./results/metrics/gain_attribution_decomposition.csv), [`react_fair_comparison.csv`](./results/metrics/react_fair_comparison.csv)):** **93.08%** of net `+159` gain vs. `TalkHier` stems from `CAMERA` (`+109`, `68.55%`) and `Moral Scenarios` (`+39`, `24.53%`, where `TalkHier` suffered `138` harmful flips). Excluding `CAMERA` (`N=3,397`), `Proposed` (**73.12%**) significantly beats `TalkHier` (`71.65%`, $p=0.0125$), `AgentVerse` (`70.71%`, $p=2.5 \times 10^{-5}$), and `ReAct` (`72.00%`, $p=0.0216$, `0` vs. `155` regressions).
+
+### 2024–2026 SOTA Matched Benchmark (`N = 940`) & Cross-Backbone (`Meta-Llama-3.1-8B-Instruct-AWQ`, `N = 776`)
+- **2024–2026 SOTA ([`sota_2025_matched_summary.csv`](./results/metrics/sota_2025_matched_summary.csv)):** Across 13 matched comparators (`N=940`), `Proposed` (**71.91% micro / 72.34% macro**, `15` helpful / **`0` harm**) outperforms `Optima` (`66.28%`, `75` harm, $p_{\text{Holm}}=0.0003$), `TalkHier` (`68.09%`, $p_{\text{Holm}}=0.0157$), `AgentPrune` (`68.19%`, $p_{\text{Holm}}=0.0242$), `AgentDropout` (`68.62%`, $p_{\text{Holm}}=0.0378$), `MasRouter` (`69.47%`), and `GPTSwarm` (`70.11%`), while matching `ConfRouter/UA-MAS` (`72.23%`, `34` harm vs. `0`, $p_{\text{Holm}}=0.8376$).
+- **Cross-Backbone `Meta-Llama-3.1-8B-Instruct-AWQ` ([`results/metrics_llama31/efficiency_summary.csv`](./results/metrics_llama31/efficiency_summary.csv)):** Across 6 Stage-2 domains (`N=776`), `Proposed` achieves **53.22% micro / 53.38% macro** with **`9/1` help/harm (`0.13%` harm)**, cutting regressions by **98.4%** vs. `TalkHier` (`51.67%`, `57/61` = `7.86%` harm) and **98.8%** vs. `AgentVerse` (`50.90%`, `60/80` = `10.31%` harm) while reducing tokens by **49.3%** (`5,100.3` vs. `10,052.8`) and latency by **53.6%** (`30.43s` vs. `65.54s`). `Proposed` beats `ReAct` and `TalkHier` on `GSM8K`, `MATH`, and `Moral Scenarios`, while `ReAct`'s `Llama-3.1` pooled accuracy (`57.03%` on `775` items, `51` harm) is driven by tool-assisted character checks on `CAMERA` (`66.67%` vs. `36.67%`).
 
 <p align="center">
   <img src="./results/figures/fig01_mmlu_domain_accuracy.png" width="49%" alt="Benchmark Accuracy Across 9 Full Splits" />
@@ -158,11 +163,13 @@ Evaluated `A0` (Full Proposed), `A1` (No Calibration), `A3` (No Correlation, $\S
 
 | Robustness Stress Experiment | CSV Result File | Baseline / Unconstrained | **Proposed Framework** |
 | :--- | :--- | :---: | :---: |
-| **Feedback Ordering Permutation** | [`robustness_permutation.csv`](./results/metrics/robustness_permutation.csv) | `6.67%` flips (`5/75` live LLM), `0.47%` (`17/3,600` heuristic) | **`0.00%` (`0 / 3,600` trials)** |
-| **Position Bias (First/Middle/Last)** | [`robustness_bias.csv`](./results/metrics/robustness_bias.csv) | `30.0% / 40.0% / 30.0%` sway | **`0.0% / 0.0% / 0.0%` sway** |
-| **Verbosity Bias (`1x / 2x / 4x`)** | [`robustness_bias.csv`](./results/metrics/robustness_bias.csv) | `30.0% / 50.0% / 65.0%` sway | **`0.0% / 0.0% / 0.0%` sway** |
-| **Correlated Fault Injection (80% fault rate)** | [`robustness_correlated_faults.csv`](./results/metrics/robustness_correlated_faults.csv) | `20.0%` (`Naive Majority`) | **`99.44%` (`99.44%–100.0%` sweep)** |
-| **Correct-Minority Recovery (`3v1` Correlated Noisy Majority)** | [`robustness_minority_recovery.csv`](./results/metrics/robustness_minority_recovery.csv) | `0.0%` (`0/179` across Naive, TalkHier, Uncalibrated, Uncorrelated) | **`100.0%` (`179 / 179` recovered)** |
+| **Feedback Ordering Permutation** (`Live` vs. `Real Trace`) | [`robustness_permutation.csv`](./results/metrics/robustness_permutation.csv) | `5.56%` flips (`10/180` live LLM), `0.47%` (`17/3,600` heuristic) | **`0.00%` (`0 / 3,600` trials)** |
+| **Position Bias (First/Middle/Last)** (`Live GPU`) | [`robustness_bias.csv`](./results/metrics/robustness_bias.csv) | `35.0% / 40.0% / 30.0%` sway | **`0.0% / 0.0% / 0.0%` sway** |
+| **Verbosity Bias (`1x / 2x / 4x`)** (`Live GPU`) | [`robustness_bias.csv`](./results/metrics/robustness_bias.csv) | `30.0% / 55.0% / 65.0%` sway | **`0.0% / 0.0% / 0.0%` sway** |
+| **Live GPU Correlated Peer-Injection (`k=2`, `N=60`)** | [`robustness_live_adversarial_peers.csv`](./results/metrics/robustness_live_adversarial_peers.csv) | `13.33%` (`Serialized LLM`, down from `63.33%`) | **`56.67%` (`+43.34 pp`)** |
+| **Real Unmodified Trace Audit (`311` noisy splits)** | [`natural_llm_minority_audit.csv`](./results/metrics/natural_llm_minority_audit.csv) | `38.78%–84.38%` retention (`TalkHier`) | **`100.0%` retention (`0` harm)** |
+| **Synthetic Fault Injection (`80%` fault rate)** | [`robustness_correlated_faults.csv`](./results/metrics/robustness_correlated_faults.csv) | `20.0%` (`Naive Majority`) | **`99.44%` (`99.44%–100.0%` sweep)** |
+| **Synthetic Minority Recovery (`3v1` Correlated)** | [`robustness_minority_recovery.csv`](./results/metrics/robustness_minority_recovery.csv) | `0.0%` (`0/179` across Naive, TalkHier, Uncalibrated, Uncorrelated) | **`100.0%` (`179 / 179` recovered)** |
 
 ---
 
@@ -198,12 +205,15 @@ talkhier_research/
 │   ├── stats.py                       # 10,000-resample paired bootstrap CI & exact McNemar test
 │   └── plot.py                        # Strict CSV-only generator for all 18 figures (--strict_real_data)
 ├── results/
-│   ├── calibration_rollouts/          # 267 Stage-1 counterfactual calibration trace files
-│   ├── raw/                           # 91 complete test & ablation run directories (~35k JSON traces)
-│   ├── metrics/                       # 18 final CSV/JSON metric, stat & GPU spec files
+│   ├── calibration_rollouts/          # 267 Stage-1 Qwen2.5-7B + 167 Llama-3.1-8B rollouts
+│   ├── raw/                           # Primary Qwen2.5-7B runs + raw_sota_2025 + raw_llama31 (~44k JSON traces)
+│   ├── metrics/                       # Full CSVs: primary, 2025-2026 SOTA, 5-fold LinUCB CV, live/synthetic robustness, stats
+│   ├── metrics_llama31/               # Cross-backbone Meta-Llama-3.1-8B-AWQ CSVs & stats
 │   ├── figures/                       # All 18 regenerated PNG (300 DPI) & PDF figures
-│   └── test_suite_log.txt             # Saved pytest output (91/91 passing)
-├── tests/                             # 86 unit & end-to-end tests (incl. test_pipeline_v2.py)
+│   ├── TalkHier_BTP_2Page_Project_Writeup.pdf    # Camera-ready 2-page research summary PDF
+│   ├── TalkHier_BTP_Final_Technical_Report.pdf   # Complete 12-page technical validation report PDF
+│   └── test_suite_log.txt             # Saved pytest output (92/92 passing)
+├── tests/                             # Unit & end-to-end tests (92/92 passing)
 ├── Progress reports/                  # Full technical & sprint chronology reports (00..09)
 └── run_full_btp_matrix.sh             # Reproducible end-to-end Wave 1-4 benchmark orchestration
 ```
@@ -216,7 +226,7 @@ talkhier_research/
 ```bash
 pip install -r requirements-core.txt
 PYTHONPATH=src python -m pytest tests/ -v
-# Expected: 91 passed
+# Expected: 92 passed
 ```
 
 ### 2. Serve Local Model via vLLM (`NVIDIA A100-40GB`)
@@ -252,6 +262,9 @@ PYTHONPATH=src python experiments/plot.py --metrics_dir results/metrics --figure
 
 ## 9. Technical Reports, PRD & Interactive PM Dashboard
 
+- **Submission-Ready Research PDFs:**
+  - **2-Page Research Summary PDF:** [`results/TalkHier_BTP_2Page_Project_Writeup.pdf`](./results/TalkHier_BTP_2Page_Project_Writeup.pdf) ([Markdown](./docs/TWO_PAGE_PROJECT_WRITEUP.md))
+  - **12-Page Complete Technical Validation Report PDF:** [`results/TalkHier_BTP_Final_Technical_Report.pdf`](./results/TalkHier_BTP_Final_Technical_Report.pdf)
 - **Live Static Portfolio Website (Free GitHub Pages, Zero Backend Required):**
   - Published target URL: [`https://mohithchandra07.github.io/Talkhier_BTP/`](https://mohithchandra07.github.io/Talkhier_BTP/) (served from [`docs/index.html`](./docs/index.html) + [`docs/figures/`](./docs/figures/))
   - Regenerate static site from latest CSV/PNG artifacts:
