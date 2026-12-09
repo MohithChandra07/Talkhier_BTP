@@ -81,7 +81,7 @@ def build_technical_report_pdf(out_pdf: str) -> str:
         topMargin=0.6 * inch,
         bottomMargin=0.6 * inch,
         title="TalkHier Reliability & Adaptive Control Plane: Complete Technical Report",
-        author="Mohith Chandra",
+        author="Mohith Chandra Gugulothu (2403CS04), Aashish Devatiya (2403CS03)",
     )
     styles = getSampleStyleSheet()
     h1 = ParagraphStyle("H1", parent=styles["Heading1"], fontSize=15, spaceBefore=10, spaceAfter=6, textColor=colors.HexColor("#0f172a"))
@@ -91,7 +91,7 @@ def build_technical_report_pdf(out_pdf: str) -> str:
 
     story = []
     story.append(Paragraph("Eliminating Silent Quality Regressions in Multi-Agent Reasoning: Calibrated Consensus, Redundancy Discounting & Adaptive Verification", h1))
-    story.append(Paragraph("<b>Author:</b> Mohith Chandra | <b>Evaluation Scope:</b> N = 4,269 Full-Split Queries (5 Datasets / 9 Domains) + Matched 2025-2026 SOTA &amp; Cross-Backbone Llama-3.1-8B Validation", body))
+    story.append(Paragraph("<b>Authors:</b> Mohith Chandra Gugulothu (2403CS04) &middot; Aashish Devatiya (2403CS03) | <b>Evaluation Scope:</b> N = 4,269 Full-Split Queries (5 Datasets / 9 Domains) + Matched 2025-2026 SOTA &amp; Cross-Backbone Llama-3.1-8B Validation", body))
     story.append(Spacer(1, 6))
 
     # 1. Core Efficiency & Statistical Summary
